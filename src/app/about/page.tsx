@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { CtaBand } from "@/components/site/cta-band";
+import { CONTACT_EMAIL, CONTACT_HREF } from "@/components/site/contact";
+
 import { PageHero, SOURCES, SectionHead, SitePage, Source } from "@/components/site/section";
 import { SiteHeader } from "@/components/site/site-header";
 
@@ -95,11 +97,11 @@ export default function AboutPage() {
         <section id="contact" aria-labelledby="contact-h" className="flex scroll-mt-24 flex-col gap-4">
           <SectionHead n="05" label="Contact" title={<span id="contact-h">Get in touch</span>} />
           <p className="max-w-2xl text-[17px] leading-relaxed text-muted">
-            Questions, a vendor who wants to join, or a request to delete your data: open an issue on the{" "}
-            <a href={`${REPO}/issues`} target="_blank" rel="noreferrer" className="font-medium text-primary underline underline-offset-2">
-              project page
-            </a>
-            . A direct contact address is coming soon.
+            Email us at{" "}
+            <a href={CONTACT_HREF} className="font-medium text-primary underline underline-offset-2">
+              {CONTACT_EMAIL}
+            </a>{" "}
+            for questions, to list your stall, or to have your account and data removed.
           </p>
           <p className="text-[15px] text-muted">
             See also the <Link href="/privacy" className="font-medium text-primary underline underline-offset-2">privacy notice</Link> and the{" "}

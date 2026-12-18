@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/site/legal";
+import { CONTACT_EMAIL, CONTACT_HREF } from "@/components/site/contact";
+
 
 export const metadata: Metadata = {
   title: "Terms",
@@ -73,7 +75,7 @@ export default function TermsPage() {
       <section>
         <h2>Contact</h2>
         <p>
-          Questions about these terms or about your data: <Link href="/about#contact">contact us</Link>. Read how we handle your data in the{" "}
+          Questions about these terms or about your data: <a href={CONTACT_HREF}>contact us at {CONTACT_EMAIL}</a>. Read how we handle your data in the{" "}
           <Link href="/privacy">privacy notice</Link>.
         </p>
       </section>

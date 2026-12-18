@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/brand";
+import { CONTACT_HREF } from "@/components/site/contact";
+
 import { SAMPLE_DATA_LINE, SampleDataTag } from "@/components/ui/badge";
 
 const COLUMNS = [
@@ -17,7 +19,7 @@ const COLUMNS = [
     links: [
       { href: "/guide", label: "Balanced eating" },
       { href: "/about", label: "About" },
-      { href: "/about#contact", label: "Contact" },
+      { href: CONTACT_HREF, label: "Contact" },
     ],
   },
   {
@@ -43,11 +45,17 @@ export function SiteFooter() {
             {COLUMNS.map((c) => (
               <nav key={c.title} aria-label={c.title} className="flex flex-col gap-1">
                 <p className="mb-1 text-sm font-semibold">{c.title}</p>
-                {c.links.map((l) => (
-                  <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center text-sm text-muted hover:text-ink">
-                    {l.label}
-                  </Link>
-                ))}
+                {c.links.map((l) =>
+                  l.href.startsWith("mailto:") ? (
+                    <a key={l.href} href={l.href} className="inline-flex min-h-11 items-center text-sm text-muted hover:text-ink">
+                      {l.label}
+                    </a>
+                  ) : (
+                    <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center text-sm text-muted hover:text-ink">
+                      {l.label}
+                    </Link>
+                  ),
+                )}
               </nav>
             ))}
           </div>

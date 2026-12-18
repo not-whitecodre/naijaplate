@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/site/legal";
+import { CONTACT_EMAIL, CONTACT_HREF } from "@/components/site/contact";
+
 
 export const metadata: Metadata = {
   title: "Privacy",
@@ -85,7 +87,7 @@ export default function PrivacyPage() {
       <section>
         <h2>Your choices</h2>
         <p>
-          You can change your details any time in Settings. To remove your account, <Link href="/about#contact">contact us</Link> and we will remove your
+          You can change your details any time in Settings. To remove your account, <a href={CONTACT_HREF}>contact us at {CONTACT_EMAIL}</a> and we will remove your
           account and data.
         </p>
       </section>
