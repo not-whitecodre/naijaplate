@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { fail, handle } from "@/lib/http";
-import { effectiveItems, isSampleVendor, vendorById } from "@/lib/data/nearby";
+import { coverUrl, effectiveItems, isSampleVendor, vendorById } from "@/lib/data/nearby";
 import { isOpenAt } from "@/lib/time";
 import type { VendorDetail } from "@/lib/contract";
 
@@ -20,10 +20,11 @@ export const GET = handle(async (_req: Request, ctx: { params: Promise<{ id: str
     walkMinutes: null,
     openNow: isOpenAt(v),
     isSample: isSampleVendor(v),
+    coverImageUrl: coverUrl(v),
     openFrom: v.open_from?.slice(0, 5) ?? null,
     openTo: v.open_to?.slice(0, 5) ?? null,
     menu: items.map((i) => ({
-      menuItemId: i.menuItemId, name: i.name, priceNgn: i.priceNgn, availableToday: i.availableToday,
+      imageUrl: i.imageUrl, menuItemId: i.menuItemId, name: i.name, priceNgn: i.priceNgn, availableToday: i.availableToday,
       groups: i.groups, portion: i.portion, mealSlots: i.mealSlots, agentTagged: i.agentTagged,
     })),
   };

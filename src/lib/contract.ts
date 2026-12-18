@@ -57,6 +57,7 @@ export interface Area {
 }
 
 export interface AroundMeDish {
+  imageUrl?: string | null; // photo of the dish, or null (show the illustrated placeholder)
   menuItemId: string;
   name: string;
   priceNgn: number;
@@ -74,6 +75,7 @@ export interface AroundMeVendor {
   walkMinutes: number | null;
   openNow: boolean;
   isSample?: boolean; // always sent: true for the labelled sample network
+  coverImageUrl?: string | null; // the shop's photo, or null (show the illustrated placeholder)
   dishes: AroundMeDish[]; // a few, for the card
 }
 
@@ -231,7 +233,14 @@ export interface ShopDetails {
   areaId: string;
   areaName: string;
   landmark: string | null;
+  coverImageUrl: string | null;
   openDays: string[];
   openFrom: string | null;
   openTo: string | null;
 }
+
+// Photos (real vendors only; sample accounts get 403). Routes:
+// - POST   /api/vendor/images  multipart/form-data { target: "cover" | "dish", menuItemId? (for "dish"), file } -> { url }
+//   JPG, PNG or WebP up to 3 MB (resize in the browser first, about 1600 px on the long side). A new photo replaces the old one.
+// - DELETE /api/vendor/images  JSON { target, menuItemId? } -> { ok }
+// Photos appear as AroundMeDish.imageUrl, AroundMeVendor.coverImageUrl and ShopDetails.coverImageUrl. null means "show the placeholder".

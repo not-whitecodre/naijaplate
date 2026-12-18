@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db, must } from "@/lib/db";
 import { handle } from "@/lib/http";
-import { effectiveItems, isSampleVendor, type VendorRow } from "@/lib/data/nearby";
+import { coverUrl, effectiveItems, isSampleVendor, type VendorRow } from "@/lib/data/nearby";
 import { isOpenAt } from "@/lib/time";
 import type { MarketVendor } from "@/lib/contract";
 
@@ -10,7 +10,7 @@ export const GET = handle(async (req: Request) => {
   const areaId = new URL(req.url).searchParams.get("areaId");
   let q = db()
     .from("vendors")
-    .select("vendor_id, business_name, area_id, landmark_text, location_precision, vendor_type, open_days, open_from, open_to, intake_complete, areas(name), users!owner_user_id(is_demo)")
+    .select("vendor_id, business_name, area_id, landmark_text, location_precision, vendor_type, open_days, open_from, open_to, intake_complete, cover_image_path, areas(name), users!owner_user_id(is_demo)")
     .eq("intake_complete", true)
     .not("area_id", "is", null);
   if (areaId) q = q.eq("area_id", areaId);
@@ -28,6 +28,7 @@ export const GET = handle(async (req: Request) => {
       walkMinutes: null,
       openNow: isOpenAt(v),
       isSample: isSampleVendor(v),
+      coverImageUrl: coverUrl(v),
       openFrom: v.open_from?.slice(0, 5) ?? null,
       openTo: v.open_to?.slice(0, 5) ?? null,
       dishCount: mine.length,
@@ -35,7 +36,7 @@ export const GET = handle(async (req: Request) => {
       dishes: [...mine]
         .sort((a, b) => Number(b.availableToday) - Number(a.availableToday))
         .slice(0, 4)
-        .map((i) => ({ menuItemId: i.menuItemId, name: i.name, priceNgn: i.priceNgn, availableToday: i.availableToday, groups: i.groups })),
+        .map((i) => ({ imageUrl: i.imageUrl, menuItemId: i.menuItemId, name: i.name, priceNgn: i.priceNgn, availableToday: i.availableToday, groups: i.groups })),
     };
   });
   // Open vendors first, then the rest, each by name.

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { db, must } from "@/lib/db";
 import { fail, handle } from "@/lib/http";
 import { getSessionUser } from "@/lib/session";
-import { distanceLabel, effectiveItems, isSampleVendor, vendorsNear } from "@/lib/data/nearby";
+import { coverUrl, distanceLabel, effectiveItems, isSampleVendor, vendorsNear } from "@/lib/data/nearby";
 import type { AroundMeVendor } from "@/lib/contract";
 
 export const GET = handle(async () => {
@@ -26,11 +26,12 @@ export const GET = handle(async () => {
     walkMinutes,
     openNow,
     isSample: isSampleVendor(v),
+    coverImageUrl: coverUrl(v),
     dishes: items
       .filter((i) => i.vendorId === v.vendor_id)
       .sort((a, b) => Number(b.availableToday) - Number(a.availableToday))
       .slice(0, 4)
-      .map((i) => ({ menuItemId: i.menuItemId, name: i.name, priceNgn: i.priceNgn, availableToday: i.availableToday, groups: i.groups })),
+      .map((i) => ({ imageUrl: i.imageUrl, menuItemId: i.menuItemId, name: i.name, priceNgn: i.priceNgn, availableToday: i.availableToday, groups: i.groups })),
   }));
   return NextResponse.json(result);
 });

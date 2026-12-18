@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db, must } from "@/lib/db";
 import { fail, handle } from "@/lib/http";
 import { shopOwner } from "@/lib/shop-guard";
+import { imageUrl } from "@/lib/storage";
 import type { ShopDetails, VendorType } from "@/lib/contract";
 
 const Time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
@@ -21,12 +22,12 @@ const Body = z
 
 async function details(vendorId: string): Promise<ShopDetails> {
   const v = (
-    must(await db().from("vendors").select("business_name, vendor_type, area_id, landmark_text, open_days, open_from, open_to, areas(name)").eq("vendor_id", vendorId).limit(1)) as unknown as {
-      business_name: string; vendor_type: string; area_id: string; landmark_text: string | null; open_days: string[]; open_from: string | null; open_to: string | null; areas: { name: string } | null;
+    must(await db().from("vendors").select("business_name, vendor_type, area_id, landmark_text, open_days, open_from, open_to, cover_image_path, areas(name)").eq("vendor_id", vendorId).limit(1)) as unknown as {
+      business_name: string; vendor_type: string; area_id: string; landmark_text: string | null; cover_image_path: string | null; open_days: string[]; open_from: string | null; open_to: string | null; areas: { name: string } | null;
     }[]
   )[0];
   return {
-    businessName: v.business_name, vendorType: v.vendor_type as VendorType, areaId: v.area_id, areaName: v.areas?.name ?? "", landmark: v.landmark_text,
+    businessName: v.business_name, vendorType: v.vendor_type as VendorType, areaId: v.area_id, areaName: v.areas?.name ?? "", landmark: v.landmark_text, coverImageUrl: imageUrl(v.cover_image_path),
     openDays: v.open_days, openFrom: v.open_from?.slice(0, 5) ?? null, openTo: v.open_to?.slice(0, 5) ?? null,
   };
 }
