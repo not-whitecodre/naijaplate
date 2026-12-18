@@ -1,5 +1,8 @@
 "use client";
 
+import type { MealSlot } from "@/lib/contract";
+import { ChipInput } from "@/components/menu-builder/chip-input";
+import { DESC_MAX, MealSlotChips } from "@/components/menu-builder/dish-card";
 import { Dialog } from "@/components/dialog";
 import { useCallback, useEffect, useState } from "react";
 import type { SessionUser, VendorDetail } from "@/lib/contract";
@@ -11,7 +14,7 @@ import { Icon } from "@/components/icons";
 import { RequireSession } from "@/components/require-session";
 import { isReadyVendor, readJson, sendJson } from "@/components/session";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { TextField } from "@/components/ui/field";
+import { TextArea, TextField } from "@/components/ui/field";
 import { StateNotice } from "@/components/ui/notice";
 import { Price } from "@/components/ui/price";
 import { LoadingCard } from "@/components/ui/skeleton";
@@ -47,6 +50,9 @@ function EditRow({
   const [name, setName] = useState(dish.name);
   const [price, setPrice] = useState(String(dish.priceNgn));
   const [portion, setPortion] = useState(dish.portion ?? "");
+  const [description, setDescription] = useState(dish.description ?? "");
+  const [ingredients, setIngredients] = useState<string[]>(dish.ingredients ?? []);
+  const [slots, setSlots] = useState<MealSlot[]>(dish.mealSlots);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const priceNum = Number(price || 0);
@@ -66,6 +72,13 @@ function EditRow({
       ...((portion.trim() || null) !== dish.portion
         ? { portion: portion.trim() || null }
         : {}),
+      ...((description.trim() || null) !== (dish.description ?? null)
+        ? { description: description.trim() || null }
+        : {}),
+      ...(ingredients.join("\n") !== (dish.ingredients ?? []).join("\n")
+        ? { ingredients }
+        : {}),
+      ...(slots.join() !== dish.mealSlots.join() ? { mealSlots: slots } : {}),
     };
     try {
       if (Object.keys(patch).length)
@@ -79,6 +92,9 @@ function EditRow({
         name: name.trim(),
         priceNgn: priceNum,
         portion: portion.trim() || null,
+        description: description.trim() || null,
+        ingredients,
+        mealSlots: slots,
         imageUrl: photo,
       });
     } catch (err) {
@@ -130,6 +146,21 @@ function EditRow({
           maxLength={40}
         />
       </div>
+      <TextArea
+        label="Description (optional)"
+        hint={`${description.length} of ${DESC_MAX}. What people should know: how it's cooked, what comes with it.`}
+        rows={2}
+        value={description}
+        onChange={(e) => setDescription(e.target.value.slice(0, DESC_MAX))}
+        maxLength={DESC_MAX}
+      />
+      <ChipInput
+        label="Main ingredients (optional)"
+        hint="Type one, then press Enter or a comma."
+        values={ingredients}
+        onChange={setIngredients}
+      />
+      <MealSlotChips value={slots} onChange={setSlots} />
       {error && (
         <p
           role="alert"

@@ -196,7 +196,21 @@ function Detail({ id, aside }: { id: string; aside?: React.ReactNode }) {
                       </Badge>
                     )}
                   </div>
-                  <FoodGroupTags groups={m.groups} />
+                  {m.description && <p className="text-[15px] leading-relaxed text-ink/80">{m.description}</p>}
+                {m.ingredients && m.ingredients.length > 0 && (
+                  <div className="flex flex-col gap-1.5">
+                    <p className="text-[13px] font-medium text-muted">Ingredients</p>
+                    <ul className="flex flex-wrap gap-1.5" aria-label={`Ingredients in ${m.name}`}>
+                      {m.ingredients.map((ing) => (
+                        <li key={ing} className="rounded-full bg-canvas px-2.5 py-1 text-[13px]">
+                          {ing}
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="text-[12px] text-muted">Ask the vendor if you have an allergy.</p>
+                  </div>
+                )}
+                <FoodGroupTags groups={m.groups} />
                   {m.agentTagged && (
                     <Badge tone="agent" icon="spark" className="self-start">
                       Tagged by the agent

@@ -1,13 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import type { IntakeItem } from "@/lib/contract";
-import { FoodGroupTags } from "@/components/food-groups";
 import { Icon } from "@/components/icons";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { TextField } from "@/components/ui/field";
-import { Price } from "@/components/ui/price";
 
 // Shared bits of the menu flows (vendor setup and Add dishes).
 
