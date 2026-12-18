@@ -15,11 +15,11 @@ const C = {
   ok: "#1f8a4c",
   warn: "#b45309",
   danger: "#c4302b",
-  staple: "#e0a526",
-  protein: "#c4302b",
-  legume: "#8a5a2b",
-  vegetable: "#1f8a4c",
-  fruit: "#e0702b",
+  staple: "#c7962e",
+  protein: "#b9553a",
+  legume: "#7b5fb8",
+  vegetable: "#2f8253",
+  fruit: "#d0587e",
 };
 
 /** A street kitchen stall: striped canopy, pots with rising steam, a menu board and a price tag. */
@@ -84,8 +84,8 @@ export function StallIllustration({ className }: { className?: string }) {
 export function PhonePlanIllustration({ className }: { className?: string }) {
   const meals = [
     { slot: "Breakfast", food: "Pap and akara", price: "₦700", groups: [C.staple, C.legume] },
-    { slot: "Lunch", food: "Jollof rice, beans and fish", price: "₦2,100", groups: [C.staple, C.legume, C.protein] },
-    { slot: "Dinner", food: "Efo riro and eba", price: "₦1,000", groups: [C.vegetable, C.staple] },
+    { slot: "Lunch", food: "Jollof rice and stewed beans", price: "₦1,700", groups: [C.staple, C.legume] },
+    { slot: "Dinner", food: "Eba with egusi soup", price: "₦1,300", groups: [C.staple, C.vegetable] },
   ];
   return (
     <div aria-hidden className={cx("np-float mx-auto w-[260px] max-w-full rounded-[40px] bg-ink p-2.5 shadow-[0_30px_60px_-30px_rgba(15,27,51,.6)]", className)}>
@@ -117,10 +117,10 @@ export function PhonePlanIllustration({ className }: { className?: string }) {
         <div className="flex flex-col gap-1">
           <div className="flex justify-between text-[10px] text-muted">
             <span>Budget</span>
-            <span className="tabular-nums">₦3,800 of ₦4,000</span>
+            <span className="tabular-nums">₦3,700 of ₦4,000</span>
           </div>
           <div className="h-1.5 overflow-hidden rounded-full bg-line">
-            <div className="h-full w-[95%] rounded-full bg-primary" />
+            <div className="h-full w-[92%] rounded-full bg-primary" />
           </div>
         </div>
       </div>

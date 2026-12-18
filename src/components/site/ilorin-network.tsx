@@ -11,37 +11,36 @@ import { useEffect, useRef, useState } from "react";
 */
 
 const AREAS = {
-  sango: { x: 192, y: 42, name: "Sango" },
-  gra: { x: 176, y: 112, name: "GRA" },
-  adewole: { x: 70, y: 120, name: "Adewole" },
-  ojaoba: { x: 116, y: 182, name: "Oja-Oba" },
-  fate: { x: 288, y: 92, name: "Fate" },
-  tanke: { x: 262, y: 190, name: "Tanke" },
+  sango: { x: 300, y: 70, name: "Sango" },
+  gra: { x: 150, y: 52, name: "GRA" },
+  adewole: { x: 88, y: 122, name: "Adewole" },
+  ojaoba: { x: 58, y: 204, name: "Oja-Oba" },
+  fate: { x: 206, y: 132, name: "Fate" },
+  tanke: { x: 276, y: 186, name: "Tanke" },
 } as const;
 
-const ROADS: [keyof typeof AREAS, keyof typeof AREAS][] = [
-  ["sango", "gra"],
-  ["gra", "adewole"],
-  ["gra", "ojaoba"],
-  ["gra", "fate"],
-  ["fate", "tanke"],
-  ["ojaoba", "tanke"],
-  ["adewole", "ojaoba"],
-  ["gra", "tanke"],
-  ["sango", "fate"],
+// Walking links between areas, in minutes (the same graph the app uses).
+const ROADS: [keyof typeof AREAS, keyof typeof AREAS, number][] = [
+  ["tanke", "sango", 15],
+  ["tanke", "fate", 20],
+  ["fate", "gra", 15],
+  ["fate", "adewole", 20],
+  ["gra", "adewole", 10],
+  ["adewole", "ojaoba", 25],
 ];
 
+// The sample vendors: two in Tanke, one in each other area.
 const VENDORS = {
-  grill: { x: 222, y: 26 },
-  fruit: { x: 150, y: 96 },
-  amala: { x: 316, y: 74 },
-  tuwo: { x: 92, y: 206 },
-  tola: { x: 292, y: 160 },
-  breakfast: { x: 44, y: 102 },
-  pap: { x: 232, y: 214 },
+  grill: { x: 330, y: 46 },
+  fruit: { x: 120, y: 30 },
+  amala: { x: 232, y: 104 },
+  tuwo: { x: 34, y: 230 },
+  tola: { x: 306, y: 154 },
+  breakfast: { x: 58, y: 98 },
+  pap: { x: 244, y: 212 },
 };
 
-const EATER = { x: 320, y: 228 };
+const EATER = { x: 330, y: 226 };
 
 type Route = { id: string; from: keyof typeof VENDORS; label: string };
 const BASE: Route[] = [
@@ -106,11 +105,16 @@ export function IlorinNetwork() {
       <svg ref={svg} viewBox="0 0 360 260" className="h-auto w-full" role="img" aria-labelledby="net-title net-desc">
         <title id="net-title">How a plan moves through NaijaPlate in Ilorin</title>
         <desc id="net-desc">
-          Six Ilorin areas linked together. Sample vendors send breakfast, lunch and a snack to one eater in Tanke. When the lunch dish sells out, lunch is re-planned from a vendor in Fate.
+          Six Ilorin areas linked by walking routes of 10 to 25 minutes. Sample vendors send breakfast, lunch and a snack to one eater in Tanke. When the lunch dish sells out, lunch is re-planned from a vendor in Fate.
         </desc>
 
-        {ROADS.map(([a, b]) => (
-          <line key={a + b} x1={AREAS[a].x} y1={AREAS[a].y} x2={AREAS[b].x} y2={AREAS[b].y} stroke="rgba(160,185,255,.22)" strokeWidth="1" strokeDasharray="2 4" />
+        {ROADS.map(([a, b, min]) => (
+          <g key={a + b}>
+            <line x1={AREAS[a].x} y1={AREAS[a].y} x2={AREAS[b].x} y2={AREAS[b].y} stroke="rgba(160,185,255,.28)" strokeWidth="1" strokeDasharray="2 4" />
+            <text x={(AREAS[a].x + AREAS[b].x) / 2 + 4} y={(AREAS[a].y + AREAS[b].y) / 2 - 4} fontSize="8.5" fill="rgba(190,205,255,.55)">
+              {min} min
+            </text>
+          </g>
         ))}
 
         {Object.entries(VENDORS).map(([k, v]) => {
@@ -180,7 +184,7 @@ export function IlorinNetwork() {
         <span className={soldOut ? "font-medium text-[#d6ccff]" : "font-medium text-white"}>
           {soldOut ? "Jollof sold out at Mama Tola's. Lunch moved to Iya Basira in Fate." : "Today's plan: breakfast, lunch and a snack from vendors near Tanke."}
         </span>
-        <span className="text-white/50">Sample vendors, schematic</span>
+        <span className="text-white/50">Sample vendors. Walking times are approximate.</span>
       </figcaption>
     </figure>
   );

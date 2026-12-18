@@ -7,6 +7,7 @@ import { IlorinNetwork } from "@/components/site/ilorin-network";
 import { PhonePlanIllustration, StallIllustration } from "@/components/site/illustrations";
 import { SOURCES, SectionHead, Source } from "@/components/site/section";
 import { SiteHeader } from "@/components/site/site-header";
+import { CtaBand } from "@/components/site/cta-band";
 import { buttonClass } from "@/components/ui/button";
 
 export const metadata: Metadata = {
@@ -28,7 +29,7 @@ function Bullet({ icon, title, children }: { icon: IconName; title: string; chil
 }
 
 const FAQ: { q: string; a: ReactNode }[] = [
-  { q: "Is NaijaPlate free?", a: "Yes. There is nothing to pay to plan your meals or to list your stall." },
+  { q: "Is NaijaPlate free?", a: "NaijaPlate is free to use, for eaters and for vendors." },
   { q: "Which areas does it cover?", a: "Ilorin for now: Adewole, Fate, GRA, Oja-Oba, Sango and Tanke." },
   {
     q: "What does “Sample data” mean?",
@@ -182,7 +183,7 @@ export default function HomePage() {
         {/* For eaters */}
         <section aria-labelledby="eaters-h" className="grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-20">
           <div className="flex flex-col gap-8">
-            <SectionHead n="03" label="For eaters" title={<span id="eaters-h">Today&apos;s meals, planned in about 15 seconds</span>} />
+            <SectionHead n="03" label="For eaters" title={<span id="eaters-h">Today&apos;s meals, planned in under half a minute</span>} />
             <ul className="flex flex-col gap-6">
               <Bullet icon="wallet" title="Within your budget">
                 Set a daily amount once. Every plan adds up to it or less, with the prices vendors gave today.
@@ -269,29 +270,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Final call to action */}
-        <section aria-labelledby="start-h" className="relative isolate overflow-hidden rounded-[28px] bg-primary px-6 py-12 text-white lg:px-12 lg:py-16">
-          <div aria-hidden className="absolute -top-24 -right-24 -z-10 size-72 rounded-full bg-white/10" />
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="flex max-w-xl flex-col gap-3">
-              <h2 id="start-h" className="text-[30px] leading-tight font-semibold lg:text-[40px]">
-                Ready when you are
-              </h2>
-              <p className="text-[16px] leading-relaxed text-white/85">
-                Sign in with Google to set up in about a minute, or look around with a sample account first.
-              </p>
-            </div>
-            <div className="flex flex-col gap-3 min-[420px]:flex-row">
-              <Link href="/signin" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-control bg-white px-6 font-medium whitespace-nowrap text-primary hover:bg-primary-tint">
-                Get started
-                <Icon name="arrow-right" />
-              </Link>
-              <Link href="/signin?sample=1" className="inline-flex min-h-14 items-center justify-center rounded-control px-6 font-medium whitespace-nowrap text-white ring-1 ring-white/50 hover:bg-white/10">
-                Try a sample account
-              </Link>
-            </div>
-          </div>
-        </section>
+        <CtaBand />
       </main>
     </>
   );

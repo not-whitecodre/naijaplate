@@ -53,3 +53,42 @@ export const SOURCES = {
     label: "FAO, Food-based dietary guidelines, Nigeria",
   },
 };
+
+/** Top of a public page: label, title, intro, calls to action, and a visual. */
+export function PageHero({
+  label,
+  title,
+  intro,
+  actions,
+  visual,
+}: {
+  label: string;
+  title: ReactNode;
+  intro: ReactNode;
+  actions?: ReactNode;
+  visual?: ReactNode;
+}) {
+  return (
+    <section className={cx("grid gap-10", !!visual && "lg:grid-cols-2 lg:items-center lg:gap-16")}>
+      <div className="flex flex-col gap-6">
+        <p className="font-display text-[13px] font-semibold tracking-[0.14em] text-primary uppercase">{label}</p>
+        <h1 className="text-[36px] leading-[1.08] font-semibold lg:text-[52px]">{title}</h1>
+        <p className="max-w-xl text-[17px] leading-relaxed text-muted lg:text-[19px]">{intro}</p>
+        {actions && <div className="flex flex-col gap-3 min-[420px]:flex-row">{actions}</div>}
+      </div>
+      {visual}
+    </section>
+  );
+}
+
+/** A small phone frame for illustrated screens (decorative). */
+export function MockScreen({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div aria-hidden className={cx("w-[220px] max-w-full shrink-0 rounded-[32px] bg-ink p-2", className)}>
+      <div className="flex min-h-[300px] flex-col gap-2.5 overflow-hidden rounded-[25px] bg-canvas px-3.5 pt-5 pb-4 text-ink">
+        <div className="mx-auto mb-1 h-1 w-10 rounded-full bg-ink/15" />
+        {children}
+      </div>
+    </div>
+  );
+}
