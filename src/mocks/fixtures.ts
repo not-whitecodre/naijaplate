@@ -199,5 +199,5 @@ export const intakeReadBack: IntakeReadBack = {
 
 export async function mockChat(): Promise<ChatReply> {
   await new Promise((r) => setTimeout(r, 900));
-  return { status: "ok", reply: agent("the answer to your question") };
+  return { status: "ok", reply: agent("the answer to your question"), plan: null };
 }
