@@ -3,6 +3,7 @@ import { z } from "zod";
 import { fail, handle } from "@/lib/http";
 import { intakeUser } from "@/lib/intake-guard";
 import { catalogue } from "@/lib/data/intake";
+import { BUSY, tooManyRecentCalls } from "@/lib/throttle";
 import { readMenu } from "@/lib/agents/intake";
 import { getModelClient, ModelOfflineError, ModelShapeError } from "@/lib/model";
 import type { IntakeReadBack } from "@/lib/contract";
@@ -16,6 +17,7 @@ export const POST = handle(async (req: Request) => {
   if (r.error) return r.error;
   const p = Body.safeParse(await req.json().catch(() => null));
   if (!p.success) return fail(400, p.error.issues[0]?.message ?? "Type your menu.");
+  if (tooManyRecentCalls(`menu:${r.user.userId}`, 12, 10)) return fail(429, BUSY);
   try {
     const rb = await readMenu(getModelClient(), p.data.text, await catalogue());
     const out: IntakeReadBack = { status: "ok", sayBack: rb.sayBack, items: rb.items, questions: rb.questions, unclear: rb.unclear };
