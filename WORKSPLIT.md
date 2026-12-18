@@ -53,3 +53,9 @@ Routes (status: planned until the backend marks them live here):
 - Vendor screens: one question per screen, big buttons with an icon and a word, no map, no pin.
 - Mobile first at 320 px, keyboard and screen-reader friendly, reduced motion respected, no hover-only controls, correct capitalisation.
 - No secrets in the repo. Sample data only.
+
+## Notes for both sessions
+
+- This is Next.js 16.5.3. Its own docs are in `node_modules/next/dist/docs/`; read them instead of relying on memory (for example, route `params` are a Promise, and middleware is now called proxy).
+- Do not run `next build` while a dev server is running (they share `.next`). Ask Drake first.
+- Tests: `npm test` (vitest). Lint: `npm run lint`.
