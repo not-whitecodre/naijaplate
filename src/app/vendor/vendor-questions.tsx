@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { ChoiceButton, ChoiceGrid } from "@/components/ui/choice-button";
 import { StateNotice } from "@/components/ui/notice";
 import { LoadingCard } from "@/components/ui/skeleton";
+import { TodayMenu } from "@/components/today-menu";
 
 /*
   The vendor's daily board: the agent's one-tap questions, one per screen.
@@ -98,22 +99,30 @@ function Board({ user }: { user: SessionUser }) {
       </div>
 
       {!nudge && (
-        <section className="flex flex-col items-center gap-5 rounded-card border border-line bg-surface px-6 py-10 text-center">
-          <span className="grid size-14 place-items-center rounded-full bg-ok-tint text-ok">
-            <Icon name="check" size={28} />
-          </span>
-          <div className="flex flex-col gap-2">
-            <h1 ref={headingRef} tabIndex={-1} className="text-[26px] leading-tight font-medium focus:outline-none">
-              All done for now
-            </h1>
-            <p className="text-base text-muted">
-              {total > 0 ? "Thank you. People near you see your answers straight away." : "No questions today. Check back later."}
-            </p>
-          </div>
-          <Button variant="secondary" icon="refresh" onClick={() => void fetchNudges()}>
-            Check again
-          </Button>
-        </section>
+        <div className="flex flex-col gap-8">
+          <section className="flex items-start gap-4 rounded-card border border-line bg-surface p-5">
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ok-tint text-ok">
+              <Icon name="check" size={22} />
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <h1 ref={headingRef} tabIndex={-1} className="text-[22px] leading-tight font-medium focus:outline-none">
+                {total > 0 ? "All done for now" : "No questions today"}
+              </h1>
+              <p className="text-[15px] text-muted">
+                {total > 0 ? "Thank you. People near you see your answers straight away." : "I'll ask when something needs checking."}
+              </p>
+              <button
+                type="button"
+                onClick={() => void fetchNudges()}
+                className="mt-1 inline-flex min-h-11 items-center gap-1.5 self-start rounded-control px-2 -ml-2 text-sm font-medium text-primary hover:bg-primary-tint"
+              >
+                <Icon name="refresh" size={16} />
+                Check again
+              </button>
+            </div>
+          </section>
+          {user.vendorId && <TodayMenu vendorId={user.vendorId} />}
+        </div>
       )}
 
       {nudge && (

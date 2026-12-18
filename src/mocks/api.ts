@@ -13,6 +13,7 @@ export const LIVE = {
   onboardingRole: true,
   onboardingEater: true,
   intake: true,
+  availability: false,
 };
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -89,3 +90,11 @@ export const intakeApi = {
     return patchIntake({ step: "done", menuCount: body.items.length });
   },
 };
+
+/* ---------- Today's availability (vendor) ---------- */
+
+export async function setAvailability(menuItemId: string, available: boolean): Promise<{ ok: true; eatersReplanned: number }> {
+  if (LIVE.availability) return postJson("/api/vendor/availability", { menuItemId, available });
+  await wait(500);
+  return { ok: true, eatersReplanned: available ? 0 : 1 };
+}
