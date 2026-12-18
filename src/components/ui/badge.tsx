@@ -1,0 +1,83 @@
+import type { ReactNode } from "react";
+import { cx } from "@/components/cx";
+import { Icon, type IconName } from "@/components/icons";
+
+// Status in words plus an icon, so colour is never the only signal.
+export type Tone = "neutral" | "primary" | "ok" | "warn" | "danger" | "agent";
+
+const tones: Record<Tone, string> = {
+  neutral: "bg-canvas text-muted border-line",
+  primary: "bg-primary-tint text-primary border-primary/15",
+  ok: "bg-ok-tint text-ok border-ok/15",
+  warn: "bg-warn-tint text-warn border-warn/20",
+  danger: "bg-danger-tint text-danger border-danger/15",
+  agent: "bg-agent-tint text-agent border-agent-line",
+};
+
+export function Badge({
+  tone = "neutral",
+  icon,
+  children,
+  className,
+}: {
+  tone?: Tone;
+  icon?: IconName;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <span
+      className={cx(
+        "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold whitespace-nowrap",
+        tones[tone],
+        className,
+      )}
+    >
+      {icon && <Icon name={icon} size={14} />}
+      {children}
+    </span>
+  );
+}
+
+// Ready-made statuses used across screens.
+export const OpenBadge = ({ open }: { open: boolean }) =>
+  open ? (
+    <Badge tone="ok" icon="check">
+      Open now
+    </Badge>
+  ) : (
+    <Badge tone="neutral" icon="clock">
+      Closed
+    </Badge>
+  );
+
+export const SoldOutBadge = () => (
+  <Badge tone="danger" icon="x">
+    Sold out today
+  </Badge>
+);
+
+export const ApproximateBadge = () => (
+  <Badge tone="warn" icon="info">
+    Approximate
+  </Badge>
+);
+
+export const StalePriceBadge = () => (
+  <Badge tone="warn" icon="clock">
+    Price may have changed
+  </Badge>
+);
+
+export function RoleLabel({ role }: { role: "eater" | "vendor" | "admin" }) {
+  const map = {
+    eater: { icon: "user", text: "Eater" },
+    vendor: { icon: "store", text: "Vendor" },
+    admin: { icon: "switch", text: "Admin" },
+  } as const;
+  return (
+    <Badge tone="primary" icon={map[role].icon}>
+      {map[role].text}
+    </Badge>
+  );
+}

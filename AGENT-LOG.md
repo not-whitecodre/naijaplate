@@ -18,3 +18,14 @@ Planning only, 2026-12-17 evening and 2026-12-18 morning. Claude Code with web s
 - What failed or surprised me: the package install was slow on the venue Wi-Fi.
 - What I fixed or decided myself afterwards: (fill in).
 - Result: (fill in).
+
+## Entry 2, Friday 18 Dec (Session B, frontend and design)
+
+- Agent or tool: Claude Code, Claude Opus 5.5 (second terminal, frontend only).
+- What I asked: build the "Signal" design system with every component first, and a component sheet to review it.
+- What I directed or decided myself: design system before screens; the agent shows up as short violet notes on normal screens, not chat bubbles (my feedback on the pre-event mockup); the mockup is used as a picture only.
+- What the agent produced: design tokens in `src/app/globals.css` (Tailwind 4 theme), Space Grotesk and Inter through `next/font` (both SIL Open Font License 1.1), hand-drawn line icons, components in `src/components/` (buttons, vendor choice buttons, badges, prices, fields, notices, agent note and "ask the agent", food-group bar, meal card, budget meter, vendor card, demo account card, vendor question screen and menu read-back, header, footer with "Sample data"), typed fixtures in `src/mocks/fixtures.ts`, and a living component sheet at `/design`.
+- How I tested or checked it: `tsc --noEmit` and ESLint clean; `/design` renders on the dev server with the required lines ("Sample data", "General healthy-eating guidance, not medical advice.", "The planner is offline"); checked the custom tokens compile. (Fill in: my own look on a phone at 320 px.)
+- What failed or surprised me: Next 16's dev server generated an `AGENTS.md` file on first start.
+- What I fixed or decided myself afterwards: fixtures never contain made-up nutrition text: every place the agent would write is a marked placeholder.
+- Result: (fill in).

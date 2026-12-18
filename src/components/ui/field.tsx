@@ -1,0 +1,114 @@
+import { useId, type ComponentProps, type ReactNode } from "react";
+import { cx } from "@/components/cx";
+import { Icon } from "@/components/icons";
+
+const control =
+  "w-full rounded-control border bg-surface px-4 text-base text-ink placeholder:text-muted/70 transition-colors duration-150 focus:border-primary focus:outline-none focus-visible:outline-3 focus-visible:outline-primary/30 focus-visible:outline-offset-0";
+
+type FieldBits = {
+  label: ReactNode;
+  hint?: ReactNode;
+  error?: string;
+  /** Large label for one-question-per-screen vendor steps. */
+  big?: boolean;
+};
+
+function FieldShell({
+  id,
+  label,
+  hint,
+  error,
+  big,
+  children,
+}: FieldBits & { id: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <label
+        htmlFor={id}
+        className={cx(
+          "font-semibold text-ink",
+          big ? "font-display text-2xl leading-tight" : "text-sm",
+        )}
+      >
+        {label}
+      </label>
+      {hint && (
+        <p id={`${id}-hint`} className={cx("text-muted", big ? "text-base" : "text-sm")}>
+          {hint}
+        </p>
+      )}
+      {children}
+      {error && (
+        <p id={`${id}-error`} className="flex items-center gap-1.5 text-sm font-medium text-danger">
+          <Icon name="alert" size={16} />
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function describedBy(id: string, hint?: ReactNode, error?: string) {
+  return [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
+}
+
+export function TextField({
+  label,
+  hint,
+  error,
+  big,
+  id: idProp,
+  className,
+  ...rest
+}: FieldBits & ComponentProps<"input">) {
+  const auto = useId();
+  const id = idProp ?? auto;
+  return (
+    <FieldShell id={id} label={label} hint={hint} error={error} big={big}>
+      <input
+        id={id}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy(id, hint, error)}
+        className={cx(
+          control,
+          big ? "min-h-14 text-lg" : "min-h-13",
+          error ? "border-danger" : "border-line-strong",
+          className,
+        )}
+        {...rest}
+      />
+    </FieldShell>
+  );
+}
+
+export function TextArea({
+  label,
+  hint,
+  error,
+  big,
+  id: idProp,
+  className,
+  rows = 4,
+  ...rest
+}: FieldBits & ComponentProps<"textarea">) {
+  const auto = useId();
+  const id = idProp ?? auto;
+  return (
+    <FieldShell id={id} label={label} hint={hint} error={error} big={big}>
+      <textarea
+        id={id}
+        rows={rows}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy(id, hint, error)}
+        className={cx(
+          control,
+          "py-3 leading-relaxed",
+          big && "text-lg",
+          error ? "border-danger" : "border-line-strong",
+          className,
+        )}
+        {...rest}
+      />
+    </FieldShell>
+  );
+}

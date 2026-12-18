@@ -1,0 +1,58 @@
+import Link from "next/link";
+import type { Role } from "@/lib/contract";
+import { cx } from "@/components/cx";
+import { RoleLabel } from "@/components/ui/badge";
+
+/*
+  The mark: a cobalt tile with three signal dots rising, one per meal.
+  Not food imagery, on purpose: NaijaPlate reads as a network tool.
+*/
+export function BrandMark({ size = 32, className }: { size?: number; className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden className={cx("shrink-0", className)}>
+      <rect width="32" height="32" rx="9" fill="#1F4FD8" />
+      <circle cx="9.5" cy="21" r="2.6" fill="#fff" opacity=".55" />
+      <circle cx="16" cy="16" r="2.6" fill="#fff" opacity=".8" />
+      <circle cx="22.5" cy="11" r="2.6" fill="#fff" />
+      <path d="M9.5 21L16 16l6.5-5" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" opacity=".55" fill="none" />
+    </svg>
+  );
+}
+
+export function Wordmark({ className }: { className?: string }) {
+  return (
+    <span className={cx("inline-flex items-center gap-2", className)}>
+      <BrandMark />
+      <span className="font-display text-lg font-bold tracking-tight">
+        Naija<span className="text-primary">Plate</span>
+      </span>
+    </span>
+  );
+}
+
+/** Top bar for signed-in screens. Shows which side you are on. */
+export function AppHeader({ role, right }: { role?: Role; right?: React.ReactNode }) {
+  return (
+    <header className="sticky top-0 z-10 border-b border-line bg-canvas/90 backdrop-blur supports-[backdrop-filter]:bg-canvas/75">
+      <div className="mx-auto flex h-16 w-full max-w-xl items-center justify-between gap-3 px-5">
+        <Link href="/" className="rounded-lg" aria-label="NaijaPlate home">
+          <Wordmark />
+        </Link>
+        <div className="flex items-center gap-2">
+          {role && <RoleLabel role={role} />}
+          {right}
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/** Centred mobile column used by every screen. */
+export function Screen({ className, ...rest }: React.ComponentProps<"main">) {
+  return (
+    <main
+      className={cx("mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-5 pt-6 pb-10", className)}
+      {...rest}
+    />
+  );
+}

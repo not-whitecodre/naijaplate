@@ -1,26 +1,106 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+  NaijaPlate design tokens: the "Signal" system.
+  Calm network tool, cobalt primary, colours with one job each,
+  violet reserved for the agent's voice. Light only for version one.
+*/
+
+@theme {
+  /* Base */
+  --color-canvas: #f5f7fb;
+  --color-surface: #ffffff;
+  --color-line: #e3e8f2;
+  --color-line-strong: #c9d2e3;
+  --color-ink: #0f1b33;
+  --color-muted: #55627a;
+
+  /* Primary: cobalt */
+  --color-primary: #1f4fd8;
+  --color-primary-strong: #163ba6;
+  --color-primary-tint: #e8eefd;
+
+  /* Colours with a job (same meaning on every side) */
+  --color-ok: #135e3a; /* available, covered, confirmed */
+  --color-ok-tint: #e3f5ec;
+  --color-warn: #9a5b00; /* approximate, stale price, agent unsure */
+  --color-warn-tint: #fff3dc;
+  --color-danger: #9b1c12; /* sold out, offline */
+  --color-danger-tint: #fde8e6;
+
+  /* The agent's voice */
+  --color-agent: #5b3fc4;
+  --color-agent-tint: #f1edfe;
+  --color-agent-line: #ddd3fb;
+
+  /* Food groups: always paired with a word label */
+  --color-fg-staple: #c7962e;
+  --color-fg-protein: #b9553a;
+  --color-fg-legume: #7b5fb8;
+  --color-fg-vegetable: #2f8253;
+  --color-fg-fruit: #d0587e;
+
+  /* Shape */
+  --radius-card: 18px;
+  --radius-control: 14px;
+
+  /* Motion */
+  --ease-signal: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* One focus ring everywhere, keyboard only. */
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Hatched fill for a food group the day does not cover. */
+.fg-missing {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--color-line-strong) 0 2px,
+    transparent 2px 7px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
