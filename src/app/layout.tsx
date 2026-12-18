@@ -20,11 +20,12 @@ export const metadata: Metadata = {
     template: "%s · NaijaPlate",
   },
   description:
-    "Balanced meals on a budget, planned by an AI agent from food vendors around you.",
+    "An AI agent plans balanced meals on your budget from food vendors around you, and vendors keep their menus fresh with one tap.",
+  applicationName: "NaijaPlate",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f5f7fb",
+  themeColor: "#1f4fd8",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
