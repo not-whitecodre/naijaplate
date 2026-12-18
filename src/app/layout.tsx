@@ -37,9 +37,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en-NG"
       data-scroll-behavior="smooth"
+      suppressHydrationWarning
       className={`${inter.variable} ${spaceGrotesk.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
+        {/* Apply the collapsed sidebar before first paint, so nothing jumps. */}
+        <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("np-rail")==="1")document.documentElement.dataset.rail=""}catch(e){}` }} />
         <div className="flex flex-1 flex-col">{children}</div>
         <RegisterServiceWorker />
       </body>

@@ -101,11 +101,11 @@ export function SiteHeader({ dark }: { dark?: boolean }) {
               </Link>
             ))}
             <div className="mt-2 flex flex-col gap-2 border-t border-line px-2 pt-4">
-              <Link href={cta.href} className="flex min-h-12 items-center justify-center rounded-control bg-primary px-4 font-medium text-white">
+              <Link href={cta.href} className="flex min-h-12 items-center whitespace-nowrap justify-center rounded-control bg-primary px-4 font-medium text-white">
                 {cta.label}
               </Link>
               {!user && (
-                <Link href="/signin?sample=1" className="flex min-h-12 items-center justify-center rounded-control border border-line-strong px-4 font-medium text-primary">
+                <Link href="/signin?sample=1" className="flex min-h-12 items-center whitespace-nowrap justify-center rounded-control border border-line-strong px-4 font-medium text-primary">
                   Try a sample account
                 </Link>
               )}

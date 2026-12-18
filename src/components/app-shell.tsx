@@ -6,11 +6,11 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { Role } from "@/lib/contract";
 import { AccountCard, AccountMenu } from "@/components/account-control";
 import { QuietFooter } from "@/components/quiet-footer";
-import { AppHeader, Wordmark } from "@/components/brand";
+import { RailLabel } from "@/components/rail-label";
+import { AppHeader, BrandMark, Wordmark } from "@/components/brand";
 import { cx } from "@/components/cx";
 import { Icon, type IconName } from "@/components/icons";
 import { useSession } from "@/components/session";
-import { RoleLabel } from "@/components/ui/badge";
 
 /*
   One shell for signed-in screens.
@@ -62,28 +62,78 @@ function InstallButton() {
         await evt.userChoice.catch(() => undefined);
         setEvt(null);
       }}
-      className="flex min-h-11 items-center gap-3 rounded-control px-3 text-[15px] font-medium text-primary hover:bg-primary-tint"
+      className="group relative flex min-h-11 items-center gap-3 rounded-control px-3 text-[15px] font-medium text-primary hover:bg-primary-tint rail:justify-center rail:px-0"
     >
-      <Icon name="download" />
-      Install app
+      <Icon name="download" className="shrink-0" />
+      <RailLabel>Install app</RailLabel>
     </button>
   );
 }
+
+/** Collapse to an icon rail; the choice is kept in localStorage and applied before paint (see layout). */
+function RailToggle() {
+  const [rail, setRail] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => setRail(document.documentElement.hasAttribute("data-rail")), []);
+  function toggle() {
+    const next = !rail;
+    setRail(next);
+    if (next) document.documentElement.dataset.rail = "";
+    else delete document.documentElement.dataset.rail;
+    try {
+      localStorage.setItem("np-rail", next ? "1" : "0");
+    } catch {}
+  }
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-expanded={!rail}
+      aria-label={rail ? "Expand sidebar" : "Collapse sidebar"}
+      title={rail ? "Expand sidebar" : "Collapse sidebar"}
+      className="grid size-11 shrink-0 place-items-center rounded-control text-muted hover:bg-canvas hover:text-ink"
+    >
+      <Icon name={rail ? "chevron-right" : "chevron-left"} size={20} />
+    </button>
+  );
+}
+
+const GROUPS: Record<"eater" | "vendor", { title: string; icon: IconName; tone: string }> = {
+  eater: { title: "Your meals", icon: "plate", tone: "bg-primary-tint text-primary" },
+  vendor: { title: "Your shop", icon: "store", tone: "bg-warn-tint text-warn" },
+};
 
 function Sidebar({ nav, role }: { nav: NavItem[]; role?: Role }) {
   const path = usePathname();
   const { state } = useSession();
   const user = state.kind === "ready" ? state.user : null;
+  const group = role === "eater" || role === "vendor" ? GROUPS[role] : null;
   return (
-    <aside style={{ viewTransitionName: "app-sidebar" }} className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 overflow-y-auto border-r border-line bg-surface px-4 pt-6 pb-16 lg:flex">
-      <div className="flex flex-col gap-3 px-2">
-        <Link href="/" className="inline-flex min-h-11 items-center self-start rounded-lg" aria-label="NaijaPlate home">
-          <Wordmark />
+    <aside
+      style={{ viewTransitionName: "app-sidebar" }}
+      className="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col gap-6 border-r border-line bg-surface px-4 pt-5 pb-6 transition-[width,padding] duration-200 motion-reduce:transition-none lg:flex rail:w-[72px] rail:px-3"
+    >
+      <div className="flex items-center justify-between gap-2 rail:flex-col">
+        <Link href="/" className="inline-flex min-h-11 items-center rounded-lg px-1 rail:px-0" aria-label="NaijaPlate home">
+          <span className="rail:hidden">
+            <Wordmark />
+          </span>
+          <span className="hidden rail:inline">
+            <BrandMark size={36} />
+          </span>
         </Link>
-        {role && <RoleLabel role={role} />}
+        <RailToggle />
       </div>
       {nav.length > 0 && (
         <nav aria-label="Main" className="flex flex-col gap-1">
+          {group && (
+            <p className="mb-1 flex items-center gap-2.5 px-3 text-[12px] font-semibold tracking-wide text-muted uppercase rail:justify-center rail:px-0">
+              <span className={cx("grid size-7 shrink-0 place-items-center rounded-full", group.tone)} title={group.title}>
+                <Icon name={group.icon} size={16} />
+              </span>
+              <span className="rail:sr-only">{group.title}</span>
+            </p>
+          )}
           {nav.map((item) => {
             const active = isActive(item, path);
             return (
@@ -92,12 +142,12 @@ function Sidebar({ nav, role }: { nav: NavItem[]; role?: Role }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cx(
-                  "flex min-h-11 items-center gap-3 rounded-control px-3 text-[15px] font-medium",
+                  "group relative flex min-h-11 items-center gap-3 rounded-control px-3 text-[15px] font-medium whitespace-nowrap rail:justify-center rail:px-0",
                   active ? "bg-primary-tint text-primary" : "text-ink/80 hover:bg-canvas hover:text-ink",
                 )}
               >
-                <Icon name={item.icon} />
-                {item.label}
+                <Icon name={item.icon} className="shrink-0" />
+                <RailLabel>{item.label}</RailLabel>
               </Link>
             );
           })}
@@ -106,8 +156,12 @@ function Sidebar({ nav, role }: { nav: NavItem[]; role?: Role }) {
       <div className="mt-auto flex flex-col gap-2">
         <InstallButton />
         {state.kind === "ready" && !user && (
-          <Link href="/signin" className={cx("flex min-h-11 items-center justify-center rounded-control bg-primary px-4 text-[15px] font-medium text-white hover:bg-primary-strong")}>
-            Sign in
+          <Link
+            href="/signin"
+            className="group relative flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-4 text-[15px] font-medium whitespace-nowrap text-white hover:bg-primary-strong rail:px-0"
+          >
+            <Icon name="user" size={18} className="hidden shrink-0 rail:block" />
+            <RailLabel>Sign in</RailLabel>
           </Link>
         )}
         <AccountCard />

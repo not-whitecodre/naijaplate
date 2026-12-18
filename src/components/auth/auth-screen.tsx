@@ -53,7 +53,7 @@ function GoalChoice({ onPick }: { onPick: (as: As) => void }) {
           <button
             type="button"
             onClick={() => onPick(g.as)}
-            className="flex w-full items-center gap-4 rounded-card border border-line bg-surface p-4 text-left transition-colors hover:border-primary active:border-primary"
+            className="flex w-full items-center gap-4 rounded-card border border-line bg-surface p-4 text-left whitespace-normal transition-colors hover:border-primary active:border-primary"
           >
             <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-tint text-primary">
               <Icon name={g.icon} size={22} />

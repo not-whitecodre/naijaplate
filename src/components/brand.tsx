@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Role } from "@/lib/contract";
 import { cx } from "@/components/cx";
-import { RoleLabel } from "@/components/ui/badge";
+import { Icon } from "@/components/icons";
 
 /*
   The mark: a cobalt tile with three signal dots rising, one per meal.
@@ -40,7 +40,15 @@ export function AppHeader({ role, right }: { role?: Role; right?: React.ReactNod
           <Wordmark compact />
         </Link>
         <div className="flex min-w-0 items-center gap-1.5">
-          {role && <RoleLabel role={role} />}
+          {(role === "eater" || role === "vendor") && (
+            <span
+              title={role === "vendor" ? "Your shop" : "Your meals"}
+              className={cx("grid size-9 place-items-center rounded-full", role === "vendor" ? "bg-warn-tint text-warn" : "bg-primary-tint text-primary")}
+            >
+              <Icon name={role === "vendor" ? "store" : "plate"} size={18} />
+              <span className="sr-only">{role === "vendor" ? "Your shop" : "Your meals"}</span>
+            </span>
+          )}
           {right}
         </div>
       </div>

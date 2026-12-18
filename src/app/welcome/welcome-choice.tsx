@@ -73,7 +73,7 @@ function Choice({ user }: { user: SessionUser }) {
               disabled={busy !== null}
               aria-busy={busy === c.role || undefined}
               className={cx(
-                "flex w-full items-center gap-4 rounded-card border bg-surface p-5 text-left transition-colors duration-150",
+                "flex w-full items-center gap-4 rounded-card border bg-surface p-5 text-left whitespace-normal transition-colors duration-150",
                 busy === c.role ? "border-primary bg-primary-tint ring-1 ring-primary" : "border-line hover:border-primary active:border-primary",
                 "disabled:cursor-not-allowed",
                 busy && busy !== c.role && "opacity-50",

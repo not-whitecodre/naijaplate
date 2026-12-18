@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/* The sidebar's collapsed "rail" (set on <html> before paint, from localStorage). */
+@custom-variant rail (html[data-rail] &);
+
+/* No text wraps inside a button anywhere. Multi-line tiles opt back in with whitespace-normal. */
+@layer base {
+  button {
+    white-space: nowrap;
+  }
+}
+
 /*
   NaijaPlate design tokens: the "Signal" system.
   Calm network tool, cobalt primary, colours with one job each,

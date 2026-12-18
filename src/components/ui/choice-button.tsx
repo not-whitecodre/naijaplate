@@ -53,7 +53,7 @@ export function ChoiceButton({
       >
         <Icon name={selected ? "check" : icon} size={22} />
       </span>
-      <span className={layout === "stack" ? "leading-tight whitespace-nowrap" : "min-w-0 text-left leading-snug"}>{children}</span>
+      <span className={layout === "stack" ? "leading-tight whitespace-nowrap" : "min-w-0 text-left leading-snug whitespace-normal"}>{children}</span>
     </button>
   );
 }

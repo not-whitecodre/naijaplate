@@ -84,7 +84,7 @@ export default function AboutPage() {
             produced and what failed is logged in AGENT-LOG.md. The vendors, menus and accounts you can try are sample data. The code is public.
           </p>
           <div className="flex flex-col gap-3 min-[420px]:flex-row">
-            <a href={REPO} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-control bg-white px-5 font-medium text-primary hover:bg-primary-tint">
+            <a href={REPO} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center whitespace-nowrap justify-center gap-2 rounded-control bg-white px-5 font-medium text-primary hover:bg-primary-tint">
               See the code
               <Icon name="arrow-right" size={18} />
             </a>

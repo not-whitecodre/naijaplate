@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
 import { useSession } from "@/components/session";
 import { SampleBadge } from "@/components/ui/badge";
+import { RailLabel } from "@/components/rail-label";
 
 /* Account controls: every account can sign out; sample accounts can also switch. */
 
@@ -89,33 +90,39 @@ export function AccountMenu() {
   );
 }
 
-/** Laptops: the sidebar's account card. The name wraps; the buttons sit under it. */
+/** Laptops: the sidebar's account card. Name on its own line, buttons never wrap; icon-only in the rail. */
 export function AccountCard() {
   const { state } = useSession();
   const { busy, signOut } = useSignOut();
   if (state.kind !== "ready" || !state.user) return null;
   const user = state.user;
-  const btn = "inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-control border px-3 text-sm font-medium";
+  const btn =
+    "group relative inline-flex min-h-11 min-w-[7.5rem] flex-1 items-center justify-center gap-1.5 rounded-control border border-line px-3 text-sm font-medium whitespace-nowrap rail:size-11 rail:min-w-0 rail:flex-none rail:px-0";
   return (
-    <div className="flex flex-col gap-3 rounded-control border border-line p-3">
+    <div className="flex flex-col gap-3 rounded-control border border-line p-3 rail:items-center rail:border-0 rail:p-0">
       <div className="flex items-start gap-2.5">
-        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-tint text-sm font-semibold text-primary">
-          {initial(user.displayName)}
+        <span
+          title={user.displayName}
+          className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-tint text-sm font-semibold text-primary"
+        >
+          <span aria-hidden>{initial(user.displayName)}</span>
+          <span className="sr-only">Signed in as {user.displayName}</span>
         </span>
-        <div className="flex min-w-0 flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-1 rail:hidden">
           <p className="text-sm leading-snug font-medium break-words">{user.displayName}</p>
           {user.isSample && <SampleBadge />}
         </div>
       </div>
-      <div className="flex gap-2">
+      <div className="flex gap-2 rail:flex-col">
         {user.isSample && (
-          <Link href="/signin?sample=1" className={`${btn} border-line text-primary hover:bg-primary-tint`}>
-            Switch
+          <Link href="/signin?sample=1" className={`${btn} text-primary hover:bg-primary-tint`}>
+            <Icon name="switch" size={16} className="shrink-0" />
+            <RailLabel>Switch</RailLabel>
           </Link>
         )}
-        <button type="button" onClick={() => void signOut()} disabled={busy} className={`${btn} border-line text-danger hover:bg-danger-tint`}>
-          <Icon name="logout" size={16} />
-          {busy ? "Signing out…" : "Sign out"}
+        <button type="button" onClick={() => void signOut()} disabled={busy} className={`${btn} text-danger hover:bg-danger-tint`}>
+          <Icon name="logout" size={16} className="shrink-0" />
+          <RailLabel>{busy ? "Signing out…" : "Sign out"}</RailLabel>
         </button>
       </div>
     </div>
