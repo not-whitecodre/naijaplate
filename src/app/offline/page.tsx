@@ -81,7 +81,7 @@ export default function OfflinePage() {
           <ul id="o-saved-list" className="-mx-3 flex flex-col" />
         </section>
       </main>
-      <QuietFooter sample={false} className="max-w-md" />
+      <QuietFooter tight sample={false} className="max-w-md" />
       <script dangerouslySetInnerHTML={{ __html: SCRIPT }} />
     </>
   );

@@ -248,7 +248,7 @@ function Editor({
         />
       </Section>
 
-      <div className="sticky bottom-[var(--tabbar)] z-10 -mx-5 mt-4 flex flex-col gap-3 border-t border-line bg-surface px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-12px_24px_-20px_rgba(15,27,51,.35)] lg:-mx-10 lg:items-end lg:px-10 lg:[&>button]:w-auto lg:[&>button]:min-w-60">
+      <div className="sticky bottom-[calc(var(--tabbar)+0.75rem)] z-10 mt-4 mb-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col gap-3 rounded-card border border-line bg-surface p-4 shadow-[0_8px_28px_-12px_rgba(15,27,51,.28)] lg:flex-row lg:items-center lg:justify-end lg:[&>button]:w-auto lg:[&>button]:min-w-52 lg:[&>div]:mr-auto">
         <div aria-live="polite" className="flex flex-col gap-3 empty:hidden">
           {problems.length > 0 && (
             <p className="text-sm font-medium text-warn">{problems[0]}</p>
@@ -287,7 +287,6 @@ function Editor({
             type="submit"
             size="lg"
             block
-            icon="check"
             loading={saving}
             disabled={problems.length > 0}
           >

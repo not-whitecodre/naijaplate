@@ -29,7 +29,7 @@ export function OnboardingShell({ role, children }: { role?: Role; children: Rea
         <div className="lg:rounded-[28px] lg:border lg:border-line lg:bg-surface lg:p-10 lg:shadow-[0_30px_60px_-40px_rgba(15,27,51,.35)]">{children}</div>
       </main>
       <div className="lg:hidden">
-        <QuietFooter className="max-w-md" />
+        <QuietFooter tight className="max-w-md" />
       </div>
     </div>
   );

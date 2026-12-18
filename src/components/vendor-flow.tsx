@@ -116,7 +116,7 @@ export const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 /** Seven big day toggles, kept in week order. */
 export function DaysPicker({ value, onChange, disabled }: { value: string[]; onChange: (days: string[]) => void; disabled?: boolean }) {
   return (
-    <div role="group" aria-label="Open days" className="grid grid-cols-4 gap-3 sm:grid-cols-7">
+    <div role="group" aria-label="Open days" className="grid grid-cols-7 gap-1.5 sm:gap-2">
       {DAYS.map((d) => {
         const on = value.includes(d);
         return (
@@ -127,11 +127,12 @@ export function DaysPicker({ value, onChange, disabled }: { value: string[]; onC
             disabled={disabled}
             onClick={() => onChange(on ? value.filter((x) => x !== d) : DAYS.filter((x) => x === d || value.includes(x)))}
             className={cx(
-              "flex min-h-16 flex-col items-center justify-center gap-1 rounded-card border text-base font-medium transition-colors disabled:opacity-60",
+              "flex h-11 min-w-0 items-center justify-center gap-1 rounded-control border text-[13px] font-medium transition-colors disabled:opacity-60 sm:text-[15px] lg:h-10",
               on ? "border-primary bg-primary-tint text-primary ring-1 ring-primary" : "border-line bg-surface text-muted hover:border-primary",
             )}
           >
-            {on ? <Icon name="check" size={16} /> : <span className="size-4" aria-hidden />}
+            {/* Same slot in both states so toggling never moves anything; the slot hides when space is tight. */}
+            <span aria-hidden className="hidden w-3.5 shrink-0 sm:inline-flex">{on && <Icon name="check" size={14} />}</span>
             {d}
           </button>
         );

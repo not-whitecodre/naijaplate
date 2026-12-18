@@ -288,7 +288,7 @@ function Form({
         </Section>
         <Section title="When you're open">
           <DaysPicker value={days} onChange={edit(setDays)} disabled={locked} />
-          <div className="grid grid-cols-2 gap-4 sm:max-w-sm">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
             <TimeSelect
               label="Open"
               value={from}
@@ -306,7 +306,7 @@ function Form({
       </fieldset>
 
       {!locked && (
-        <div className="sticky bottom-[var(--tabbar)] z-10 -mx-5 mt-4 flex flex-col gap-3 border-t border-line bg-surface px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-12px_24px_-20px_rgba(15,27,51,.35)] lg:-mx-10 lg:px-10">
+        <div className="sticky bottom-[calc(var(--tabbar)+0.75rem)] z-10 mt-4 mb-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col gap-3 rounded-card border border-line bg-surface p-4 shadow-[0_8px_28px_-12px_rgba(15,27,51,.28)] lg:flex-row lg:items-center lg:justify-end lg:[&>button]:w-auto lg:[&>button]:min-w-52 lg:[&>div]:mr-auto">
           <div aria-live="polite" className="flex flex-col gap-3 empty:hidden">
             {problem && (
               <p className="text-sm font-medium text-warn">{problem}</p>
@@ -332,9 +332,7 @@ function Form({
             type="submit"
             size="lg"
             block
-            icon="check"
             disabled={!changed || !!problem}
-            className="sm:max-w-xs"
           >
             Save changes
           </Button>

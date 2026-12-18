@@ -26,7 +26,7 @@ export default function NotFound() {
           Go to the home page
         </Link>
       </main>
-      <QuietFooter sample={false} className="max-w-md" />
+      <QuietFooter tight sample={false} className="max-w-md" />
     </>
   );
 }

@@ -3,9 +3,11 @@ import { cx } from "@/components/cx";
 import { SampleDataTag } from "@/components/ui/badge";
 
 /** One quiet line at the bottom of app screens: honesty labels and the legal links. "Sample data" only for sample accounts. */
-export function QuietFooter({ sample = false, className }: { sample?: boolean; className?: string }) {
+export function QuietFooter({ sample = false, className, tight }: { sample?: boolean; className?: string; tight?: boolean }) {
   return (
-    <footer className={cx("mx-auto flex w-full flex-wrap items-center gap-x-3 gap-y-1 border-t border-line px-5 py-4 text-[13px] text-muted", className)}>
+    // The rule sits inside the same side padding as the page's main column, so the page has one edge.
+    <footer className={cx("mx-auto w-full px-5 text-[13px] text-muted", !tight && "lg:px-10", className)}>
+      <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 border-t border-line py-4">
       {sample && <SampleDataTag />}
       <span>Not medical advice.</span>
       <span className="ml-auto flex items-center">
@@ -16,6 +18,7 @@ export function QuietFooter({ sample = false, className }: { sample?: boolean; c
           Terms
         </Link>
       </span>
+      </div>
     </footer>
   );
 }

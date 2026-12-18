@@ -195,7 +195,7 @@ function EditRow({
             : "flex flex-wrap gap-3"
         }
       >
-        <Button loading={busy} type="submit" icon="check" disabled={!!problem}>
+        <Button loading={busy} type="submit" disabled={!!problem}>
           Save
         </Button>
         <Button variant="ghost" onClick={onCancel} disabled={busy}>
