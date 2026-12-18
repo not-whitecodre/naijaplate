@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import type { Role } from "@/lib/contract";
-import { AccountControl } from "@/components/account-control";
+import { AccountCard, AccountMenu } from "@/components/account-control";
+import { QuietFooter } from "@/components/quiet-footer";
 import { AppHeader, Wordmark } from "@/components/brand";
 import { cx } from "@/components/cx";
 import { Icon, type IconName } from "@/components/icons";
@@ -74,7 +75,7 @@ function Sidebar({ nav, role }: { nav: NavItem[]; role?: Role }) {
   const { state } = useSession();
   const user = state.kind === "ready" ? state.user : null;
   return (
-    <aside style={{ viewTransitionName: "app-sidebar" }} className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 border-r border-line bg-surface px-4 py-6 lg:flex">
+    <aside style={{ viewTransitionName: "app-sidebar" }} className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 overflow-y-auto border-r border-line bg-surface px-4 pt-6 pb-16 lg:flex">
       <div className="flex flex-col gap-3 px-2">
         <Link href="/" className="inline-flex min-h-11 items-center self-start rounded-lg" aria-label="NaijaPlate home">
           <Wordmark />
@@ -109,17 +110,7 @@ function Sidebar({ nav, role }: { nav: NavItem[]; role?: Role }) {
             Sign in
           </Link>
         )}
-        {user && (
-          <div className="flex items-center justify-between gap-2 rounded-control border border-line px-3 py-2">
-            <span className="flex min-w-0 items-center gap-2.5">
-              <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-primary-tint text-sm font-semibold text-primary">
-                {user.displayName.trim().charAt(0).toUpperCase() || "?"}
-              </span>
-              <span className="truncate text-sm font-medium">{user.displayName}</span>
-            </span>
-            <AccountControl />
-          </div>
-        )}
+        <AccountCard />
       </div>
     </aside>
   );
@@ -195,7 +186,7 @@ export function AppShell({
                   Sign in
                 </Link>
               ) : (
-                <AccountControl />
+                <AccountMenu />
               )
             }
           />
@@ -203,6 +194,7 @@ export function AppShell({
         <main className={cx("mx-auto flex w-full flex-1 flex-col px-5 pt-6 pb-12 lg:px-10 lg:pt-10", WIDTHS[width])}>
           {children}
         </main>
+        <QuietFooter className={WIDTHS[width]} />
       </div>
       <TabBar nav={nav} />
     </div>

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { SiteHeader } from "@/components/site/site-header";
+import { SiteFooter } from "@/components/site-footer";
 
 /** Plain, readable layout for the privacy notice and the terms. */
 export function LegalPage({ title, updated, intro, children }: { title: string; updated: string; intro: ReactNode; children: ReactNode }) {
@@ -16,6 +17,7 @@ export function LegalPage({ title, updated, intro, children }: { title: string; 
           {children}
         </div>
       </main>
+      <SiteFooter />
     </>
   );
 }

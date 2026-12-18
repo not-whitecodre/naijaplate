@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Wordmark } from "@/components/brand";
+import { QuietFooter } from "@/components/quiet-footer";
 import { Icon } from "@/components/icons";
 import { RetryButton } from "./retry-button";
 
@@ -24,6 +25,7 @@ export default function OfflinePage() {
         </div>
         <RetryButton />
       </main>
+      <QuietFooter sample={false} className="max-w-md" />
     </>
   );
 }

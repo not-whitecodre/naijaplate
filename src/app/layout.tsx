@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { RegisterServiceWorker } from "@/components/pwa";
-import { SiteFooter } from "@/components/site-footer";
 import "./globals.css";
 
 // Both fonts are under the SIL Open Font License 1.1 (logged in AGENT-LOG.md).
@@ -42,7 +41,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col">
         <div className="flex flex-1 flex-col">{children}</div>
-        <SiteFooter />
         <RegisterServiceWorker />
       </body>
     </html>

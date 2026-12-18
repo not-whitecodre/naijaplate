@@ -1,40 +1,126 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { Icon } from "@/components/icons";
 import { useSession } from "@/components/session";
+import { SampleBadge } from "@/components/ui/badge";
 
-/** Header control: sample users switch accounts, real users sign out. */
-export function AccountControl() {
-  const { state } = useSession();
+/* Account controls: every account can sign out; sample accounts can also switch. */
+
+function useSignOut() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const cls = "inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-medium text-primary";
-
-  if (state.kind !== "ready" || !state.user) return null;
-
-  if (state.user.isSample) {
-    return (
-      <Link href="/signin?sample=1" className={cls}>
-        Switch
-      </Link>
-    );
-  }
-
   async function signOut() {
     setBusy(true);
     try {
-      await fetch("/api/auth/signout", { method: "POST" });
+      await fetch("/api/auth/signout", { method: "POST" }); // clears Google and sample sessions
     } finally {
       router.push("/");
       router.refresh();
     }
   }
+  return { busy, signOut };
+}
+
+const initial = (name: string) => name.trim().charAt(0).toUpperCase() || "?";
+
+/** Phones: an avatar button that opens a small menu with the name, Switch and Sign out. */
+export function AccountMenu() {
+  const { state } = useSession();
+  const { busy, signOut } = useSignOut();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => {
+      if (box.current && !box.current.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+
+  if (state.kind !== "ready" || !state.user) return null;
+  const user = state.user;
 
   return (
-    <button type="button" className={cls} onClick={() => void signOut()} disabled={busy}>
-      {busy ? "Signing out…" : "Sign out"}
-    </button>
+    <div ref={box} className="relative">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="account-menu"
+        onClick={() => setOpen(!open)}
+        className="grid size-11 place-items-center rounded-full"
+      >
+        <span className="grid size-9 place-items-center rounded-full bg-primary-tint text-sm font-semibold text-primary">{initial(user.displayName)}</span>
+        <span className="sr-only">Account menu</span>
+      </button>
+      {open && (
+        <div id="account-menu" className="absolute top-full right-0 z-40 mt-2 flex w-64 flex-col gap-1 rounded-card border border-line bg-surface p-2 shadow-[0_18px_40px_-20px_rgba(15,27,51,.45)]">
+          <div className="flex flex-col gap-1.5 px-3 py-2">
+            <p className="font-medium break-words">{user.displayName}</p>
+            {user.isSample && <SampleBadge />}
+          </div>
+          {user.isSample && (
+            <Link href="/signin?sample=1" className="flex min-h-11 items-center gap-2.5 rounded-control px-3 text-[15px] font-medium hover:bg-canvas">
+              <Icon name="switch" size={18} />
+              Switch account
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            disabled={busy}
+            className="flex min-h-11 items-center gap-2.5 rounded-control px-3 text-left text-[15px] font-medium text-danger hover:bg-danger-tint"
+          >
+            <Icon name="logout" size={18} />
+            {busy ? "Signing out…" : "Sign out"}
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
+
+/** Laptops: the sidebar's account card. The name wraps; the buttons sit under it. */
+export function AccountCard() {
+  const { state } = useSession();
+  const { busy, signOut } = useSignOut();
+  if (state.kind !== "ready" || !state.user) return null;
+  const user = state.user;
+  const btn = "inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-control border px-3 text-sm font-medium";
+  return (
+    <div className="flex flex-col gap-3 rounded-control border border-line p-3">
+      <div className="flex items-start gap-2.5">
+        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-tint text-sm font-semibold text-primary">
+          {initial(user.displayName)}
+        </span>
+        <div className="flex min-w-0 flex-col gap-1">
+          <p className="text-sm leading-snug font-medium break-words">{user.displayName}</p>
+          {user.isSample && <SampleBadge />}
+        </div>
+      </div>
+      <div className="flex gap-2">
+        {user.isSample && (
+          <Link href="/signin?sample=1" className={`${btn} border-line text-primary hover:bg-primary-tint`}>
+            Switch
+          </Link>
+        )}
+        <button type="button" onClick={() => void signOut()} disabled={busy} className={`${btn} border-line text-danger hover:bg-danger-tint`}>
+          <Icon name="logout" size={16} />
+          {busy ? "Signing out…" : "Sign out"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Kept for screens outside the shell (vendor intake). */
+export const AccountControl = AccountMenu;

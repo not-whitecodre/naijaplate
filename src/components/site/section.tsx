@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { cx } from "@/components/cx";
 import { Reveals } from "@/components/site/reveals";
+import { SiteFooter } from "@/components/site-footer";
 
 /** "01 / How it works" style label. */
 export function SectionLabel({ n, children, dark }: { n: string; children: ReactNode; dark?: boolean }) {
@@ -40,10 +41,13 @@ export function Source({ children, href, dark }: { children: ReactNode; href: st
 /** Page wrapper for the public pages. */
 export function SitePage({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <main className={cx("mx-auto flex w-full max-w-6xl flex-1 flex-col gap-20 px-5 pt-10 pb-20 lg:gap-28 lg:px-10 lg:pt-16", className)}>
-      {children}
-      <Reveals />
-    </main>
+    <>
+      <main className={cx("mx-auto flex w-full max-w-6xl flex-1 flex-col gap-20 px-5 pt-10 pb-20 lg:gap-28 lg:px-10 lg:pt-16", className)}>
+        {children}
+        <Reveals />
+      </main>
+      <SiteFooter />
+    </>
   );
 }
 

@@ -9,6 +9,7 @@ import { SOURCES, SectionHead, Source } from "@/components/site/section";
 import { SiteHeader } from "@/components/site/site-header";
 import { CtaBand } from "@/components/site/cta-band";
 import { Reveals } from "@/components/site/reveals";
+import { SiteFooter } from "@/components/site-footer";
 import { CountUp } from "@/components/site/count-up";
 import { buttonClass } from "@/components/ui/button";
 
@@ -283,6 +284,7 @@ export default function HomePage() {
         <CtaBand />
         <Reveals />
       </main>
+      <SiteFooter />
     </>
   );
 }

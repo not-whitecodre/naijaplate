@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/brand";
+import { QuietFooter } from "@/components/quiet-footer";
 import { Icon } from "@/components/icons";
 import { buttonClass } from "@/components/ui/button";
 
@@ -23,6 +24,7 @@ export default function NotFound() {
           Go to the home page
         </Link>
       </main>
+      <QuietFooter sample={false} className="max-w-md" />
     </>
   );
 }
