@@ -35,7 +35,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { StateNotice } from "@/components/ui/notice";
 import { formatNaira } from "@/components/ui/price";
-import { LoadingCard } from "@/components/ui/skeleton";
+import { FormSkeleton, PageSkeleton } from "@/components/ui/skeleton";
 
 function Section({
   title,
@@ -336,7 +336,7 @@ function Profile({ user }: { user: SessionUser }) {
           {user.isSample && <SampleBadge />}
         </div>
       </div>
-      {load.kind === "loading" && <LoadingCard label="Loading your settings" />}
+      {load.kind === "loading" && <FormSkeleton sections={5} label="Loading your settings" />}
       {load.kind === "error" && (
         <StateNotice
           tone="danger"
@@ -383,7 +383,14 @@ function Profile({ user }: { user: SessionUser }) {
 
 export function ProfileView() {
   return (
-    <RequireSession allow={(u) => u.role === "eater" && !u.needsOnboarding}>
+    <RequireSession
+      allow={(u) => u.role === "eater" && !u.needsOnboarding}
+      fallback={
+        <PageSkeleton label="Loading your settings">
+          <FormSkeleton sections={5} label="" />
+        </PageSkeleton>
+      }
+    >
       {(user) => <Profile user={user} />}
     </RequireSession>
   );

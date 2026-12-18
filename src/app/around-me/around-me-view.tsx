@@ -9,7 +9,7 @@ import { readJson } from "@/components/session";
 import { VendorCard } from "@/components/vendor-card";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { StateNotice } from "@/components/ui/notice";
-import { LoadingCard } from "@/components/ui/skeleton";
+import { CardGridSkeleton, PageSkeleton } from "@/components/ui/skeleton";
 
 /*
   Vendors near the eater, nearest first (the API's order). A list, never a
@@ -42,10 +42,7 @@ function List() {
 
   if (load.kind === "loading") {
     return (
-      <div className="flex flex-col gap-4">
-        <LoadingCard label="Finding vendors near you" />
-        <LoadingCard label="Finding vendors near you" />
-      </div>
+      <CardGridSkeleton grid="gap-4 md:grid-cols-2 xl:grid-cols-3" count={6} cover={false} label="Finding vendors near you" />
     );
   }
 
@@ -131,7 +128,14 @@ function List() {
 
 export function AroundMeView() {
   return (
-    <RequireSession allow={(u) => u.role === "eater" && !u.needsOnboarding}>
+    <RequireSession
+      allow={(u) => u.role === "eater" && !u.needsOnboarding}
+      fallback={
+        <PageSkeleton label="Finding vendors near you">
+          <CardGridSkeleton grid="gap-4 md:grid-cols-2 xl:grid-cols-3" count={6} cover={false} label="" />
+        </PageSkeleton>
+      }
+    >
       {() => (
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-2">

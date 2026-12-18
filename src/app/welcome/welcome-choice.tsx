@@ -1,5 +1,6 @@
 "use client";
 
+import { StepSkeleton } from "@/components/ui/skeleton";
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { SessionUser } from "@/lib/contract";
@@ -108,5 +109,5 @@ function Choice({ user }: { user: SessionUser }) {
 }
 
 export function WelcomeChoice() {
-  return <RequireSession>{(user) => <Choice user={user} />}</RequireSession>;
+  return <RequireSession fallback={<StepSkeleton label="Loading" />}>{(user) => <Choice user={user} />}</RequireSession>;
 }

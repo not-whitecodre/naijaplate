@@ -9,7 +9,7 @@ import { readJson } from "@/components/session";
 import { StepCount } from "@/components/vendor-flow";
 import { Button } from "@/components/ui/button";
 import { StateNotice } from "@/components/ui/notice";
-import { LoadingCard } from "@/components/ui/skeleton";
+import { Skeleton, StepSkeleton } from "@/components/ui/skeleton";
 import { LIVE, saveEaterOnboarding } from "@/mocks/api";
 import {
   AreaPicker,
@@ -153,7 +153,14 @@ function Flow({ user }: { user: SessionUser }) {
       {/* Step 1: area and an optional private landmark */}
       {step === 1 && (
         <div className="np-step flex flex-col gap-8">
-          {areas.kind === "loading" && <LoadingCard label="Loading areas" />}
+          {areas.kind === "loading" && (
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="status">
+              <span className="sr-only">Loading areas</span>
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <Skeleton key={i} className="h-14 rounded-control" />
+              ))}
+            </div>
+          )}
           {areas.kind === "error" && (
             <StateNotice
               tone="danger"
@@ -213,6 +220,7 @@ function Flow({ user }: { user: SessionUser }) {
 export function EaterOnboardingFlow() {
   return (
     <RequireSession
+      fallback={<StepSkeleton label="Loading" />}
       allow={(u) =>
         // While the onboarding routes are mocked, let any signed-in person
         // walk through the flow for testing.

@@ -12,7 +12,7 @@ import { QuietFooter } from "@/components/quiet-footer";
 import { readJson, useSession } from "@/components/session";
 import { Button } from "@/components/ui/button";
 import { StateNotice } from "@/components/ui/notice";
-import { Skeleton } from "@/components/ui/skeleton";
+import { CardGridSkeleton } from "@/components/ui/skeleton";
 
 /*
   The market. Signed-out visitors (and vendors) get the public storefront:
@@ -99,11 +99,7 @@ function Results({ m }: { m: Market }) {
   return (
     <>
       {load.kind === "loading" && (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-hidden>
-          {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-80 rounded-card" />
-          ))}
-        </div>
+        <CardGridSkeleton grid="gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" count={8} label="Loading the market" />
       )}
       {load.kind === "error" && (
         <StateNotice

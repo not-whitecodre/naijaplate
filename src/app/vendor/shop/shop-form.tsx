@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { ChoiceButton, ChoiceGrid } from "@/components/ui/choice-button";
 import { TextField } from "@/components/ui/field";
 import { StateNotice } from "@/components/ui/notice";
-import { LoadingCard } from "@/components/ui/skeleton";
+import { FormSkeleton, PageSkeleton } from "@/components/ui/skeleton";
 import { DaysPicker, VENDOR_TYPES } from "@/components/vendor-flow";
 import { SampleLocked, VendorPageHead } from "@/components/vendor-page";
 import { PhotoUpload } from "@/components/photo-upload";
@@ -375,7 +375,7 @@ function Shop({ user }: { user: SessionUser }) {
         intro="What people see about your shop."
       />
       {user.isSample && <SampleLocked />}
-      {load.kind === "loading" && <LoadingCard label="Loading your shop" />}
+      {load.kind === "loading" && <FormSkeleton sections={4} label="Loading your shop" />}
       {load.kind === "error" && (
         <StateNotice
           tone="danger"
@@ -404,7 +404,14 @@ function Shop({ user }: { user: SessionUser }) {
 
 export function ShopForm() {
   return (
-    <RequireSession allow={isReadyVendor}>
+    <RequireSession
+      allow={isReadyVendor}
+      fallback={
+        <PageSkeleton label="Loading your shop">
+          <FormSkeleton sections={4} label="" />
+        </PageSkeleton>
+      }
+    >
       {(user) => <Shop user={user} />}
     </RequireSession>
   );

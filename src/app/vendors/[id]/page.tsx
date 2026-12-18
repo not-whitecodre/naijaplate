@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { LoadingCard } from "@/components/ui/skeleton";
+import { StorefrontSkeleton } from "@/components/ui/skeleton";
 import { VendorFrame } from "./vendor-detail";
 
 export const metadata: Metadata = { title: "Vendor" };
@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Vendor" };
 // The frame reads the URL, which on a dynamic route must sit inside Suspense.
 export default function VendorPage() {
   return (
-    <Suspense fallback={<LoadingCard label="Loading the menu" />}>
+    <Suspense fallback={<StorefrontSkeleton />}>
       <VendorFrame />
     </Suspense>
   );

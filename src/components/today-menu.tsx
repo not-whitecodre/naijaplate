@@ -10,7 +10,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { StateNotice } from "@/components/ui/notice";
 import { Price } from "@/components/ui/price";
 import { AvailabilitySwitch } from "@/components/availability-switch";
-import { LoadingCard } from "@/components/ui/skeleton";
+import { ListSkeleton } from "@/components/ui/skeleton";
 import { setAvailability } from "@/mocks/api";
 
 /*
@@ -91,7 +91,7 @@ export function TodayMenu({
     }
   }
 
-  if (load.kind === "loading") return <LoadingCard label="Loading your menu" />;
+  if (load.kind === "loading") return <ListSkeleton rows={4} thumb={false} label="Loading your menu" />;
   if (load.kind === "error") {
     return (
       <StateNotice

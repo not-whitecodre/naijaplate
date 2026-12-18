@@ -1,5 +1,6 @@
 "use client";
 
+import { CardGridSkeleton, PageSkeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/toast";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChatLine, ChatReply, MealPlan, PlanResponse, SessionUser } from "@/lib/contract";
@@ -272,5 +273,15 @@ function rememberPlan(plan: MealPlan) {
 }
 
 export function PlanView() {
-  return <RequireSession>{(user) => <PlanScreen user={user} />}</RequireSession>;
+  return (
+    <RequireSession
+      fallback={
+        <PageSkeleton label="Loading your plan">
+          <CardGridSkeleton grid="gap-4" count={3} cover={false} label="" />
+        </PageSkeleton>
+      }
+    >
+      {(user) => <PlanScreen user={user} />}
+    </RequireSession>
+  );
 }

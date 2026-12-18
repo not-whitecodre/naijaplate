@@ -36,7 +36,7 @@ import { Button } from "@/components/ui/button";
 import { ChoiceButton, ChoiceGrid } from "@/components/ui/choice-button";
 import { TextField } from "@/components/ui/field";
 import { StateNotice } from "@/components/ui/notice";
-import { LoadingCard } from "@/components/ui/skeleton";
+import { StepSkeleton } from "@/components/ui/skeleton";
 import { LIVE, intakeApi } from "@/mocks/api";
 
 /*
@@ -225,7 +225,7 @@ function Flow({ user }: { user: SessionUser }) {
 
   switch (screen) {
     case "loading":
-      return <LoadingCard label="Loading" />;
+      return <StepSkeleton label="Loading your setup" />;
 
     case "error":
       return (
@@ -633,6 +633,7 @@ function Flow({ user }: { user: SessionUser }) {
 export function IntakeFlow() {
   return (
     <RequireSession
+      fallback={<StepSkeleton label="Loading your setup" />}
       allow={(u) =>
         // While intake is mocked, any signed-in person can walk it for testing.
         !LIVE.intake || (u.role === "vendor" && u.needsOnboarding)

@@ -17,7 +17,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { TextArea, TextField } from "@/components/ui/field";
 import { StateNotice } from "@/components/ui/notice";
 import { Price } from "@/components/ui/price";
-import { LoadingCard } from "@/components/ui/skeleton";
+import { ListSkeleton, PageSkeleton } from "@/components/ui/skeleton";
 import { SampleLocked, VendorPageHead } from "@/components/vendor-page";
 import { PhotoUpload } from "@/components/photo-upload";
 import { DishPhoto } from "@/components/vendor-photo";
@@ -335,7 +335,7 @@ function Menu({ user }: { user: SessionUser }) {
           Check your connection, then try again.
         </StateNotice>
       )}
-      {!failed && !dishes && <LoadingCard label="Loading your menu" />}
+      {!failed && !dishes && <ListSkeleton rows={5} label="Loading your menu" />}
 
       {dishes && dishes.length === 0 && (
         <StateNotice
@@ -498,7 +498,14 @@ function Menu({ user }: { user: SessionUser }) {
 
 export function MenuManager() {
   return (
-    <RequireSession allow={isReadyVendor}>
+    <RequireSession
+      allow={isReadyVendor}
+      fallback={
+        <PageSkeleton label="Loading your menu">
+          <ListSkeleton rows={5} label="" />
+        </PageSkeleton>
+      }
+    >
       {(user) => <Menu user={user} />}
     </RequireSession>
   );

@@ -11,7 +11,7 @@ import { isReadyVendor, readJson } from "@/components/session";
 import { TodayMenu } from "@/components/today-menu";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { StateNotice } from "@/components/ui/notice";
-import { Skeleton } from "@/components/ui/skeleton";
+import { ListSkeleton, PageSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { VendorPageHead } from "@/components/vendor-page";
 
 function Stat({ label, value, icon, tone, href }: { label: string; value: number; icon: IconName; tone: string; href?: string }) {
@@ -170,5 +170,21 @@ function Overview({ user }: { user: SessionUser }) {
 }
 
 export function VendorOverviewView() {
-  return <RequireSession allow={isReadyVendor}>{(user) => <Overview user={user} />}</RequireSession>;
+  return (
+    <RequireSession
+      allow={isReadyVendor}
+      fallback={
+        <PageSkeleton label="Loading your shop">
+          <div aria-hidden className="grid w-full grid-cols-2 gap-4 lg:grid-cols-4">
+            {[0, 1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-36 rounded-card" />
+            ))}
+          </div>
+          <ListSkeleton rows={4} thumb={false} label="" />
+        </PageSkeleton>
+      }
+    >
+      {(user) => <Overview user={user} />}
+    </RequireSession>
+  );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { StepSkeleton } from "@/components/ui/skeleton";
 import { useRef, useState } from "react";
 import type { SessionUser } from "@/lib/contract";
 import { Icon } from "@/components/icons";
@@ -106,5 +107,9 @@ function Add({ user }: { user: SessionUser }) {
 }
 
 export function AddDishes() {
-  return <RequireSession allow={isReadyVendor}>{(user) => <Add user={user} />}</RequireSession>;
+  return (
+    <RequireSession allow={isReadyVendor} fallback={<StepSkeleton label="Loading" />}>
+      {(user) => <Add user={user} />}
+    </RequireSession>
+  );
 }

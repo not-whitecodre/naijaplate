@@ -20,7 +20,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AllergenNote, StateNotice } from "@/components/ui/notice";
 import { Price } from "@/components/ui/price";
-import { LoadingCard } from "@/components/ui/skeleton";
+import { StorefrontSkeleton } from "@/components/ui/skeleton";
 import { DishPhoto, VendorCover } from "@/components/vendor-photo";
 import { AppShell } from "@/components/app-shell";
 import { PublicTopBar } from "@/components/public-top-bar";
@@ -56,7 +56,7 @@ function Detail({ id, aside }: { id: string; aside?: React.ReactNode }) {
     void fetchVendor();
   }, [fetchVendor]);
 
-  if (load.kind === "loading") return <LoadingCard label="Loading the menu" />;
+  if (load.kind === "loading") return <StorefrontSkeleton />;
   if (load.kind === "missing") {
     return (
       <StateNotice
