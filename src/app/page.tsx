@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Wordmark } from "@/components/brand";
-import { DemoSwitcher } from "@/components/demo-switcher";
 import { Icon, type IconName } from "@/components/icons";
 import { NetworkIllustration } from "@/components/network-illustration";
 import { buttonClass } from "@/components/ui/button";
@@ -34,9 +33,9 @@ export default function Home() {
         <Link href="/" className="rounded-lg" aria-label="NaijaPlate home">
           <Wordmark />
         </Link>
-        <a href="#demo" className="rounded-lg px-2 py-2 text-sm font-medium text-primary">
-          Try a demo
-        </a>
+        <Link href="/signin" className="rounded-lg px-2 py-2 text-sm font-medium text-primary">
+          Sign in
+        </Link>
       </header>
 
       <main className="mx-auto flex w-full max-w-xl flex-col gap-16 px-5 pt-6 pb-16">
@@ -53,13 +52,13 @@ export default function Home() {
             </p>
           </div>
           <div className="flex flex-col gap-3 min-[400px]:flex-row">
-            <a href="#demo" className={buttonClass({ size: "lg", block: true })}>
-              Try a demo account
+            <Link href="/signin" className={buttonClass({ size: "lg", block: true })}>
+              Get started
               <Icon name="arrow-right" />
-            </a>
-            <a href="#how" className={buttonClass({ size: "lg", variant: "secondary", block: true })}>
-              How it works
-            </a>
+            </Link>
+            <Link href="/signin?sample=1" className={buttonClass({ size: "lg", variant: "secondary", block: true })}>
+              Try a sample account
+            </Link>
           </div>
           <NetworkIllustration />
         </section>
@@ -123,18 +122,23 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Demo accounts */}
-        <section id="demo" aria-labelledby="demo-h" className="flex scroll-mt-6 flex-col gap-6">
-          <div className="flex flex-col gap-2">
-            <Eyebrow>Demo accounts</Eyebrow>
-            <h2 id="demo-h" className="text-[28px] leading-tight font-semibold">
-              Pick someone to be
-            </h2>
-            <p className="text-[15px] leading-relaxed text-muted">
-              These people and vendors are fictional sample accounts. Switch between them any time to see both sides.
-            </p>
+        {/* Closing call to action */}
+        <section aria-labelledby="start-h" className="flex flex-col gap-5 rounded-card bg-primary p-6 text-white">
+          <h2 id="start-h" className="text-[26px] leading-tight font-semibold">
+            Ready when you are
+          </h2>
+          <p className="text-[15px] leading-relaxed text-white/85">
+            Sign in with Google to set up in about a minute, or look around with a sample account first. Sample
+            accounts use fictional people and vendors.
+          </p>
+          <div className="flex flex-col gap-3 min-[400px]:flex-row">
+            <Link href="/signin" className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-control bg-white px-6 font-medium whitespace-nowrap text-primary transition-colors hover:bg-primary-tint">
+              Get started
+            </Link>
+            <Link href="/signin?sample=1" className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-control px-6 font-medium whitespace-nowrap text-white ring-1 ring-white/50 transition-colors hover:bg-white/10">
+              Try a sample account
+            </Link>
           </div>
-          <DemoSwitcher />
         </section>
       </main>
     </>

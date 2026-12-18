@@ -17,7 +17,7 @@ import { Icon } from "@/components/icons";
 
 type Load = { kind: "loading" } | { kind: "error" } | { kind: "ready"; users: DemoUser[] };
 
-export function DemoSwitcher() {
+export function DemoSwitcher({ onSwitched }: { onSwitched?: (user: SessionUser) => void } = {}) {
   const [load, setLoad] = useState<Load>({ kind: "loading" });
   const [current, setCurrent] = useState<SessionUser | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -52,6 +52,7 @@ export function DemoSwitcher() {
     try {
       const user = await postJson<SessionUser>("/api/session", { userId });
       setCurrent(user);
+      onSwitched?.(user);
     } catch (err) {
       setSwitchError(err instanceof Error ? err.message : "That didn't work. Try again.");
     } finally {

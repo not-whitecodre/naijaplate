@@ -81,3 +81,10 @@ export function RoleLabel({ role }: { role: "eater" | "vendor" | "admin" }) {
     </Badge>
   );
 }
+
+/** Shown wherever a "Try a sample account" user is displayed. */
+export const SampleBadge = () => (
+  <Badge tone="warn" icon="info">
+    Sample account
+  </Badge>
+);

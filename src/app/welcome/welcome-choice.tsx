@@ -1,0 +1,99 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import type { SessionUser } from "@/lib/contract";
+import { cx } from "@/components/cx";
+import { Icon, type IconName } from "@/components/icons";
+import { RequireSession } from "@/components/require-session";
+import { nextPathFor } from "@/components/session";
+import { chooseRole } from "@/mocks/api";
+
+const CHOICES: { role: "eater" | "vendor"; icon: IconName; title: string; detail: string }[] = [
+  {
+    role: "eater",
+    icon: "user",
+    title: "I want to eat well on a budget",
+    detail: "Get a daily meal plan from vendors near you, or a dish to cook at home.",
+  },
+  {
+    role: "vendor",
+    icon: "store",
+    title: "I sell food",
+    detail: "Put your menu in front of people nearby. Just type it, no forms.",
+  },
+];
+
+function Choice({ user }: { user: SessionUser }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState<"eater" | "vendor" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function pick(role: "eater" | "vendor") {
+    if (busy) return;
+    setBusy(role);
+    setError(null);
+    try {
+      const updated = await chooseRole(role);
+      router.push(nextPathFor(updated));
+    } catch {
+      setError("That didn't go through. Check your connection and try again.");
+      setBusy(null);
+    }
+  }
+
+  const first = user.displayName.split(/\s+/)[0];
+
+  return (
+    <section className="flex flex-col gap-8">
+      <div className="flex flex-col gap-3">
+        <h1 className="text-[30px] leading-tight font-semibold">Welcome{first ? `, ${first}` : ""}</h1>
+        <p className="text-[17px] leading-relaxed text-muted">What brings you to NaijaPlate?</p>
+      </div>
+
+      <ul className="flex flex-col gap-4">
+        {CHOICES.map((c) => (
+          <li key={c.role}>
+            <button
+              type="button"
+              onClick={() => void pick(c.role)}
+              disabled={busy !== null}
+              aria-busy={busy === c.role || undefined}
+              className={cx(
+                "flex w-full items-center gap-4 rounded-card border bg-surface p-5 text-left transition-colors duration-150",
+                busy === c.role ? "border-primary bg-primary-tint ring-1 ring-primary" : "border-line hover:border-primary active:border-primary",
+                "disabled:cursor-not-allowed",
+                busy && busy !== c.role && "opacity-50",
+              )}
+            >
+              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-primary-tint text-primary">
+                <Icon name={c.icon} size={24} />
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col gap-1">
+                <span className="text-[17px] leading-snug font-medium">{c.title}</span>
+                <span className="text-sm leading-snug text-muted">{c.detail}</span>
+              </span>
+              <Icon
+                name={busy === c.role ? "refresh" : "arrow-right"}
+                className={cx("text-muted", busy === c.role && "animate-spin text-primary motion-reduce:animate-none")}
+              />
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      {error && (
+        <p role="alert" className="flex items-center gap-2 rounded-control bg-danger-tint px-4 py-3 text-sm font-medium text-danger">
+          <Icon name="alert" size={18} />
+          {error}
+        </p>
+      )}
+
+      <p className="text-sm text-muted">You can do both later. Pick the one you came for.</p>
+    </section>
+  );
+}
+
+export function WelcomeChoice() {
+  return <RequireSession>{(user) => <Choice user={user} />}</RequireSession>;
+}
