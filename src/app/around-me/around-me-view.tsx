@@ -7,7 +7,7 @@ import { Icon } from "@/components/icons";
 import { RequireSession } from "@/components/require-session";
 import { readJson } from "@/components/session";
 import { VendorCard } from "@/components/vendor-card";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { StateNotice } from "@/components/ui/notice";
 import { LoadingCard } from "@/components/ui/skeleton";
 
@@ -89,7 +89,12 @@ function List() {
       </p>
 
       {load.vendors.length === 0 && (
-        <StateNotice tone="neutral" icon="store" title="No vendors near you yet">
+        <StateNotice
+          tone="neutral"
+          icon="store"
+          title="No vendors near you yet"
+          action={<ButtonLink href="/market" variant="secondary" iconAfter="arrow-right">See vendors in other areas</ButtonLink>}
+        >
           As vendors in your area join, they will show up here.
         </StateNotice>
       )}

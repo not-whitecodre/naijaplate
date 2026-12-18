@@ -5,7 +5,7 @@ import type { VendorDetail } from "@/lib/contract";
 import { cx } from "@/components/cx";
 import { Icon } from "@/components/icons";
 import { readJson } from "@/components/session";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { StateNotice } from "@/components/ui/notice";
 import { Price } from "@/components/ui/price";
 import { AvailabilitySwitch } from "@/components/availability-switch";
@@ -111,7 +111,12 @@ export function TodayMenu({ vendorId, onChanged }: { vendorId: string; onChanged
       </div>
 
       {menu.length === 0 ? (
-        <p className="text-muted">No dishes on your menu yet.</p>
+        <div className="flex flex-col items-start gap-3 rounded-card border border-dashed border-line-strong p-5">
+          <p className="text-muted">No dishes on your menu yet. Add them and people near you can see them.</p>
+          <ButtonLink href="/vendor/menu/add" icon="plus">
+            Add dishes
+          </ButtonLink>
+        </div>
       ) : (
         <ul className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface">
           {menu.map((m) => {

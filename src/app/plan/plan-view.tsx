@@ -30,7 +30,7 @@ function dayOf(planDate: string) {
 
 type State =
   | { kind: "planning" }
-  | { kind: "error" }
+  | { kind: "error"; offline: boolean }
   | { kind: "done"; res: PlanResponse; replanning?: boolean; replanError?: string };
 
 /** First load: a cached plan returns at once, so wait a moment before showing progress. */
@@ -133,12 +133,21 @@ function PlanScreen({ user }: { user: SessionUser }) {
       setState((prev) =>
         prev.kind === "done" && prev.res.status === "ok"
           ? { ...prev, replanning: false, replanError: "Couldn't make a new plan. Your plan is unchanged. Try again in a moment." }
-          : { kind: "error" },
+          : { kind: "error", offline: typeof navigator !== "undefined" && !navigator.onLine },
       );
     } finally {
       inFlight.current = false;
     }
   }, []);
+
+  // Lost the connection while loading: try once more by itself when it comes back.
+  const waitingForNetwork = state.kind === "error" && state.offline;
+  useEffect(() => {
+    if (!waitingForNetwork) return;
+    const back = () => void load("GET");
+    window.addEventListener("online", back, { once: true });
+    return () => window.removeEventListener("online", back);
+  }, [waitingForNetwork, load]);
 
   useEffect(() => {
     // GET only: it returns today's saved plan, or asks the agent once.
@@ -179,12 +188,14 @@ function PlanScreen({ user }: { user: SessionUser }) {
       {state.kind === "error" && (
         <StateNotice
           tone="danger"
-          icon="alert"
-          title="Couldn't load your plan"
+          icon={state.offline ? "offline" : "alert"}
+          title={state.offline ? "You're offline" : "Couldn't load your plan"}
           live
           action={<Button variant="secondary" icon="refresh" onClick={() => void load("GET")}>Try again</Button>}
         >
-          Check your connection, then try again.
+          {state.offline
+            ? "Your connection dropped. Your plan will load by itself when you're back online."
+            : "Check your connection, then try again."}
         </StateNotice>
       )}
 
