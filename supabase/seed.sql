@@ -49,13 +49,13 @@ insert into home_recipes values ('r04', 'Efo riro with eba and boiled egg', '{lu
 insert into home_recipes values ('r05', 'Pap with groundnuts and banana', '{breakfast}', '{staple,legume,fruit}', '{}', '{groundnut}', 'maize or millet pap; groundnuts; banana', 450, 15, 'Make the pap. Serve with roasted groundnuts and a banana.');
 insert into home_recipes values ('r06', 'Vegetable omelette with bread', '{breakfast,dinner}', '{staple,animal_protein,vegetable}', '{oily}', '{egg}', 'eggs; tomato; onion; leafy vegetable; bread; oil', 600, 15, 'Whisk the eggs with chopped vegetables. Fry lightly in a little oil. Serve with bread.');
 insert into home_recipes values ('r07', 'Bread and egg with banana', '{breakfast}', '{staple,animal_protein,fruit}', '{}', '{egg}', 'bread; eggs; banana', 700, 10, 'Boil or fry the eggs. Serve with bread and a banana.');
-insert into users (user_id, role, email, display_name, is_demo) values ('u1', 'eater', 'tunde@example.com', 'Demo Tunde', true);
+insert into users (user_id, role, email, display_name, is_demo) values ('u1', 'eater', 'tunde@example.com', 'Tunde (sample)', true);
 insert into eater_profiles (user_id, area_id, daily_budget_ngn, meal_slots, home_cooking, home_cook_slots, avoid_tags, activity_level) values ('u1', 'tanke', 4000, '{breakfast,lunch,dinner}', 'sometimes', '{dinner}', '{}', 'moderate');
-insert into users (user_id, role, email, display_name, is_demo) values ('u2', 'eater', 'amina@example.com', 'Demo Amina', true);
+insert into users (user_id, role, email, display_name, is_demo) values ('u2', 'eater', 'amina@example.com', 'Amina (sample)', true);
 insert into eater_profiles (user_id, area_id, daily_budget_ngn, meal_slots, home_cooking, home_cook_slots, avoid_tags, activity_level) values ('u2', 'oja-oba', 3000, '{breakfast,lunch,dinner}', 'sometimes', '{breakfast,dinner}', '{groundnut}', 'heavy');
-insert into users (user_id, role, email, display_name, is_demo) values ('u3', 'eater', 'funmi@example.com', 'Demo Funmi', true);
+insert into users (user_id, role, email, display_name, is_demo) values ('u3', 'eater', 'funmi@example.com', 'Funmi (sample)', true);
 insert into eater_profiles (user_id, area_id, daily_budget_ngn, meal_slots, home_cooking, home_cook_slots, avoid_tags, activity_level) values ('u3', 'fate', 2500, '{breakfast,lunch,dinner}', 'often', '{breakfast,dinner}', '{fish}', 'moderate');
-insert into users (user_id, role, email, display_name, is_demo) values ('u4', 'eater', 'ibrahim@example.com', 'Demo Ibrahim', true);
+insert into users (user_id, role, email, display_name, is_demo) values ('u4', 'eater', 'ibrahim@example.com', 'Ibrahim (sample)', true);
 insert into eater_profiles (user_id, area_id, daily_budget_ngn, meal_slots, home_cooking, home_cook_slots, avoid_tags, activity_level) values ('u4', 'tanke', 1500, '{breakfast,dinner}', 'never', '{}', '{}', 'light');
 insert into users (user_id, role, email, display_name, is_demo) values ('uv1', 'vendor', 'mamatola@example.com', 'Mama Tola''s Kitchen', true);
 insert into vendors (vendor_id, owner_user_id, business_name, area_id, landmark_text, location_precision, vendor_type, open_days, open_from, open_to, notes) values ('v1', 'uv1', 'Mama Tola''s Kitchen', 'tanke', 'Next to a bank near the junction', 'landmark', 'canteen', '{Mon,Tue,Wed,Thu,Fri,Sat}', '07:00', '20:00', 'Sample vendor. Rice and stews and beans.');
