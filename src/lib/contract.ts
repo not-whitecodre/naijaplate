@@ -136,19 +136,56 @@ export interface VendorNudge {
   menuItemId: string | null;
 }
 
+// Vendor intake (one question per screen). Routes:
+// - GET  /api/intake                          -> IntakeState (resume where they stopped)
+// - POST /api/intake/start    { businessName } -> IntakeState
+// - POST /api/intake/location { areaId, landmark } -> IntakeState
+// - POST /api/intake/details  { vendorType, openDays, openFrom, openTo } -> IntakeState
+// - POST /api/intake/menu     { text }         -> IntakeReadBack (the agent reads the menu back; nothing saved yet)
+// - POST /api/intake/confirm  { items, answers } -> IntakeState (saves the menu after the vendor taps Yes; intake done)
+export type VendorType = "canteen" | "street kitchen" | "grill stand" | "fruit stall" | "other";
+
+export interface IntakeState {
+  step: "start" | "location" | "details" | "menu" | "done";
+  vendorId: string | null;
+  businessName: string | null;
+  areaId: string | null;
+  landmark: string | null;
+  vendorType: VendorType | null;
+  openDays: string[]; // "Mon".."Sun"
+  openFrom: string | null; // "07:00"
+  openTo: string | null;
+  menuCount: number;
+}
+
 export interface IntakeItem {
-  displayName: string;
+  displayName: string; // what the vendor calls it, tidied, e.g. "Jollof rice"
   priceNgn: number;
   portion: string | null;
-  dishId: string | null; // matched catalogue dish, or null if new
+  dishId: string | null; // matched catalogue dish, or null if new (the agent tags it)
+  kind: "main" | "side" | "fruit" | "snack" | "drink";
   groups: FoodGroup[];
-  possibleAvoidTags: AvoidTag[];
+  flags: Flag[];
+  avoidTags: AvoidTag[]; // definite (e.g. boiled egg contains egg)
+  possibleAvoidTags: AvoidTag[]; // the agent is unsure; asked as a question below
   mealSlots: MealSlot[];
+}
+
+export interface IntakeQuestion {
+  itemIndex: number; // index into items
+  tag: AvoidTag;
+  question: string; // e.g. "Does the egusi soup have fish in it?"
 }
 
 export interface IntakeReadBack {
   status: "ok" | "offline";
   sayBack: string; // the agent reading the menu back in plain words
   items: IntakeItem[];
-  questions: string[]; // e.g. "Does the egusi soup have fish in it?"
+  questions: IntakeQuestion[]; // Yes/No, only where a dish could hide an avoided food
+  unclear: string[]; // parts of the text the agent could not read, in the vendor's words
+}
+
+export interface IntakeConfirm {
+  items: IntakeItem[]; // as read back, possibly with names or prices fixed by the vendor, or lines removed
+  answers: { itemIndex: number; tag: AvoidTag; yes: boolean }[];
 }

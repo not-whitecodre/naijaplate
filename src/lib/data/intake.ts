@@ -1,0 +1,133 @@
+import "server-only";
+import { db, must } from "../db";
+import type { AvoidTag, IntakeConfirm, IntakeState, VendorType } from "../contract";
+import type { CatalogueDish } from "../agents/intake";
+
+type VendorRow = {
+  vendor_id: string;
+  business_name: string;
+  area_id: string | null;
+  landmark_text: string | null;
+  vendor_type: string;
+  open_days: string[];
+  open_from: string | null;
+  open_to: string | null;
+  intake_complete: boolean;
+  notes: string | null;
+  menu_items: { menu_item_id: string }[];
+};
+
+// "details_done" is remembered in notes so a vendor who stops halfway resumes at the menu.
+const DETAILS_MARK = "intake:details-done";
+
+export async function vendorForOwner(userId: string): Promise<VendorRow | null> {
+  const rows = must(
+    await db()
+      .from("vendors")
+      .select("vendor_id, business_name, area_id, landmark_text, vendor_type, open_days, open_from, open_to, intake_complete, notes, menu_items(menu_item_id)")
+      .eq("owner_user_id", userId)
+      .limit(1),
+  ) as unknown as VendorRow[];
+  return rows[0] ?? null;
+}
+
+export function stateOf(v: VendorRow | null): IntakeState {
+  if (!v)
+    return { step: "start", vendorId: null, businessName: null, areaId: null, landmark: null, vendorType: null, openDays: [], openFrom: null, openTo: null, menuCount: 0 };
+  const step: IntakeState["step"] = v.intake_complete ? "done" : !v.area_id ? "location" : !v.notes?.includes(DETAILS_MARK) ? "details" : "menu";
+  return {
+    step,
+    vendorId: v.vendor_id,
+    businessName: v.business_name,
+    areaId: v.area_id,
+    landmark: v.landmark_text,
+    vendorType: v.vendor_type as VendorType,
+    openDays: v.open_days,
+    openFrom: v.open_from?.slice(0, 5) ?? null,
+    openTo: v.open_to?.slice(0, 5) ?? null,
+    menuCount: v.menu_items?.length ?? 0,
+  };
+}
+
+export async function startIntake(userId: string, businessName: string): Promise<void> {
+  const existing = await vendorForOwner(userId);
+  if (existing) {
+    must(await db().from("vendors").update({ business_name: businessName }).eq("vendor_id", existing.vendor_id));
+    return;
+  }
+  must(await db().from("vendors").insert({ owner_user_id: userId, business_name: businessName, intake_complete: false, location_precision: "area_only" }));
+}
+
+export async function setLocation(vendorId: string, areaId: string, landmark: string | null): Promise<void> {
+  must(
+    await db()
+      .from("vendors")
+      .update({ area_id: areaId, landmark_text: landmark, location_precision: landmark ? "landmark" : "area_only", location_source: "vendor_typed" })
+      .eq("vendor_id", vendorId),
+  );
+}
+
+export async function setDetails(v: { vendorId: string; vendorType: VendorType; openDays: string[]; openFrom: string; openTo: string; notes: string | null }): Promise<void> {
+  const notes = v.notes?.includes(DETAILS_MARK) ? v.notes : [v.notes, DETAILS_MARK].filter(Boolean).join("\n");
+  must(
+    await db()
+      .from("vendors")
+      .update({ vendor_type: v.vendorType, open_days: v.openDays, open_from: v.openFrom, open_to: v.openTo, notes })
+      .eq("vendor_id", v.vendorId),
+  );
+}
+
+export async function catalogue(): Promise<CatalogueDish[]> {
+  return must(await db().from("dishes").select("dish_id, name, kind, groups, flags, avoid_tags, possible_avoid_tags").order("dish_id")) as CatalogueDish[];
+}
+
+/**
+ * Save the menu the vendor confirmed. New dishes are added to the catalogue as
+ * agent-tagged. A "yes" to "does it have fish?" becomes a confirmed avoid tag on
+ * the vendor's item; a "no" removes that possible tag for this item only.
+ */
+export async function saveMenu(vendorId: string, input: IntakeConfirm): Promise<number> {
+  const known = new Map((await catalogue()).map((d) => [d.dish_id, d]));
+  const answers = new Map(input.answers.map((a) => [`${a.itemIndex}:${a.tag}`, a.yes]));
+  const rows: Record<string, unknown>[] = [];
+
+  for (const [index, item] of input.items.entries()) {
+    const yes = (tag: AvoidTag) => answers.get(`${index}:${tag}`) === true;
+    const no = (tag: AvoidTag) => answers.get(`${index}:${tag}`) === false;
+    let dishId = item.dishId && known.has(item.dishId) ? item.dishId : null;
+    const possible = dishId ? known.get(dishId)!.possible_avoid_tags : item.possibleAvoidTags;
+    const confirmed = possible.filter(yes);
+    if (!dishId) {
+      const created = must(
+        await db()
+          .from("dishes")
+          .insert({
+            name: item.displayName,
+            kind: item.kind,
+            groups: item.groups,
+            flags: item.flags,
+            avoid_tags: [...new Set([...item.avoidTags, ...confirmed])],
+            possible_avoid_tags: possible.filter((t) => !yes(t) && !no(t)), // unanswered stays "possible"
+            tags_source: "agent",
+            notes: "Added by the menu reader; tags suggested by the agent and confirmed by the vendor where asked.",
+          })
+          .select("dish_id"),
+      ) as { dish_id: string }[];
+      dishId = created[0].dish_id;
+    }
+    rows.push({
+      vendor_id: vendorId,
+      dish_id: dishId,
+      display_name: item.displayName,
+      portion: item.portion,
+      default_price_ngn: item.priceNgn,
+      meal_slots: item.mealSlots,
+      available_by_default: true,
+      price_confirmed_at: new Date().toISOString(),
+      extra_avoid_tags: confirmed,
+    });
+  }
+  if (rows.length) must(await db().from("menu_items").insert(rows));
+  must(await db().from("vendors").update({ intake_complete: true }).eq("vendor_id", vendorId));
+  return rows.length;
+}
