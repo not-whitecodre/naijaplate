@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
+import { RegisterServiceWorker } from "@/components/pwa";
 import { SiteFooter } from "@/components/site-footer";
 import "./globals.css";
 
@@ -23,10 +24,13 @@ export const metadata: Metadata = {
   description:
     "An AI agent plans balanced meals on your budget from food vendors around you, and vendors keep their menus fresh with one tap.",
   applicationName: "NaijaPlate",
+  appleWebApp: { capable: true, title: "NaijaPlate", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
   themeColor: "#1f4fd8",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -38,6 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <div className="flex flex-1 flex-col">{children}</div>
         <SiteFooter />
+        <RegisterServiceWorker />
       </body>
     </html>
   );
