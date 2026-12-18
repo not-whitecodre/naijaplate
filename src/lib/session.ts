@@ -26,7 +26,7 @@ export async function sessionUserById(userId: string): Promise<SessionUser | nul
   const rows = must(
     await db()
       .from("users")
-      .select("user_id, role, display_name, is_demo, vendors(vendor_id, intake_complete), eater_profiles(user_id)")
+      .select("user_id, role, display_name, is_demo, vendors(vendor_id, intake_complete, business_name), eater_profiles(user_id)")
       .eq("user_id", userId)
       .limit(1),
   ) as unknown as {
@@ -34,7 +34,7 @@ export async function sessionUserById(userId: string): Promise<SessionUser | nul
     role: SessionUser["role"];
     display_name: string;
     is_demo: boolean;
-    vendors: { vendor_id: string; intake_complete: boolean }[];
+    vendors: { vendor_id: string; intake_complete: boolean; business_name: string | null }[];
     eater_profiles: { user_id: string } | { user_id: string }[] | null; // one-to-one joins come back as an object
   }[];
   const u = rows[0];
@@ -48,6 +48,7 @@ export async function sessionUserById(userId: string): Promise<SessionUser | nul
     role: u.role,
     displayName: u.display_name,
     vendorId: vendor?.vendor_id,
+    vendorName: vendor?.business_name ?? undefined,
     isSample: u.is_demo,
     needsOnboarding,
   };

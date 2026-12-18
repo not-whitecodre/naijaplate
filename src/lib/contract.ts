@@ -24,6 +24,7 @@ export interface SessionUser {
   role: Role | null; // null: signed in with Google but has not chosen eater or vendor yet
   displayName: string;
   vendorId?: string;
+  vendorName?: string; // the shop's business name, for vendors (displayName is the person)
   isSample: boolean; // a "Try a sample account" user, not a real person
   needsOnboarding: boolean; // true until the eater profile or the vendor intake is complete
 }
