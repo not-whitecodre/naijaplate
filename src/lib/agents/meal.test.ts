@@ -121,3 +121,15 @@ describe("replanMeals", () => {
     expect(r.saved?.meals.find((m) => m.slot === "lunch")?.changeNote).toBe("Jollof rice sold out today");
   });
 });
+
+describe("save_plan text fields", () => {
+  it('treats "None" in missing and stretchSuggestion as empty', async () => {
+    const client = fakeClient([
+      { toolCalls: [{ id: "1", name: "save_plan", arguments: JSON.stringify({ meals: plan, ...report, missing: "None", stretchSuggestion: "N/A." }) }] },
+      { content: "ok" },
+    ]);
+    const r = await planDay(client, ctx());
+    expect(r.saved?.missing).toBeNull();
+    expect(r.saved?.stretchSuggestion).toBeNull();
+  });
+});

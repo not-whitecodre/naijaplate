@@ -40,3 +40,14 @@ Planning only, 2026-12-17 evening and 2026-12-18 morning. Claude Code with web s
 - What failed or surprised me: the test tool would not install at first because the scaffold pinned Node types 20; fixed by matching them to Node 24 rather than forcing the install. Supabase showed a destructive-query warning for the seed's reset line, which was expected.
 - What I fixed or decided myself afterwards: (fill in: meal time windows used for "open for this meal" are breakfast 6 to 11, lunch 11 to 16, dinner 16 to 22).
 - Result: accepted.
+
+## Entry 4, Friday 18 Dec, about 13:45 to 14:20 (Session A)
+
+- Agent or tool: Claude Code, Claude Opus 5.5. In-app model: anthropic/claude-haiku-5.5 through the organisers' OpenRouter key (chosen from the five models the key allows: fast and reliable at tool calls, light on credit).
+- What I asked: build the meal agent (prompt 7) with tools, the plan route and the honest offline state, then run it against the real model and judge it against the answer key in 08-sample-data-plan.md.
+- What I directed or decided myself: one "find options for a meal" tool instead of three fetch tools, to keep runs short on venue Wi-Fi; a replan may only change the affected meal (locked in code); an over-budget plan can only be saved with an honest "missing" note.
+- What the agent produced: `src/lib/agents/` (meal agent, prompt text, service), `src/lib/data/plans.ts`, `GET/POST /api/plan/today`. 28 tests with a fake model.
+- How I tested or checked it: real runs on the dev server. Tunde: 5 tool steps, about 26,000 tokens, 23 seconds, ₦2,850 of ₦4,000, all five food groups, valid against the gate; a different plan from my answer key but balanced by the guidance. Ibrahim (₦1,500, honest-limit case): stayed within budget, said plainly that breakfast has no staple and showed the arithmetic. Read the stored tool steps for each run.
+- What failed or surprised me: (1) the model wrote the word "None" in the missing field; (2) it "thought out loud" in the stretch suggestion ("... (not on the menu there) -- instead"); (3) in that text it claimed Sade's had no boiled egg, which was false: the tool had listed it; (4) for Ibrahim it explained the fix in "missing" but gave no stretch suggestion.
+- What I fixed or decided myself afterwards: empty-looking answers ("None", "N/A") are now stored as empty, with a test; tightened the instructions: final text only, stretch suggestions must name an item, vendor and price exactly as the tool returned them, and the honest-limit case must always carry a stretch suggestion. Re-ran Tunde: the stretch text came back clean and correct.
+- Result: accepted with changes.

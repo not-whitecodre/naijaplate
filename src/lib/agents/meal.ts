@@ -31,14 +31,19 @@ const SavedMealSchema = DraftMealSchema.extend({
   changeNote: z.string().nullish(),
   confirmWithVendor: z.boolean().optional(),
 });
+// Models sometimes write "None" or "N/A" instead of leaving a field out.
+const optionalText = z
+  .string()
+  .nullish()
+  .transform((v) => (v == null || /^\s*(none|n\/?a|nothing|null|-)?\.?\s*$/i.test(v) ? null : v.trim()));
 const SavePlanSchema = z.object({
   meals: z.array(SavedMealSchema).min(1),
   balanceReport: z.string().min(1),
   summary: z.string().min(1),
-  missing: z.string().nullish(),
-  stretchSuggestion: z.string().nullish(),
+  missing: optionalText,
+  stretchSuggestion: optionalText,
 });
-export type SavePlanInput = z.infer<typeof SavePlanSchema>;
+export type SavePlanInput = z.output<typeof SavePlanSchema>;
 export type SavedMeal = z.infer<typeof SavedMealSchema>;
 
 export interface PlanToSave extends SavePlanInput {
