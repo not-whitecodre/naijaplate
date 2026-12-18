@@ -11,7 +11,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy"
-      updated="19 December 2026"
+      updated="18 December 2026"
       intro="NaijaPlate plans meals from food vendors near you. This page says, in plain words, what we keep about you, why, and who else sees it."
     >
       <section>
@@ -29,7 +29,8 @@ export default function PrivacyPage() {
             vendor agent&apos;s questions.
           </li>
           <li>
-            <strong>A sign-in cookie</strong> that keeps you signed in. We do not use advertising or tracking cookies.
+            <strong>A sign-in cookie</strong> that keeps you signed in, for Google accounts and for sample accounts. We do not use analytics, advertising or
+            tracking cookies.
           </li>
         </ul>
       </section>
@@ -43,11 +44,15 @@ export default function PrivacyPage() {
       <section>
         <h2>The AI model</h2>
         <p>
-          To plan your day, the meal agent sends an AI model what it needs: your area, budget, meals, cooking and the foods you avoid, plus the menus of vendors
-          near you. To read a menu, the vendor agent sends the menu text you typed.
+          To plan your day, the meal agent sends an AI model what it needs: your area name, budget, the meals you eat, which ones you cook, the foods you avoid and
+          your activity level, plus nearby vendors&apos; shop names, distances, dishes and prices. To read a menu, the menu reader sends only the menu text the
+          vendor typed. Requests go to the AI model through OpenRouter.
         </p>
         <p>
-          <strong>Your landmark is never sent to the AI model.</strong> It stays in our database and helps only you. Your name and email are not sent either.
+          <strong>Your name, email, landmark and location are never sent to the AI model.</strong> Your landmark is shown only to you.
+        </p>
+        <p>
+          What you type into &ldquo;Ask about today&apos;s plan&rdquo; is sent to the model as written, so don&apos;t put your name or contact details in it.
         </p>
       </section>
 
@@ -68,15 +73,20 @@ export default function PrivacyPage() {
       </section>
 
       <section>
-        <h2>Where it is kept</h2>
-        <p>Your data is stored with our database and hosting providers, who run the service for us.</p>
+        <h2>Who runs it for us</h2>
+        <ul>
+          <li>Google, for sign-in.</li>
+          <li>Supabase, for the database and sign-in sessions.</li>
+          <li>Vercel, which hosts the website.</li>
+          <li>OpenRouter, which passes requests to the AI model provider.</li>
+        </ul>
       </section>
 
       <section>
         <h2>Your choices</h2>
         <p>
-          You can change your details any time in Settings. To have your account and data deleted, <Link href="/about#contact">contact us</Link> and we will
-          delete them.
+          You can change your details any time in Settings. To remove your account, <Link href="/about#contact">contact us</Link> and we will remove your
+          account and data.
         </p>
       </section>
 

@@ -11,7 +11,7 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="Terms"
-      updated="19 December 2026"
+      updated="18 December 2026"
       intro="By using NaijaPlate you agree to these terms. They are short on purpose."
     >
       <section>
@@ -37,8 +37,8 @@ export default function TermsPage() {
       <section>
         <h2>Prices and availability</h2>
         <p>
-          Prices, menus and opening hours come from vendors and can be wrong or out of date. The price you pay is the one the vendor asks for. Walking times
-          are rough estimates.
+          Prices and availability come from vendors and can change. Always check with the vendor, especially for allergies. The price you pay is the one the
+          vendor asks for. Walking times are rough estimates.
         </p>
       </section>
 
@@ -55,7 +55,8 @@ export default function TermsPage() {
         <ul>
           <li>Only list food you actually sell, at the prices you actually charge.</li>
           <li>Keep your menu true: switch a dish off when it sells out.</li>
-          <li>Your shop details and menu are public.</li>
+          <li>You agree that your shop name, area, hours and menu are public.</li>
+          <li>The sample vendors on the site are fictional.</li>
         </ul>
       </section>
 

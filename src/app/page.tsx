@@ -138,8 +138,10 @@ export default function HomePage() {
               <p className="mt-auto text-[13px] text-muted">From ₦1,035 to ₦3,219, depending on location.</p>
             </div>
             <div className="flex flex-col gap-4 rounded-card border border-line bg-surface p-6">
-              <p className="font-display text-[44px] leading-none font-semibold text-primary lg:text-[52px]">5</p>
-              <p className="text-[15px] leading-relaxed">food groups in Nigeria&apos;s national food guide, from grains and tubers at the base to oils, fats and sweets at the top.</p>
+              <p className="font-display text-[44px] leading-none font-semibold text-primary lg:text-[52px]">2001</p>
+              <p className="text-[15px] leading-relaxed">
+                is when Nigeria published its food guide: a pyramid from grains, tubers and bread at the base to oils, fats and sweets at the top.
+              </p>
               <p className="mt-auto text-[13px] text-muted">NaijaPlate uses it to balance each day.</p>
             </div>
           </div>
@@ -157,7 +159,7 @@ export default function HomePage() {
               {
                 icon: "plate" as IconName,
                 who: "The meal agent",
-                text: "Plans each eater's day from what nearby vendors have today, within budget, balanced across the food groups, and explains every choice. When a dish sells out, it re-plans only that meal.",
+                text: "Plans each eater's day from what nearby vendors have today, within budget, balanced with Nigeria's food guide, and explains every choice. When a dish sells out, it re-plans only that meal.",
               },
               {
                 icon: "store" as IconName,
