@@ -1,5 +1,6 @@
 "use client";
 
+import { PinMap, osmLink } from "@/components/location/map";
 import { hoursLabel, timeLabel } from "@/components/hours";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -114,7 +115,7 @@ function Detail({ id, aside }: { id: string; aside?: React.ReactNode }) {
                 opensAt={v.openFrom ? timeLabel(v.openFrom) : null}
               />
               {v.isSample && <SampleDataTag />}
-              {!v.landmark && <ApproximateBadge />}
+              {!v.landmark && v.lat == null && <ApproximateBadge />}
             </div>
             <h1 className="text-[30px] leading-tight font-semibold">
               {v.businessName}
@@ -126,14 +127,39 @@ function Detail({ id, aside }: { id: string; aside?: React.ReactNode }) {
             </p>
           </header>
 
+          {v.lat != null && v.lng != null && (
+            <div className="overflow-hidden rounded-card border border-line bg-surface">
+              <div className="h-44">
+                <PinMap lat={v.lat} lng={v.lng} interactive={false} label={`${v.businessName} on the map`} />
+              </div>
+              <a
+                href={osmLink(v.lat, v.lng)}
+                target="_blank"
+                rel="noreferrer"
+                className="flex min-h-11 items-center justify-between gap-2 border-t border-line px-4 text-sm font-medium text-primary hover:bg-primary-tint"
+              >
+                Open in Maps
+                <Icon name="arrow-right" size={16} />
+              </a>
+            </div>
+          )}
           <Card className="flex flex-col gap-3 text-[15px]">
             <p className="flex items-start gap-3">
               <Icon name="pin" className="mt-0.5 shrink-0 text-muted" />
               <span>
-                {v.landmark ??
-                  `Somewhere in ${v.areaName}. The vendor hasn't added a landmark yet.`}
+                {v.landmark
+                  ? `Near ${v.landmark}, ${v.areaName}`
+                  : v.lat != null
+                    ? v.areaName
+                    : `Somewhere in ${v.areaName}. The vendor hasn't added a landmark yet.`}
               </span>
             </p>
+            {v.directions && (
+              <p className="flex items-start gap-3">
+                <Icon name="info" className="mt-0.5 shrink-0 text-muted" />
+                <span>{v.directions}</span>
+              </p>
+            )}
             {v.distanceLabel && (
               <p className="flex items-start gap-3">
                 <Icon name="walk" className="mt-0.5 text-muted" />

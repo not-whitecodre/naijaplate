@@ -8,7 +8,8 @@ import { useRouter } from "next/navigation";
 import type { Area, IntakeState, SessionUser, VendorType } from "@/lib/contract";
 import { Icon } from "@/components/icons";
 import { RequireSession } from "@/components/require-session";
-import { readJson } from "@/components/session";
+import { postJson, readJson } from "@/components/session";
+import { ShopLocation } from "@/components/location/shop-location";
 import { DAYS, DaysPicker, StepCount, VENDOR_TYPES as TYPES } from "@/components/vendor-flow";
 import { ErrorLine, errorText } from "@/components/menu-readback";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,7 @@ type Screen =
   | "loading"
   | "error"
   | "name"
+  | "where"
   | "area"
   | "landmark"
   | "type"
@@ -39,6 +41,7 @@ type Screen =
 type Progress = { n: number; label: string; part: number };
 const STEP_OF: Partial<Record<Screen, Progress>> = {
   name: { n: 1, label: "Name", part: 1 },
+  where: { n: 2, label: "Location", part: 0.33 },
   area: { n: 2, label: "Location", part: 0.5 },
   landmark: { n: 2, label: "Location", part: 1 },
   type: { n: 3, label: "Opening", part: 1 / 3 },
@@ -52,7 +55,7 @@ const MENU_PART: Record<BuilderStage, number> = { cards: 0.25, paste: 0.25, read
 
 const RESUME: Record<IntakeState["step"], Screen> = {
   start: "name",
-  location: "area",
+  location: "where",
   details: "type",
   menu: "menu",
   done: "done",
@@ -114,6 +117,7 @@ function Flow({ user }: { user: SessionUser }) {
   const [landmark, setLandmark] = useState("");
   const [vendorType, setVendorType] = useState<VendorType | null>(null);
   const [photoFailures, setPhotoFailures] = useState(0);
+  const [usedMap, setUsedMap] = useState(true);
   const [days, setDays] = useState<string[]>(DAYS.slice(0, 6));
   const [openFrom, setOpenFrom] = useState("07:00");
   const [openTo, setOpenTo] = useState("20:00");
@@ -200,7 +204,7 @@ function Flow({ user }: { user: SessionUser }) {
               e.preventDefault();
               void run(async () => {
                 await intakeApi.start(name.trim());
-                go("area");
+                go("where");
               });
             }}
           >
@@ -221,9 +225,45 @@ function Flow({ user }: { user: SessionUser }) {
         </Ask>
       );
 
+    case "where":
+      return (
+        <ShopLocation
+          frame={({ stage, title, help, onBack, children }) => (
+            <section className="flex flex-col gap-8">
+              <div className="flex min-h-11 items-center justify-between gap-3">
+                <StepCount step={2} total={4} label="Location" part={stage === "ask" ? 0.33 : stage === "map" ? 0.66 : 1} />
+                {onBack && (
+                  <button
+                    type="button"
+                    onClick={onBack}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-3 text-sm font-medium text-primary hover:bg-primary-tint"
+                  >
+                    <Icon name="arrow-left" size={18} />
+                    Back
+                  </button>
+                )}
+              </div>
+              <div className="flex flex-col gap-3">
+                <StepHeading title={title} />
+                {help && <div className="text-base leading-relaxed text-muted">{help}</div>}
+              </div>
+              {children}
+            </section>
+          )}
+          onFirstBack={() => go("name")}
+          onCantUseMap={() => go("area")}
+          saveLabel="Next"
+          onSave={async ({ pin, landmark: lm, directions }) => {
+            await postJson<IntakeState>("/api/intake/location", { pin, ...(lm ? { landmark: lm } : {}), ...(directions ? { directions } : {}) });
+            setUsedMap(true);
+            go("type");
+          }}
+        />
+      );
+
     case "area":
       return (
-        <Ask step={step} question="Where is your shop?" headingRef={headingRef} onBack={() => go("name")}>
+        <Ask step={step} question="Which area is your shop in?" help="If you can, use the map instead: people find you more easily." headingRef={headingRef} onBack={() => go("where")}>
           <AreaPicker
             areas={areas ?? []}
             value={areaId}
@@ -240,6 +280,7 @@ function Flow({ user }: { user: SessionUser }) {
         void run(async () => {
           if (!areaId) return;
           await intakeApi.location(areaId, lm);
+          setUsedMap(false);
           go("type");
         });
       return (
@@ -282,7 +323,7 @@ function Flow({ user }: { user: SessionUser }) {
 
     case "type":
       return (
-        <Ask step={step} question="What do you sell from?" headingRef={headingRef} onBack={() => go("landmark")}>
+        <Ask step={step} question="What do you sell from?" headingRef={headingRef} onBack={() => go(usedMap ? "where" : "landmark")}>
           <ChoiceGrid columns={1}>
             {TYPES.map((t) => (
               <ChoiceButton key={t.id} layout="row" icon={t.icon} tone="primary" selected={vendorType === t.id} onClick={() => { setVendorType(t.id); go("days"); }}>

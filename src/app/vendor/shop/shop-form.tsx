@@ -1,5 +1,7 @@
 "use client";
 
+import { PinMap } from "@/components/location/map";
+import { ShopLocation } from "@/components/location/shop-location";
 import { TimeSelect } from "@/components/ui/select";
 import { toast } from "@/components/toast";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
@@ -39,6 +41,7 @@ function Form({ shop, areas, locked }: { shop: ShopDetails; areas: Area[]; locke
   const [to, setTo] = useState(shop.openTo ?? "");
   const [saved, setSaved] = useState(shop);
   const [cover, setCover] = useState(shop.coverImageUrl);
+  const [moving, setMoving] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -100,9 +103,74 @@ function Form({ shop, areas, locked }: { shop: ShopDetails; areas: Area[]; locke
             ))}
           </ChoiceGrid>
         </Section>
-        <Section title="Where you are" help="People nearby find you by area.">
-          <AreaPicker areas={areas} value={areaId} onChange={edit(setAreaId)} />
-          <LandmarkField value={landmark} onChange={edit(setLandmark)} />
+        <Section title="Where you are" help="People nearby find you by your pin, the area and a landmark.">
+          {moving ? (
+            <div className="flex flex-col gap-4 rounded-card border border-line bg-surface p-4 sm:p-5">
+              <ShopLocation
+                startAt="map"
+                initial={{ lat: saved.lat, lng: saved.lng, landmark: saved.landmark, directions: saved.directions }}
+                onFirstBack={() => setMoving(false)}
+                saveLabel="Save location"
+                frame={({ title, help, onBack, children }) => (
+                  <div className="flex flex-col gap-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex flex-col gap-1">
+                        <h3 className="text-lg font-medium">{title}</h3>
+                        {help && <p className="text-sm text-muted">{help}</p>}
+                      </div>
+                      {onBack && (
+                        <button type="button" onClick={onBack} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-control px-2 text-sm font-medium text-primary hover:bg-primary-tint">
+                          <Icon name="arrow-left" size={16} />
+                          Back
+                        </button>
+                      )}
+                    </div>
+                    {children}
+                  </div>
+                )}
+                onSave={async ({ pin, landmark: lm, directions }) => {
+                  const next = await sendJson<ShopDetails>("/api/vendor/shop", "PATCH", { pin, landmark: lm, directions });
+                  setSaved(next);
+                  setLandmark(next.landmark ?? "");
+                  setAreaId(next.areaId);
+                  setMoving(false);
+                  toast("Location saved.");
+                }}
+              />
+              <button type="button" onClick={() => setMoving(false)} className="inline-flex min-h-11 items-center self-start rounded-control px-2 text-sm font-medium text-muted hover:text-ink">
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-4 overflow-hidden rounded-card border border-line bg-surface">
+              {saved.lat != null && saved.lng != null && (
+                <div className="h-40 border-b border-line">
+                  <PinMap lat={saved.lat} lng={saved.lng} interactive={false} label="Your shop on the map" />
+                </div>
+              )}
+              <div className="flex flex-col gap-1.5 px-4 pb-4 text-[15px] sm:px-5 sm:pb-5">
+                {saved.lat == null && <p className="pt-4 font-medium sm:pt-5">Your shop isn&apos;t on the map yet.</p>}
+                <p>
+                  Area: <span className="font-medium">{saved.areaName}</span>
+                </p>
+                {saved.landmark && <p className="text-muted">Near {saved.landmark}</p>}
+                {saved.directions && <p className="text-muted">{saved.directions}</p>}
+                <Button variant="secondary" icon="pin" className="mt-2 self-start" onClick={() => setMoving(true)}>
+                  {saved.lat == null ? "Put my shop on the map" : "Move the pin"}
+                </Button>
+              </div>
+            </div>
+          )}
+          <details className="group">
+            <summary className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-sm font-medium text-muted hover:text-ink">
+              <Icon name="chevron-right" size={16} className="transition-transform group-open:rotate-90" />
+              Change the area without the map
+            </summary>
+            <div className="flex flex-col gap-4 pt-3">
+              <AreaPicker areas={areas} value={areaId} onChange={edit(setAreaId)} />
+              <LandmarkField value={landmark} onChange={edit(setLandmark)} />
+            </div>
+          </details>
         </Section>
         <Section title="When you're open">
           <DaysPicker value={days} onChange={edit(setDays)} disabled={locked} />
