@@ -1,0 +1,127 @@
+// Shared types between the backend (src/app/api, src/lib) and the frontend.
+// Owned by the backend session. Frontend: import, do not edit; ask for changes.
+// Money is whole naira. Dates are Africa/Lagos local dates as "YYYY-MM-DD".
+
+export type Role = "eater" | "vendor" | "admin";
+export type MealSlot = "breakfast" | "lunch" | "dinner" | "snack";
+export type FoodGroup = "staple" | "animal_protein" | "legume" | "vegetable" | "fruit";
+export type Flag = "fried" | "oily" | "sugary";
+export type AvoidTag = "fish" | "egg" | "meat" | "milk" | "groundnut";
+
+export interface ApiError {
+  error: string;
+}
+
+export interface DemoUser {
+  userId: string;
+  role: Role;
+  displayName: string;
+  blurb: string; // e.g. "₦4,000 a day, Tanke, cooks dinner sometimes"
+}
+
+export interface SessionUser {
+  userId: string;
+  role: Role;
+  displayName: string;
+  vendorId?: string;
+}
+
+export interface Area {
+  areaId: string;
+  name: string;
+}
+
+export interface AroundMeDish {
+  menuItemId: string;
+  name: string;
+  priceNgn: number;
+  availableToday: boolean;
+  groups: FoodGroup[];
+}
+
+export interface AroundMeVendor {
+  vendorId: string;
+  businessName: string;
+  vendorType: string;
+  areaName: string;
+  landmark: string | null;
+  distanceLabel: string; // "Same area" or "About 10 min walk (approximate)"
+  walkMinutes: number | null;
+  openNow: boolean;
+  dishes: AroundMeDish[]; // a few, for the card
+}
+
+export interface VendorDetail extends Omit<AroundMeVendor, "dishes"> {
+  openFrom: string | null; // "07:00"
+  openTo: string | null;
+  menu: (AroundMeDish & { portion: string | null; mealSlots: MealSlot[]; agentTagged: boolean })[];
+}
+
+export interface PlannedItem {
+  name: string;
+  priceNgn: number;
+  groups: FoodGroup[];
+}
+
+export interface PlannedMeal {
+  slot: MealSlot;
+  source: "vendor" | "home";
+  vendorId: string | null;
+  vendorName: string | null;
+  recipeId: string | null;
+  items: PlannedItem[];
+  costNgn: number;
+  reason: string; // the agent's words
+  changeNote: string | null; // set when swapped, e.g. "Jollof rice sold out"
+  confirmWithVendor: boolean;
+}
+
+export interface MealPlan {
+  planId: string;
+  planDate: string;
+  budgetNgn: number;
+  totalCostNgn: number;
+  meals: PlannedMeal[];
+  groupsCovered: FoodGroup[];
+  balanceReport: string; // the agent's words
+  summary: string; // the agent's words
+  missing: string | null; // honest note on what the day lacks, agent's words
+  stretchSuggestion: string | null;
+  generatedBy: string; // model name or "replayed"
+  createdAt: string; // ISO
+}
+
+export type PlanResponse =
+  | { status: "ok"; plan: MealPlan }
+  | { status: "offline"; message: string }
+  | { status: "no_profile" };
+
+export interface ChatReply {
+  status: "ok" | "offline";
+  reply: string;
+}
+
+export interface VendorNudge {
+  nudgeId: string;
+  kind: "still_available" | "prices_still_correct" | "allergen_question" | "area_question";
+  question: string;
+  options: string[]; // button labels, e.g. ["Yes", "No"]
+  menuItemId: string | null;
+}
+
+export interface IntakeItem {
+  displayName: string;
+  priceNgn: number;
+  portion: string | null;
+  dishId: string | null; // matched catalogue dish, or null if new
+  groups: FoodGroup[];
+  possibleAvoidTags: AvoidTag[];
+  mealSlots: MealSlot[];
+}
+
+export interface IntakeReadBack {
+  status: "ok" | "offline";
+  sayBack: string; // the agent reading the menu back in plain words
+  items: IntakeItem[];
+  questions: string[]; // e.g. "Does the egusi soup have fish in it?"
+}
