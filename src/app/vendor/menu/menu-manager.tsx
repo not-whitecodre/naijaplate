@@ -1,0 +1,315 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import type { SessionUser, VendorDetail } from "@/lib/contract";
+import { AvailabilitySwitch } from "@/components/availability-switch";
+import { cx } from "@/components/cx";
+import { FoodGroupTags } from "@/components/food-groups";
+import { Icon } from "@/components/icons";
+import { RequireSession } from "@/components/require-session";
+import { isReadyVendor, readJson, sendJson } from "@/components/session";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { TextField } from "@/components/ui/field";
+import { StateNotice } from "@/components/ui/notice";
+import { Price } from "@/components/ui/price";
+import { LoadingCard } from "@/components/ui/skeleton";
+import { SampleLocked, VendorPageHead } from "@/components/vendor-page";
+import { setAvailability } from "@/mocks/api";
+
+/*
+  The seller's menu: every dish with its price, portion and today's switch.
+  Change and Remove edit the menu itself (real vendors only).
+*/
+
+type Dish = VendorDetail["menu"][number];
+type Note = { tone: "ok" | "danger"; text: string } | null;
+
+function plansText(n: number) {
+  return `${n} ${n === 1 ? "person's plan is" : "people's plans are"} being updated.`;
+}
+
+function EditRow({ dish, onSaved, onCancel }: { dish: Dish; onSaved: (d: Dish) => void; onCancel: () => void }) {
+  const [name, setName] = useState(dish.name);
+  const [price, setPrice] = useState(String(dish.priceNgn));
+  const [portion, setPortion] = useState(dish.portion ?? "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const priceNum = Number(price || 0);
+  const problem = !name.trim() ? "Give the dish a name." : priceNum < 50 ? "The price must be at least ₦50." : null;
+
+  async function save() {
+    if (problem || busy) return;
+    setBusy(true);
+    setError(null);
+    const patch = {
+      ...(name.trim() !== dish.name ? { name: name.trim() } : {}),
+      ...(priceNum !== dish.priceNgn ? { priceNgn: priceNum } : {}),
+      ...((portion.trim() || null) !== dish.portion ? { portion: portion.trim() || null } : {}),
+    };
+    try {
+      if (Object.keys(patch).length) await sendJson(`/api/vendor/menu/${encodeURIComponent(dish.menuItemId)}`, "PATCH", patch);
+      onSaved({ ...dish, name: name.trim(), priceNgn: priceNum, portion: portion.trim() || null });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "That didn't save. Try again.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form
+      className="flex flex-col gap-4 bg-primary-tint/40 p-5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save();
+      }}
+    >
+      <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_160px_minmax(0,1fr)]">
+        <TextField label="Name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
+        <TextField
+          label="Price"
+          prefix="₦"
+          inputMode="numeric"
+          value={price}
+          onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, ""))}
+          error={price && problem?.includes("price") ? problem : undefined}
+        />
+        <TextField label="Portion (optional)" placeholder="1 plate" value={portion} onChange={(e) => setPortion(e.target.value)} maxLength={40} />
+      </div>
+      {error && (
+        <p role="alert" className="flex items-start gap-2 text-sm font-medium text-danger">
+          <Icon name="alert" size={18} className="mt-px" />
+          {error}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-3">
+        <Button type="submit" icon="check" disabled={!!problem || busy}>
+          {busy ? "Saving…" : "Save"}
+        </Button>
+        <Button variant="ghost" onClick={onCancel} disabled={busy}>
+          Cancel
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function Menu({ user }: { user: SessionUser }) {
+  const vendorId = user.vendorId ?? "";
+  const locked = user.isSample;
+  const [dishes, setDishes] = useState<Dish[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const [note, setNote] = useState<Note>(null);
+
+  const fetchMenu = useCallback(async () => {
+    setFailed(false);
+    setDishes(null);
+    try {
+      const v = await fetch(`/api/vendors/${encodeURIComponent(vendorId)}`, { cache: "no-store" }).then((r) => readJson<VendorDetail>(r));
+      setDishes(v.menu);
+    } catch {
+      setFailed(true);
+    }
+  }, [vendorId]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void fetchMenu();
+  }, [fetchMenu]);
+
+  const replace = (d: Dish) => setDishes((all) => all?.map((x) => (x.menuItemId === d.menuItemId ? d : x)) ?? null);
+
+  async function toggle(d: Dish) {
+    if (busy) return;
+    setBusy(d.menuItemId);
+    setNote(null);
+    try {
+      const res = await setAvailability(d.menuItemId, !d.availableToday);
+      replace({ ...d, availableToday: !d.availableToday });
+      setNote({
+        tone: "ok",
+        text: d.availableToday
+          ? `${d.name} is sold out for today.${res.eatersReplanned > 0 ? ` ${plansText(res.eatersReplanned)}` : ""}`
+          : `${d.name} is available again.`,
+      });
+    } catch (err) {
+      setNote({ tone: "danger", text: err instanceof Error ? err.message : "That didn't save. Try again." });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function remove(d: Dish) {
+    if (busy) return;
+    setBusy(d.menuItemId);
+    setNote(null);
+    try {
+      const res = await sendJson<{ ok: true; eatersReplanned?: number }>(`/api/vendor/menu/${encodeURIComponent(d.menuItemId)}`, "DELETE");
+      setDishes((all) => all?.filter((x) => x.menuItemId !== d.menuItemId) ?? null);
+      setNote({ tone: "ok", text: `${d.name} is off your menu.${res.eatersReplanned ? ` ${plansText(res.eatersReplanned)}` : ""}` });
+      setConfirming(null);
+    } catch (err) {
+      setNote({ tone: "danger", text: err instanceof Error ? err.message : "That didn't go through. Try again." });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const available = dishes?.filter((d) => d.availableToday).length ?? 0;
+
+  return (
+    <div className="flex flex-col gap-8">
+      <VendorPageHead
+        title="Your menu"
+        shop={user.displayName}
+        sample={user.isSample}
+        intro="Switch a dish off when it sells out; it comes back on by itself tomorrow. Change a price any time."
+        action={
+          !locked && (
+            <ButtonLink href="/vendor/menu/add" icon="plus" className="self-start sm:self-auto">
+              Add dishes
+            </ButtonLink>
+          )
+        }
+      />
+      {locked && <SampleLocked />}
+
+      <div aria-live="polite" className="empty:hidden">
+        {note && (
+          <p
+            className={cx(
+              "flex items-start gap-2 rounded-control px-4 py-3 text-sm font-medium",
+              note.tone === "ok" ? "bg-ok-tint text-ok" : "bg-danger-tint text-danger",
+            )}
+          >
+            <Icon name={note.tone === "ok" ? "check" : "alert"} size={18} className="mt-px" />
+            {note.text}
+          </p>
+        )}
+      </div>
+
+      {failed && (
+        <StateNotice
+          tone="danger"
+          icon="offline"
+          title="Couldn't load your menu"
+          live
+          action={<Button variant="secondary" icon="refresh" onClick={() => void fetchMenu()}>Try again</Button>}
+        >
+          Check your connection, then try again.
+        </StateNotice>
+      )}
+      {!failed && !dishes && <LoadingCard label="Loading your menu" />}
+
+      {dishes && dishes.length === 0 && (
+        <StateNotice
+          tone="primary"
+          icon="list"
+          title="No dishes yet"
+          action={!locked && <ButtonLink href="/vendor/menu/add" icon="plus">Add dishes</ButtonLink>}
+        >
+          Type your menu the way you&apos;d say it and I&apos;ll read it back to you.
+        </StateNotice>
+      )}
+
+      {dishes && dishes.length > 0 && (
+        <section aria-labelledby="menu-h" className="flex flex-col gap-3">
+          <h2 id="menu-h" className="text-sm text-muted">
+            {dishes.length} {dishes.length === 1 ? "dish" : "dishes"}, {available} available today
+          </h2>
+          <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
+            {dishes.map((d) => {
+              if (editing === d.menuItemId) {
+                return (
+                  <li key={d.menuItemId}>
+                    <EditRow
+                      dish={d}
+                      onCancel={() => setEditing(null)}
+                      onSaved={(nd) => {
+                        replace(nd);
+                        setEditing(null);
+                        setNote({ tone: "ok", text: `${nd.name} saved.` });
+                      }}
+                    />
+                  </li>
+                );
+              }
+              if (confirming === d.menuItemId) {
+                return (
+                  <li key={d.menuItemId} className="flex flex-col gap-4 bg-danger-tint/50 p-5" role="group" aria-label={`Remove ${d.name}`}>
+                    <p className="font-medium">Remove {d.name} from your menu?</p>
+                    <p className="text-sm text-ink/75">People whose plan uses it today get that meal planned again.</p>
+                    <div className="flex flex-wrap gap-3">
+                      <Button variant="danger" icon="x" disabled={busy !== null} onClick={() => void remove(d)}>
+                        {busy === d.menuItemId ? "Removing…" : "Yes, remove it"}
+                      </Button>
+                      <Button variant="ghost" disabled={busy !== null} onClick={() => setConfirming(null)}>
+                        Keep it
+                      </Button>
+                    </div>
+                  </li>
+                );
+              }
+              return (
+                <li key={d.menuItemId} className="flex flex-col gap-4 p-5 md:flex-row md:items-center md:gap-6">
+                  <div className="flex min-w-0 flex-1 flex-col gap-2">
+                    <div className="flex items-baseline justify-between gap-3 md:justify-start">
+                      <p className={cx("text-lg leading-tight font-medium", !d.availableToday && "text-muted")}>{d.name}</p>
+                      <Price amount={d.priceNgn} className="md:hidden" />
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                      {d.portion && <span className="text-sm text-muted">{d.portion}</span>}
+                      <FoodGroupTags groups={d.groups} />
+                    </div>
+                  </div>
+                  <Price amount={d.priceNgn} className="hidden w-24 text-right md:block" />
+                  <div className="flex flex-wrap items-center gap-2 md:flex-nowrap">
+                    <AvailabilitySwitch
+                      name={d.name}
+                      on={d.availableToday}
+                      saving={busy === d.menuItemId}
+                      disabled={busy !== null}
+                      onToggle={() => void toggle(d)}
+                    />
+                    {!locked && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setConfirming(null);
+                            setEditing(d.menuItemId);
+                          }}
+                          className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-3 text-sm font-medium text-primary hover:bg-primary-tint"
+                        >
+                          <Icon name="pencil" size={16} />
+                          Change<span className="sr-only"> {d.name}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditing(null);
+                            setConfirming(d.menuItemId);
+                          }}
+                          className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-3 text-sm font-medium text-danger hover:bg-danger-tint"
+                        >
+                          <Icon name="x" size={16} />
+                          Remove<span className="sr-only"> {d.name}</span>
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
+
+export function MenuManager() {
+  return <RequireSession allow={isReadyVendor}>{(user) => <Menu user={user} />}</RequireSession>;
+}

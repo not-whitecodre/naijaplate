@@ -8,6 +8,7 @@ import { readJson } from "@/components/session";
 import { Button } from "@/components/ui/button";
 import { StateNotice } from "@/components/ui/notice";
 import { Price } from "@/components/ui/price";
+import { AvailabilitySwitch } from "@/components/availability-switch";
 import { LoadingCard } from "@/components/ui/skeleton";
 import { setAvailability } from "@/mocks/api";
 
@@ -18,7 +19,7 @@ import { setAvailability } from "@/mocks/api";
 
 type Load = { kind: "loading" } | { kind: "error" } | { kind: "ready"; vendor: VendorDetail };
 
-export function TodayMenu({ vendorId }: { vendorId: string }) {
+export function TodayMenu({ vendorId, onChanged }: { vendorId: string; onChanged?: () => void }) {
   const [load, setLoad] = useState<Load>({ kind: "loading" });
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<{ tone: "ok" | "danger"; text: string } | null>(null);
@@ -53,6 +54,7 @@ export function TodayMenu({ vendorId }: { vendorId: string }) {
           menu: load.vendor.menu.map((m) => (m.menuItemId === menuItemId ? { ...m, availableToday: available } : m)),
         },
       });
+      onChanged?.();
       setNote({
         tone: "ok",
         text: available
@@ -124,29 +126,13 @@ export function TodayMenu({ vendorId }: { vendorId: string }) {
                     {m.portion ? ` · ${m.portion}` : ""}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={on}
-                  aria-label={`${m.name} available today`}
+                <AvailabilitySwitch
+                  name={m.name}
+                  on={on}
+                  saving={saving}
                   disabled={busy !== null}
-                  onClick={() => void toggle(m.menuItemId, m.name, !on)}
-                  className={cx(
-                    "flex min-h-12 shrink-0 items-center gap-2.5 rounded-full border py-1.5 pr-4 pl-1.5 text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-60",
-                    on ? "border-ok/30 bg-ok-tint text-ok" : "border-danger/30 bg-danger-tint text-danger",
-                  )}
-                >
-                  <span
-                    aria-hidden
-                    className={cx(
-                      "grid size-8 place-items-center rounded-full bg-surface",
-                      saving && "animate-pulse motion-reduce:animate-none",
-                    )}
-                  >
-                    <Icon name={on ? "check" : "x"} size={16} />
-                  </span>
-                  {saving ? "Saving…" : on ? "Available" : "Sold out"}
-                </button>
+                  onToggle={() => void toggle(m.menuItemId, m.name, !on)}
+                />
               </li>
             );
           })}

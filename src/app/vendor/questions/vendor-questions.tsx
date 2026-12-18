@@ -4,13 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { SessionUser, VendorNudge } from "@/lib/contract";
 import { Icon, type IconName } from "@/components/icons";
 import { RequireSession } from "@/components/require-session";
-import { postJson, readJson } from "@/components/session";
+import { isReadyVendor, postJson, readJson } from "@/components/session";
 import { SampleBadge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { ChoiceButton, ChoiceGrid } from "@/components/ui/choice-button";
 import { StateNotice } from "@/components/ui/notice";
 import { LoadingCard } from "@/components/ui/skeleton";
-import { TodayMenu } from "@/components/today-menu";
 
 /*
   The vendor's daily board: the agent's one-tap questions, one per screen.
@@ -121,7 +120,9 @@ function Board({ user }: { user: SessionUser }) {
               </button>
             </div>
           </section>
-          {user.vendorId && <TodayMenu vendorId={user.vendorId} />}
+          <ButtonLink href="/vendor" variant="secondary" icon="arrow-left" className="self-start">
+            Back to today
+          </ButtonLink>
         </div>
       )}
 
@@ -195,5 +196,5 @@ function Board({ user }: { user: SessionUser }) {
 }
 
 export function VendorQuestions() {
-  return <RequireSession>{(user) => <Board user={user} />}</RequireSession>;
+  return <RequireSession allow={isReadyVendor}>{(user) => <Board user={user} />}</RequireSession>;
 }

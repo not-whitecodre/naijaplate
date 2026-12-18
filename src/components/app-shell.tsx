@@ -27,6 +27,9 @@ export const EATER_NAV: NavItem[] = [
 
 export const VENDOR_NAV: NavItem[] = [
   { href: "/vendor", label: "Today", icon: "grid", match: (p) => p === "/vendor" },
+  { href: "/vendor/menu", label: "Menu", icon: "list" },
+  { href: "/vendor/questions", label: "Questions", icon: "chat" },
+  { href: "/vendor/shop", label: "Shop details", short: "Shop", icon: "store" },
 ];
 
 const isActive = (item: NavItem, path: string) => (item.match ? item.match(path) : path === item.href || path.startsWith(`${item.href}/`));

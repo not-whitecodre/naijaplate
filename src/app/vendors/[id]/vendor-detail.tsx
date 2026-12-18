@@ -146,7 +146,7 @@ export function VendorDetailView() {
             icon="arrow-left"
             className="-ml-3 self-start"
           >
-            {user.role === "vendor" ? "My questions" : "Around me"}
+            {user.role === "vendor" ? "My shop" : "Around me"}
           </ButtonLink>
           <Detail id={params.id} />
         </div>

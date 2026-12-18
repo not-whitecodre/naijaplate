@@ -24,6 +24,17 @@ export function postJson<T>(url: string, data: unknown) {
   }).then((r) => readJson<T>(r));
 }
 
+export function sendJson<T>(url: string, method: "PATCH" | "DELETE" | "POST", data?: unknown) {
+  return fetch(url, {
+    method,
+    headers: data === undefined ? undefined : { "Content-Type": "application/json" },
+    body: data === undefined ? undefined : JSON.stringify(data),
+  }).then((r) => readJson<T>(r));
+}
+
+/** A vendor who has finished setting up (the seller dashboard's guard). */
+export const isReadyVendor = (u: SessionUser) => u.role === "vendor" && !u.needsOnboarding;
+
 /** Where a signed-in person belongs right now. */
 export function nextPathFor(user: SessionUser): string {
   if (user.role === null) return "/welcome";
@@ -42,7 +53,7 @@ export function canVisit(user: SessionUser, path: string): boolean {
   if (path === home) return true;
   if (user.role === null || user.needsOnboarding) return false;
   const eater = ["/plan", "/around-me", "/profile", "/vendors/"];
-  const vendor = ["/vendor", "/vendors/"];
+  const vendor = ["/vendor", "/vendor/", "/vendors/"];
   const allowed = user.role === "eater" ? eater : user.role === "vendor" ? vendor : [];
   return allowed.some((p) => path === p || (p.endsWith("/") && path.startsWith(p)));
 }
@@ -50,7 +61,7 @@ export function canVisit(user: SessionUser, path: string): boolean {
 export function nextLabelFor(user: SessionUser): string {
   const path = nextPathFor(user);
   if (path === "/plan") return "Go to today's plan";
-  if (path === "/vendor") return "Go to my questions";
+  if (path === "/vendor") return "Go to my shop";
   if (path === "/") return "Continue";
   return "Finish setting up";
 }

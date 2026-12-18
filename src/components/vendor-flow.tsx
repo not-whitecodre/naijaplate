@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import type { IntakeItem } from "@/lib/contract";
+import type { IntakeItem, VendorType } from "@/lib/contract";
 import { cx } from "@/components/cx";
-import { Icon } from "@/components/icons";
+import { Icon, type IconName } from "@/components/icons";
 import { FoodGroupTags } from "@/components/food-groups";
 import { Price } from "@/components/ui/price";
 
@@ -100,5 +100,42 @@ export function ReadBackList({
         </li>
       ))}
     </ul>
+  );
+}
+
+export const VENDOR_TYPES: { id: VendorType; label: string; icon: IconName }[] = [
+  { id: "canteen", label: "Canteen", icon: "store" },
+  { id: "street kitchen", label: "Street kitchen", icon: "snack" },
+  { id: "grill stand", label: "Grill stand", icon: "sun" },
+  { id: "fruit stall", label: "Fruit stall", icon: "list" },
+  { id: "other", label: "Something else", icon: "plus" },
+];
+
+export const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+/** Seven big day toggles, kept in week order. */
+export function DaysPicker({ value, onChange, disabled }: { value: string[]; onChange: (days: string[]) => void; disabled?: boolean }) {
+  return (
+    <div role="group" aria-label="Open days" className="grid grid-cols-4 gap-3 sm:grid-cols-7">
+      {DAYS.map((d) => {
+        const on = value.includes(d);
+        return (
+          <button
+            key={d}
+            type="button"
+            aria-pressed={on}
+            disabled={disabled}
+            onClick={() => onChange(on ? value.filter((x) => x !== d) : DAYS.filter((x) => x === d || value.includes(x)))}
+            className={cx(
+              "flex min-h-16 flex-col items-center justify-center gap-1 rounded-card border text-base font-medium transition-colors disabled:opacity-60",
+              on ? "border-primary bg-primary-tint text-primary ring-1 ring-primary" : "border-line bg-surface text-muted hover:border-primary",
+            )}
+          >
+            {on ? <Icon name="check" size={16} /> : <span className="size-4" aria-hidden />}
+            {d}
+          </button>
+        );
+      })}
+    </div>
   );
 }

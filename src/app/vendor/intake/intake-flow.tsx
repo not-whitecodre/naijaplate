@@ -2,15 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import type { Area, AvoidTag, IntakeItem, IntakeReadBack, IntakeState, SessionUser, VendorType } from "@/lib/contract";
+import type { Area, AvoidTag, IntakeReadBack, IntakeState, SessionUser, VendorType } from "@/lib/contract";
 import { AgentNote } from "@/components/agent-note";
-import { cx } from "@/components/cx";
-import { FoodGroupTags } from "@/components/food-groups";
-import { Icon, type IconName } from "@/components/icons";
+import { Icon } from "@/components/icons";
 import { RequireSession } from "@/components/require-session";
 import { readJson } from "@/components/session";
-import { StepCount } from "@/components/vendor-flow";
-import { Badge } from "@/components/ui/badge";
+import { DAYS, DaysPicker, StepCount, VENDOR_TYPES as TYPES } from "@/components/vendor-flow";
+import { ErrorLine, ItemRow, Reading, errorText, toIntakeItem, type EditableItem } from "@/components/menu-readback";
 import { Button } from "@/components/ui/button";
 import { ChoiceButton, ChoiceGrid } from "@/components/ui/choice-button";
 import { TextArea, TextField } from "@/components/ui/field";
@@ -64,27 +62,6 @@ const RESUME: Record<IntakeState["step"], Screen> = {
   done: "done",
 };
 
-const TYPES: { id: VendorType; label: string; icon: IconName }[] = [
-  { id: "canteen", label: "Canteen", icon: "store" },
-  { id: "street kitchen", label: "Street kitchen", icon: "snack" },
-  { id: "grill stand", label: "Grill stand", icon: "sun" },
-  { id: "fruit stall", label: "Fruit stall", icon: "list" },
-  { id: "other", label: "Something else", icon: "plus" },
-];
-
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
-type EditableItem = IntakeItem & { removed: boolean };
-
-function toIntakeItem(item: EditableItem): IntakeItem {
-  const copy: Partial<EditableItem> = { ...item };
-  delete copy.removed;
-  return copy as IntakeItem;
-}
-
-function errorText(err: unknown) {
-  return err instanceof Error ? err.message : "That didn't go through. Check your connection and try again.";
-}
 
 /** One screen: the question as the page heading, then its answer area. */
 function Ask({
@@ -125,136 +102,6 @@ function Ask({
       </div>
       {children}
     </section>
-  );
-}
-
-function ErrorLine({ text }: { text: string | null }) {
-  if (!text) return null;
-  return (
-    <p role="alert" className="flex items-start gap-2 rounded-control bg-danger-tint px-4 py-3 text-sm font-medium text-danger">
-      <Icon name="alert" size={18} className="mt-px" />
-      {text}
-    </p>
-  );
-}
-
-function Reading() {
-  return (
-    <div role="status" className="flex flex-col items-center gap-5 rounded-card border border-agent-line bg-agent-tint px-6 py-10 text-center">
-      <span className="flex gap-2" aria-hidden>
-        {[0, 1, 2].map((i) => (
-          <span key={i} className="size-2.5 animate-pulse rounded-full bg-agent motion-reduce:animate-none" style={{ animationDelay: `${i * 200}ms` }} />
-        ))}
-      </span>
-      <div className="flex flex-col gap-2">
-        <p className="font-display text-xl font-medium text-agent">Reading your menu…</p>
-        <p className="text-[15px] text-ink/75">This takes a few seconds.</p>
-      </div>
-    </div>
-  );
-}
-
-/** A read-back line the vendor can fix or remove. */
-function ItemRow({
-  item,
-  onChange,
-  onRemove,
-  onRestore,
-}: {
-  item: EditableItem;
-  onChange: (patch: { displayName: string; priceNgn: number }) => void;
-  onRemove: () => void;
-  onRestore: () => void;
-}) {
-  const [editing, setEditing] = useState(false);
-  const [name, setName] = useState(item.displayName);
-  const [price, setPrice] = useState(String(item.priceNgn));
-  const priceNum = Number(price.replace(/[^\d]/g, ""));
-  const valid = name.trim().length > 0 && priceNum > 0 && priceNum <= 1_000_000;
-
-  if (item.removed) {
-    return (
-      <li className="flex items-center justify-between gap-3 p-5">
-        <span className="text-muted line-through">{item.displayName}</span>
-        <Button variant="ghost" onClick={onRestore}>
-          Undo
-        </Button>
-      </li>
-    );
-  }
-
-  if (editing) {
-    return (
-      <li className="flex flex-col gap-4 bg-primary-tint/40 p-5">
-        <TextField label="Name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
-        <TextField
-          label="Price"
-          prefix="₦"
-          inputMode="numeric"
-          value={price}
-          onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, ""))}
-          error={price && !valid && name.trim() ? "Enter a price in naira." : undefined}
-        />
-        <div className="flex gap-3">
-          <Button
-            icon="check"
-            disabled={!valid}
-            onClick={() => {
-              onChange({ displayName: name.trim(), priceNgn: priceNum });
-              setEditing(false);
-            }}
-          >
-            Done
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              setName(item.displayName);
-              setPrice(String(item.priceNgn));
-              setEditing(false);
-            }}
-          >
-            Cancel
-          </Button>
-        </div>
-      </li>
-    );
-  }
-
-  return (
-    <li className="flex flex-col gap-3 p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-lg leading-tight font-medium">{item.displayName}</p>
-          {item.portion && <p className="text-sm text-muted">{item.portion}</p>}
-        </div>
-        <Price amount={item.priceNgn} className="text-lg" />
-      </div>
-      <FoodGroupTags groups={item.groups} />
-      {item.dishId === null && (
-        <Badge tone="agent" icon="spark" className="self-start">
-          Tagged by the agent
-        </Badge>
-      )}
-      <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={() => setEditing(true)}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-3 text-sm font-medium text-primary hover:bg-primary-tint"
-        >
-          <Icon name="pencil" size={16} />
-          Change<span className="sr-only"> {item.displayName}</span>
-        </button>
-        <button
-          type="button"
-          onClick={onRemove}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-3 text-sm font-medium text-danger hover:bg-danger-tint"
-        >
-          <Icon name="x" size={16} />
-          Remove<span className="sr-only"> {item.displayName}</span>
-        </button>
-      </div>
-    </li>
   );
 }
 
@@ -512,26 +359,7 @@ function Flow({ user }: { user: SessionUser }) {
     case "days":
       return (
         <Ask step={step} question="Which days are you open?" help="Tap a day to change it." headingRef={headingRef} onBack={() => go("type")}>
-          <div role="group" aria-label="Open days" className="grid grid-cols-4 gap-3">
-            {DAYS.map((d) => {
-              const on = days.includes(d);
-              return (
-                <button
-                  key={d}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setDays(on ? days.filter((x) => x !== d) : DAYS.filter((x) => x === d || days.includes(x)))}
-                  className={cx(
-                    "flex min-h-16 flex-col items-center justify-center gap-1 rounded-card border text-base font-medium transition-colors",
-                    on ? "border-primary bg-primary-tint text-primary ring-1 ring-primary" : "border-line bg-surface text-muted hover:border-primary",
-                  )}
-                >
-                  {on ? <Icon name="check" size={16} /> : <span className="size-4" aria-hidden />}
-                  {d}
-                </button>
-              );
-            })}
-          </div>
+          <DaysPicker value={days} onChange={setDays} />
           <Button size="lg" block iconAfter="arrow-right" disabled={days.length === 0} onClick={() => go("hours")}>
             Next
           </Button>
@@ -741,7 +569,7 @@ function Flow({ user }: { user: SessionUser }) {
             <p className="text-base text-muted">People near you can see it now.</p>
           </div>
           <Button size="lg" block iconAfter="arrow-right" onClick={() => router.push("/vendor")}>
-            Go to my questions
+            Go to my shop
           </Button>
           {!user.isSample && <p className="text-sm text-muted">Each day I&apos;ll ask you quick questions, like whether a dish is still available.</p>}
         </section>
