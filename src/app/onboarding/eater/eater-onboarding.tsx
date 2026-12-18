@@ -223,7 +223,8 @@ function Flow({ user }: { user: SessionUser }) {
                 setBudgetText(e.target.value === "" ? "" : n.toLocaleString("en-NG"));
               }}
               error={budgetError}
-              className="text-lg tabular-nums"
+              large
+              className="tabular-nums"
             />
           <div className="flex flex-col gap-3">
             <p className="text-sm font-medium" id="quick-budget">

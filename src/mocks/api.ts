@@ -5,12 +5,14 @@
   Session A says the route is live; the mock branch then goes unused.
 */
 
-import type { EaterOnboarding, Role, SessionUser } from "@/lib/contract";
-import { postJson } from "@/components/session";
+import type { EaterOnboarding, IntakeConfirm, IntakeReadBack, IntakeState, Role, SessionUser, VendorType } from "@/lib/contract";
+import { postJson, readJson } from "@/components/session";
+import { intakeReadBack } from "@/mocks/fixtures";
 
 export const LIVE = {
   onboardingRole: true,
   onboardingEater: true,
+  intake: false,
 };
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -36,3 +38,54 @@ export async function saveEaterOnboarding(data: EaterOnboarding): Promise<Sessio
   console.info("[mock] POST /api/onboarding/eater", data);
   return mockUser({ role: "eater", needsOnboarding: false });
 }
+
+/* ---------- Vendor intake ---------- */
+
+let mockIntake: IntakeState = {
+  step: "start",
+  vendorId: null,
+  businessName: null,
+  areaId: null,
+  landmark: null,
+  vendorType: null,
+  openDays: [],
+  openFrom: null,
+  openTo: null,
+  menuCount: 0,
+};
+
+const patchIntake = async (patch: Partial<IntakeState>) => {
+  await wait(400);
+  mockIntake = { ...mockIntake, ...patch };
+  return mockIntake;
+};
+
+export const intakeApi = {
+  async get(): Promise<IntakeState> {
+    if (LIVE.intake) return fetch("/api/intake", { cache: "no-store" }).then((r) => readJson<IntakeState>(r));
+    return patchIntake({});
+  },
+  start(businessName: string): Promise<IntakeState> {
+    if (LIVE.intake) return postJson("/api/intake/start", { businessName });
+    return patchIntake({ businessName, vendorId: "mock-vendor", step: "location" });
+  },
+  location(areaId: string, landmark: string | null): Promise<IntakeState> {
+    if (LIVE.intake) return postJson("/api/intake/location", { areaId, landmark });
+    return patchIntake({ areaId, landmark, step: "details" });
+  },
+  details(d: { vendorType: VendorType; openDays: string[]; openFrom: string; openTo: string }): Promise<IntakeState> {
+    if (LIVE.intake) return postJson("/api/intake/details", d);
+    return patchIntake({ ...d, step: "menu" });
+  },
+  async menu(text: string): Promise<IntakeReadBack> {
+    if (LIVE.intake) return postJson("/api/intake/menu", { text });
+    await wait(2500);
+    if (/offline/i.test(text)) return { status: "offline", sayBack: "", items: [], questions: [], unclear: [] };
+    return intakeReadBack;
+  },
+  async confirm(body: IntakeConfirm): Promise<IntakeState> {
+    if (LIVE.intake) return postJson("/api/intake/confirm", body);
+    console.info("[mock] POST /api/intake/confirm", body);
+    return patchIntake({ step: "done", menuCount: body.items.length });
+  },
+};

@@ -3,7 +3,7 @@ import { cx } from "@/components/cx";
 import { Icon } from "@/components/icons";
 
 const control =
-  "w-full rounded-control border bg-surface text-base text-ink placeholder:text-muted/70 transition-colors duration-150 focus:border-primary focus:outline-none focus-visible:outline-3 focus-visible:outline-primary/30 focus-visible:outline-offset-0";
+  "w-full rounded-control border bg-surface text-ink placeholder:text-muted/70 transition-colors duration-150 focus:border-primary focus:outline-none focus-visible:outline-3 focus-visible:outline-primary/30 focus-visible:outline-offset-0";
 
 type FieldBits = {
   label: ReactNode;
@@ -11,6 +11,8 @@ type FieldBits = {
   error?: string;
   /** Large label for one-question-per-screen vendor steps. */
   big?: boolean;
+  /** Larger text and height in the control itself. */
+  large?: boolean;
 };
 
 function FieldShell({
@@ -57,6 +59,7 @@ export function TextField({
   hint,
   error,
   big,
+  large,
   prefix,
   id: idProp,
   className,
@@ -79,7 +82,7 @@ export function TextField({
           className={cx(
             control,
             prefix ? "pr-4 pl-9" : "px-4",
-            big ? "min-h-14 text-lg" : "min-h-13",
+            big || large ? "min-h-14 text-lg" : "min-h-13 text-base",
             error ? "border-danger" : "border-line-strong",
             className,
           )}
@@ -95,6 +98,7 @@ export function TextArea({
   hint,
   error,
   big,
+  large,
   id: idProp,
   className,
   rows = 4,
@@ -112,7 +116,7 @@ export function TextArea({
         className={cx(
           control,
           "px-4 py-3 leading-relaxed",
-          big && "text-lg",
+          big || large ? "text-lg" : "text-base",
           error ? "border-danger" : "border-line-strong",
           className,
         )}

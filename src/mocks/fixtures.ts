@@ -185,11 +185,16 @@ export const intakeReadBack: IntakeReadBack = {
   status: "ok",
   sayBack: agent("the menu read back in plain words"),
   items: [
-    { displayName: "Jollof rice", priceNgn: 500, portion: null, dishId: "d01", groups: ["staple"], possibleAvoidTags: [], mealSlots: ["lunch", "dinner"] },
-    { displayName: "Fried plantain (dodo)", priceNgn: 200, portion: null, dishId: "d13", groups: ["staple"], possibleAvoidTags: [], mealSlots: ["lunch", "dinner"] },
-    { displayName: "Moi moi", priceNgn: 300, portion: "1 wrap", dishId: "d09", groups: ["legume"], possibleAvoidTags: ["egg", "fish"], mealSlots: ["breakfast", "lunch"] },
+    { displayName: "Jollof rice", priceNgn: 1000, portion: "1 plate", dishId: "d01", kind: "main", groups: ["staple"], flags: ["oily"], avoidTags: [], possibleAvoidTags: [], mealSlots: ["lunch", "dinner"] },
+    { displayName: "Stewed beans", priceNgn: 700, portion: "1 plate", dishId: "d03", kind: "main", groups: ["legume"], flags: ["oily"], avoidTags: [], possibleAvoidTags: [], mealSlots: ["lunch", "dinner"] },
+    { displayName: "Fried plantain (dodo)", priceNgn: 400, portion: null, dishId: "d13", kind: "side", groups: ["staple"], flags: ["fried"], avoidTags: [], possibleAvoidTags: [], mealSlots: ["lunch", "dinner"] },
+    { displayName: "Moi moi", priceNgn: 500, portion: "1 wrap", dishId: "d09", kind: "main", groups: ["legume"], flags: [], avoidTags: [], possibleAvoidTags: ["egg", "fish"], mealSlots: ["breakfast", "lunch"] },
   ],
-  questions: ["Does the moi moi have egg or fish in it?"],
+  questions: [
+    { itemIndex: 3, tag: "egg", question: "Does the moi moi have egg in it?" },
+    { itemIndex: 3, tag: "fish", question: "Does the moi moi have fish in it?" },
+  ],
+  unclear: ["that thing wey dey sweet"],
 };
 
 export async function mockChat(): Promise<ChatReply> {
