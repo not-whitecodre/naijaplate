@@ -83,7 +83,10 @@ export interface AroundMeVendor {
 export interface VendorDetail extends Omit<AroundMeVendor, "dishes"> {
   openFrom: string | null; // "07:00"
   openTo: string | null;
-  menu: (AroundMeDish & { portion: string | null; mealSlots: MealSlot[]; agentTagged: boolean })[];
+  lat: number | null; // the shop's pin, when the vendor set one
+  lng: number | null;
+  directions: string | null; // "how to find us", written by the vendor
+  menu: (AroundMeDish & { portion: string | null; mealSlots: MealSlot[]; agentTagged: boolean; description: string | null; ingredients: string[] })[];
 }
 
 export interface PlannedItem {
@@ -184,6 +187,8 @@ export interface IntakeItem {
   avoidTags: AvoidTag[]; // definite (e.g. boiled egg contains egg)
   possibleAvoidTags: AvoidTag[]; // the agent is unsure; asked as a question below
   mealSlots: MealSlot[];
+  description?: string | null; // a line or two for eaters, written by the vendor
+  ingredients?: string[]; // main ingredients, written by the vendor
 }
 
 export interface IntakeQuestion {
@@ -211,7 +216,15 @@ export interface IntakeConfirm {
 // - GET   /api/vendor/overview        vendor -> VendorOverview
 // - PATCH /api/vendor/menu/{menuItemId} { priceNgn?, name?, portion? } -> { ok }   (real vendors only)
 // - DELETE /api/vendor/menu/{menuItemId} -> { ok }   (takes the dish off the menu; past plans keep their text)
-// - POST  /api/intake/menu { text }   -> IntakeReadBack, also for a vendor who finished intake (to add dishes)
+// - POST  /api/intake/menu { text } or { dishes: DishDraft[] } -> IntakeReadBack, also for a vendor who finished intake (to add dishes).
+//   DishDraft = { name, priceNgn, portion?, description?, ingredients?: string[] } (up to 20 dish cards). The agent tags each dish
+//   (food groups, avoid tags, questions); the vendor's description, ingredients, portion and price come back unchanged on each item.
+// - PATCH /api/vendor/menu/{menuItemId} also takes { description?, ingredients?, mealSlots? }
+// Shop location (pin first, area as fallback):
+// - GET  /api/places/search?q=  (signed in) -> Place[] {name,label,lat,lng,kind}; name search in Ilorin (OpenStreetMap), 6 results
+// - GET  /api/places/nearby?lat=&lng= (signed in) -> { area: {areaId,name}|null, landmarks: Place[] (with metres) }; the area the pin falls in and named places close by
+// - POST /api/intake/location { pin?: {lat,lng,fromDevice}, areaId?, landmark?, directions? } -> IntakeState (a pin sets the area itself)
+// - PATCH /api/vendor/shop also takes { pin: {lat,lng,fromDevice}|null, directions }; ShopDetails and VendorDetail carry lat, lng, directions
 // - POST  /api/vendor/menu/add { items, answers } (same body as intake confirm) -> { added, skipped }
 // - PATCH /api/vendor/shop { businessName?, openDays?, openFrom?, openTo?, landmark?, areaId?, vendorType? } -> ShopDetails
 // Sample vendors get 403 "Sample accounts can't be changed." on every write above (sold-out switches still work).
@@ -235,6 +248,9 @@ export interface ShopDetails {
   areaId: string;
   areaName: string;
   landmark: string | null;
+  directions: string | null;
+  lat: number | null;
+  lng: number | null;
   coverImageUrl: string | null;
   openDays: string[];
   openFrom: string | null;

@@ -11,6 +11,9 @@ export interface VendorRow {
   business_name: string;
   area_id: string;
   landmark_text: string | null;
+  directions: string | null;
+  lat: number | null;
+  lng: number | null;
   location_precision: string;
   vendor_type: string;
   open_days: string[];
@@ -41,6 +44,8 @@ export interface EffectiveItem {
   avoidTags: AvoidTag[]; // definite + possible + vendor-confirmed extras
   agentTagged: boolean;
   imageUrl?: string | null; // the shop's photo of this dish, else the catalogue photo
+  description?: string | null;
+  ingredients?: string[];
 }
 
 export interface NearVendor {
@@ -64,7 +69,7 @@ export async function vendorsNear(areaId: string, at = new Date()): Promise<Near
   const vendors = must(
     await db()
       .from("vendors")
-      .select("vendor_id, business_name, area_id, landmark_text, location_precision, vendor_type, open_days, open_from, open_to, intake_complete, cover_image_path, areas(name), users!owner_user_id(is_demo)")
+      .select("vendor_id, business_name, area_id, landmark_text, directions, lat, lng, location_precision, vendor_type, open_days, open_from, open_to, intake_complete, cover_image_path, areas(name), users!owner_user_id(is_demo)")
       .in("area_id", [...areas.keys()])
       .eq("intake_complete", true),
   ) as unknown as VendorRow[];
@@ -77,7 +82,7 @@ export async function vendorById(vendorId: string): Promise<VendorRow | null> {
   const rows = must(
     await db()
       .from("vendors")
-      .select("vendor_id, business_name, area_id, landmark_text, location_precision, vendor_type, open_days, open_from, open_to, intake_complete, cover_image_path, areas(name), users!owner_user_id(is_demo)")
+      .select("vendor_id, business_name, area_id, landmark_text, directions, lat, lng, location_precision, vendor_type, open_days, open_from, open_to, intake_complete, cover_image_path, areas(name), users!owner_user_id(is_demo)")
       .eq("vendor_id", vendorId)
       .limit(1),
   ) as unknown as VendorRow[];
@@ -96,6 +101,8 @@ type ItemRow = {
   price_confirmed_at: string;
   extra_avoid_tags: AvoidTag[];
   image_path: string | null;
+  description: string | null;
+  ingredients: string[];
   dishes: { groups: FoodGroup[]; flags: Flag[]; avoid_tags: AvoidTag[]; possible_avoid_tags: AvoidTag[]; tags_source: string; image_path: string | null };
   board_entries: { board_date: string; available_today: boolean; price_today_ngn: number | null }[];
 };
@@ -106,7 +113,7 @@ export async function effectiveItems(filter: { vendorIds?: string[]; menuItemIds
   let q = db()
     .from("menu_items")
     .select(
-      "menu_item_id, vendor_id, dish_id, display_name, portion, default_price_ngn, meal_slots, available_by_default, price_confirmed_at, extra_avoid_tags, image_path, dishes(groups, flags, avoid_tags, possible_avoid_tags, tags_source, image_path), board_entries(board_date, available_today, price_today_ngn)",
+      "menu_item_id, vendor_id, dish_id, display_name, portion, default_price_ngn, meal_slots, available_by_default, price_confirmed_at, extra_avoid_tags, image_path, description, ingredients, dishes(groups, flags, avoid_tags, possible_avoid_tags, tags_source, image_path), board_entries(board_date, available_today, price_today_ngn)",
     )
     .eq("board_entries.board_date", today);
   if (filter.vendorIds) q = q.in("vendor_id", filter.vendorIds);
@@ -133,6 +140,8 @@ export async function effectiveItems(filter: { vendorIds?: string[]; menuItemIds
       avoidTags: [...avoid],
       agentTagged: r.dishes.tags_source === "agent",
       imageUrl: imageUrl(r.image_path ?? r.dishes.image_path),
+      description: r.description,
+      ingredients: r.ingredients ?? [],
     };
   });
 }

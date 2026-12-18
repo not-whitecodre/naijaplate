@@ -58,11 +58,28 @@ export async function startIntake(userId: string, businessName: string): Promise
   must(await db().from("vendors").insert({ owner_user_id: userId, business_name: businessName, intake_complete: false, location_precision: "area_only" }));
 }
 
-export async function setLocation(vendorId: string, areaId: string, landmark: string | null): Promise<void> {
+export interface LocationInput {
+  areaId: string;
+  landmark?: string | null;
+  directions?: string | null;
+  pin?: { lat: number; lng: number; fromDevice: boolean } | null;
+}
+
+/** A pin is exact (precision "gps"); without one we only know the area, plus a landmark if given. */
+export async function setLocation(vendorId: string, loc: LocationInput): Promise<void> {
+  const pin = loc.pin ?? null;
   must(
     await db()
       .from("vendors")
-      .update({ area_id: areaId, landmark_text: landmark, location_precision: landmark ? "landmark" : "area_only", location_source: "vendor_typed" })
+      .update({
+        area_id: loc.areaId,
+        landmark_text: loc.landmark ?? null,
+        directions: loc.directions ?? null,
+        lat: pin?.lat ?? null,
+        lng: pin?.lng ?? null,
+        location_precision: pin ? "gps" : loc.landmark ? "landmark" : "area_only",
+        location_source: pin?.fromDevice ? "gps" : "vendor_typed",
+      })
       .eq("vendor_id", vendorId),
   );
 }
@@ -132,6 +149,8 @@ export async function saveMenu(vendorId: string, input: IntakeConfirm, opts: { c
       available_by_default: true,
       price_confirmed_at: new Date().toISOString(),
       extra_avoid_tags: confirmed,
+      description: item.description?.trim() || null,
+      ingredients: [...new Set((item.ingredients ?? []).map((x) => x.trim()).filter(Boolean))].slice(0, 20),
     });
   }
   if (rows.length) must(await db().from("menu_items").insert(rows));

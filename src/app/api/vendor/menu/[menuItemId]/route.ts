@@ -15,6 +15,9 @@ const Patch = z
     priceNgn: z.number().int().min(50, "Price must be at least ₦50.").max(1_000_000).optional(),
     name: z.string().trim().min(1, "Give the dish a name.").max(80).optional(),
     portion: z.string().trim().max(40).nullable().optional(),
+    description: z.string().trim().max(300).nullable().optional(),
+    ingredients: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
+    mealSlots: z.array(z.enum(["breakfast", "lunch", "dinner", "snack"])).min(1, "Pick at least one meal time.").max(4).optional(),
   })
   .refine((b) => Object.keys(b).length > 0, { message: "Nothing to change." });
 
@@ -25,7 +28,7 @@ async function ownedItem(vendorId: string, menuItemId: string) {
 
 type Ctx = { params: Promise<{ menuItemId: string }> };
 
-/** Change a dish's name, price or portion. A new price counts as confirmed today. */
+/** Change a dish's name, price, portion, description, ingredients or meal times. A new price counts as confirmed today. */
 export const PATCH = handle(async (req: Request, ctx: Ctx) => {
   const r = await shopOwner({ write: true, needMenu: true });
   if (r.error) return r.error;
@@ -37,6 +40,9 @@ export const PATCH = handle(async (req: Request, ctx: Ctx) => {
   const update: Record<string, unknown> = {};
   if (b.name !== undefined) update.display_name = b.name;
   if (b.portion !== undefined) update.portion = b.portion || null;
+  if (b.description !== undefined) update.description = b.description || null;
+  if (b.ingredients !== undefined) update.ingredients = [...new Set(b.ingredients)];
+  if (b.mealSlots !== undefined) update.meal_slots = [...new Set(b.mealSlots)];
   if (b.priceNgn !== undefined) {
     update.default_price_ngn = b.priceNgn;
     update.price_confirmed_at = new Date().toISOString();

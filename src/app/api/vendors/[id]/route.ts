@@ -21,11 +21,15 @@ export const GET = handle(async (_req: Request, ctx: { params: Promise<{ id: str
     openNow: isOpenAt(v),
     isSample: isSampleVendor(v),
     coverImageUrl: coverUrl(v),
+    lat: v.lat,
+    lng: v.lng,
+    directions: v.directions,
     openFrom: v.open_from?.slice(0, 5) ?? null,
     openTo: v.open_to?.slice(0, 5) ?? null,
     menu: items.map((i) => ({
       imageUrl: i.imageUrl, menuItemId: i.menuItemId, name: i.name, priceNgn: i.priceNgn, availableToday: i.availableToday,
       groups: i.groups, portion: i.portion, mealSlots: i.mealSlots, agentTagged: i.agentTagged,
+      description: i.description ?? null, ingredients: i.ingredients ?? [],
     })),
   };
   return NextResponse.json(detail);

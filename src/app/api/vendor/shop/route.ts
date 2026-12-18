@@ -4,6 +4,7 @@ import { db, must } from "@/lib/db";
 import { fail, handle } from "@/lib/http";
 import { shopOwner } from "@/lib/shop-guard";
 import { imageUrl } from "@/lib/storage";
+import { inIlorin, nearestArea } from "@/lib/geo";
 import type { ShopDetails, VendorType } from "@/lib/contract";
 
 const Time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
@@ -16,18 +17,20 @@ const Body = z
     openTo: Time,
     landmark: z.string().trim().max(120).nullable(),
     areaId: z.string().min(1).max(40),
+    directions: z.string().trim().max(200).nullable(),
+    pin: z.object({ lat: z.number(), lng: z.number(), fromDevice: z.boolean().default(false) }).nullable(),
   })
   .partial()
   .refine((b) => Object.keys(b).length > 0, { message: "Nothing to change." });
 
 async function details(vendorId: string): Promise<ShopDetails> {
   const v = (
-    must(await db().from("vendors").select("business_name, vendor_type, area_id, landmark_text, open_days, open_from, open_to, cover_image_path, areas(name)").eq("vendor_id", vendorId).limit(1)) as unknown as {
-      business_name: string; vendor_type: string; area_id: string; landmark_text: string | null; cover_image_path: string | null; open_days: string[]; open_from: string | null; open_to: string | null; areas: { name: string } | null;
+    must(await db().from("vendors").select("business_name, vendor_type, area_id, landmark_text, directions, lat, lng, open_days, open_from, open_to, cover_image_path, areas(name)").eq("vendor_id", vendorId).limit(1)) as unknown as {
+      business_name: string; vendor_type: string; area_id: string; landmark_text: string | null; directions: string | null; lat: number | null; lng: number | null; cover_image_path: string | null; open_days: string[]; open_from: string | null; open_to: string | null; areas: { name: string } | null;
     }[]
   )[0];
   return {
-    businessName: v.business_name, vendorType: v.vendor_type as VendorType, areaId: v.area_id, areaName: v.areas?.name ?? "", landmark: v.landmark_text, coverImageUrl: imageUrl(v.cover_image_path),
+    businessName: v.business_name, vendorType: v.vendor_type as VendorType, areaId: v.area_id, areaName: v.areas?.name ?? "", landmark: v.landmark_text, directions: v.directions, lat: v.lat, lng: v.lng, coverImageUrl: imageUrl(v.cover_image_path),
     openDays: v.open_days, openFrom: v.open_from?.slice(0, 5) ?? null, openTo: v.open_to?.slice(0, 5) ?? null,
   };
 }
@@ -57,9 +60,20 @@ export const PATCH = handle(async (req: Request) => {
   if (b.openTo !== undefined) update.open_to = b.openTo;
   if (b.landmark !== undefined) {
     update.landmark_text = b.landmark || null;
-    update.location_precision = b.landmark ? "landmark" : "area_only";
+    if (b.pin === undefined && cur.lat == null) update.location_precision = b.landmark ? "landmark" : "area_only";
   }
-  if (b.areaId !== undefined) {
+  if (b.directions !== undefined) update.directions = b.directions || null;
+  if (b.pin !== undefined) {
+    if (b.pin === null) {
+      Object.assign(update, { lat: null, lng: null, location_precision: b.landmark ?? cur.landmark ? "landmark" : "area_only", location_source: "vendor_typed" });
+    } else {
+      if (!inIlorin(b.pin.lat, b.pin.lng)) return fail(400, "That spot is outside Ilorin. NaijaPlate only covers Ilorin for now.");
+      const area = await nearestArea(b.pin.lat, b.pin.lng);
+      if (area) update.area_id = area.areaId; // the pin decides the area
+      Object.assign(update, { lat: b.pin.lat, lng: b.pin.lng, location_precision: "gps", location_source: b.pin.fromDevice ? "gps" : "vendor_typed" });
+    }
+  }
+  if (b.areaId !== undefined && !(b.pin && update.area_id)) {
     const area = must(await db().from("areas").select("area_id").eq("area_id", b.areaId).limit(1)) as unknown[];
     if (!area.length) return fail(400, "Unknown area.");
     update.area_id = b.areaId;
