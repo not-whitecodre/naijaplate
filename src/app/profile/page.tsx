@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Your settings" };
 
 export default function ProfilePage() {
   return (
-    <AppShell role="eater" width="medium">
+    <AppShell role="eater" width="store">
       <ProfileView />
     </AppShell>
   );

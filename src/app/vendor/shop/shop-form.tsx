@@ -250,6 +250,10 @@ function Form({
                 {saved.directions && (
                   <p className="text-muted">{saved.directions}</p>
                 )}
+                <p className="mt-1 flex items-start gap-2 text-[13px] leading-snug text-ink/75">
+                  <Icon name="info" size={16} className="mt-px shrink-0 text-muted" />
+                  People looking for food will see this spot on the map. If you cook at home, move the pin to a nearby junction instead.
+                </p>
                 <Button
                   variant="secondary"
                   icon="pin"
@@ -278,7 +282,7 @@ function Form({
                 value={areaId}
                 onChange={edit(setAreaId)}
               />
-              <LandmarkField value={landmark} onChange={edit(setLandmark)} />
+              <LandmarkField vendor value={landmark} onChange={edit(setLandmark)} />
             </div>
           </details>
         </Section>

@@ -47,12 +47,12 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-5 border-t border-line pt-8 first:border-0 first:pt-0">
+    <section className="flex flex-col gap-5 border-t border-line pt-8 first:border-0 first:pt-0 lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10">
       <div className="flex flex-col gap-1.5">
         <h2 className="text-xl font-medium">{title}</h2>
         {help && <p className="text-[15px] text-muted">{help}</p>}
       </div>
-      {children}
+      <div className="flex min-w-0 flex-col gap-5">{children}</div>
     </section>
   );
 }
@@ -248,7 +248,7 @@ function Editor({
         />
       </Section>
 
-      <div className="sticky bottom-[var(--tabbar)] z-10 -mx-5 mt-4 flex flex-col gap-3 border-t border-line bg-surface px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-12px_24px_-20px_rgba(15,27,51,.35)] lg:-mx-10 lg:px-10">
+      <div className="sticky bottom-[var(--tabbar)] z-10 -mx-5 mt-4 flex flex-col gap-3 border-t border-line bg-surface px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-12px_24px_-20px_rgba(15,27,51,.35)] lg:-mx-10 lg:items-end lg:px-10 lg:[&>button]:w-auto lg:[&>button]:min-w-60">
         <div aria-live="polite" className="flex flex-col gap-3 empty:hidden">
           {problems.length > 0 && (
             <p className="text-sm font-medium text-warn">{problems[0]}</p>

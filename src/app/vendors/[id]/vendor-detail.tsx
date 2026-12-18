@@ -106,7 +106,7 @@ function Detail({ id, aside }: { id: string; aside?: React.ReactNode }) {
         name={v.businessName}
         className="aspect-[2/1] w-full rounded-card sm:aspect-[3/1] lg:aspect-[4/1]"
       />
-      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:items-start lg:gap-10">
+      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,280px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:items-start lg:gap-10">
         <div className="flex flex-col gap-6 lg:sticky lg:top-6">
           <header className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-2">

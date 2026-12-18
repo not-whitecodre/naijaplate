@@ -91,11 +91,16 @@ export function AreaPicker({
   );
 }
 
-export function LandmarkField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+/** An eater's landmark is private; a vendor's is shown on their shop page. Say which, where it's typed. */
+export function LandmarkField({ value, onChange, vendor }: { value: string; onChange: (v: string) => void; vendor?: boolean }) {
   return (
     <TextField
-      label="A place people know near you (optional)"
-      hint="For example, a junction, school or market. It stays private: only you see it, and it is never sent to the agent."
+      label={vendor ? "Nearest place people know (optional)" : "A place people know near you (optional)"}
+      hint={
+        vendor
+          ? "For example, a junction, school or market. People looking for food see this on your shop page."
+          : "For example, a junction, school or market. Only used to work out walking time. Never shown to vendors."
+      }
       value={value}
       onChange={(e) => onChange(e.target.value)}
       maxLength={120}

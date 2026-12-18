@@ -31,6 +31,19 @@ import { setAvailability } from "@/mocks/api";
 type Dish = VendorDetail["menu"][number];
 type Note = { tone: "ok" | "danger"; text: string } | null;
 
+/** Phones and small tablets: edit in a bottom sheet instead of inside the list. */
+function useIsNarrow() {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1023px)");
+    const on = () => setNarrow(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return narrow;
+}
+
 function plansText(n: number) {
   return `${n} ${n === 1 ? "plan is" : "plans are"} being updated.`;
 }
@@ -40,7 +53,9 @@ function EditRow({
   onSaved,
   onCancel,
   onPhoto,
+  sheet,
 }: {
+  sheet?: boolean;
   dish: Dish;
   onSaved: (d: Dish) => void;
   onCancel: () => void;
@@ -110,7 +125,7 @@ function EditRow({
   return (
     <form
       noValidate
-      className="flex flex-col gap-5 bg-primary-tint/40 p-5"
+      className={sheet ? "flex flex-col gap-5 px-2" : "flex flex-col gap-5 bg-primary-tint/40 p-5"}
       onSubmit={(e) => {
         e.preventDefault();
         void save();
@@ -173,7 +188,13 @@ function EditRow({
           {error}
         </p>
       )}
-      <div className="flex flex-wrap gap-3">
+      <div
+        className={
+          sheet
+            ? "sticky bottom-0 -mx-5 -mb-3 flex gap-3 border-t border-line bg-surface px-5 py-3 [&>button]:flex-1"
+            : "flex flex-wrap gap-3"
+        }
+      >
         <Button loading={busy} type="submit" icon="check" disabled={!!problem}>
           Save
         </Button>
@@ -192,6 +213,8 @@ function Menu({ user }: { user: SessionUser }) {
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
+  const phone = useIsNarrow();
+  const editingDish = phone && editing ? (dishes?.find((x) => x.menuItemId === editing) ?? null) : null;
   const [confirming, setConfirming] = useState<string | null>(null);
   const [note, setNote] = useState<Note>(null);
 
@@ -363,7 +386,7 @@ function Menu({ user }: { user: SessionUser }) {
           </h2>
           <ul className="np-stagger flex flex-col divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
             {dishes.map((d) => {
-              if (editing === d.menuItemId) {
+              if (editing === d.menuItemId && !phone) {
                 return (
                   <li key={d.menuItemId}>
                     <EditRow
@@ -456,6 +479,21 @@ function Menu({ user }: { user: SessionUser }) {
             })}
           </ul>
         </section>
+      )}
+      {editingDish && (
+        <Dialog title={`Change ${editingDish.name}`} onClose={() => setEditing(null)}>
+          <EditRow
+            sheet
+            dish={editingDish}
+            onCancel={() => setEditing(null)}
+            onPhoto={(u) => replace({ ...editingDish, imageUrl: u })}
+            onSaved={(nd) => {
+              replace(nd);
+              setEditing(null);
+              toast(`${nd.name} saved.`);
+            }}
+          />
+        </Dialog>
       )}
       {toRemove && (
         <Dialog

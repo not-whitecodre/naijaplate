@@ -130,7 +130,7 @@ export function StorefrontSkeleton() {
     <div className="flex w-full flex-col gap-6 lg:gap-8">
       <Status label="Loading the menu" />
       <Skeleton className="aspect-[2/1] w-full rounded-card sm:aspect-[3/1] lg:aspect-[4/1]" />
-      <div aria-hidden className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-10">
+      <div aria-hidden className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,280px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-10">
         <div className="flex flex-col gap-4">
           <Skeleton className="h-6 w-28 rounded-full" />
           <Skeleton className="h-9 w-3/4" />

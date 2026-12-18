@@ -341,6 +341,10 @@ export function ShopLocation({
               onMove={move}
             />
           </div>
+          <p className="flex items-start gap-2 text-[13px] leading-snug text-ink/75">
+            <Icon name="info" size={16} className="mt-px shrink-0 text-muted" />
+            People looking for food will see this spot on the map. If you cook at home, move the pin to a nearby junction instead.
+          </p>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p
               aria-live="polite"

@@ -32,8 +32,11 @@ export function CodeStep({
     return () => clearTimeout(t);
   }, [wait]);
 
+  // A ref, not state: two pastes in the same tick must not send two verifies.
+  const sending = useRef(false);
   async function verify(code: string) {
-    if (busy) return;
+    if (sending.current) return;
+    sending.current = true;
     setBusy(true);
     setError(null);
     try {
@@ -41,8 +44,9 @@ export function CodeStep({
     } catch (err) {
       setError(err instanceof Error ? err.message : "That code didn't work. Try again.");
       setDigits(Array(6).fill(""));
-      boxes.current[0]?.focus();
       setBusy(false);
+      sending.current = false;
+      requestAnimationFrame(() => boxes.current[0]?.focus());
     }
   }
 
@@ -99,8 +103,23 @@ export function CodeStep({
           />
         ))}
       </div>
+      {/* Compact like the rest of the auth card; the spinner keeps the button's width. */}
+      <button
+        type="button"
+        disabled={busy || !digits.every(Boolean)}
+        aria-busy={busy || undefined}
+        onClick={() => void verify(digits.join(""))}
+        className="relative inline-flex h-11 w-full items-center justify-center rounded-control bg-ink px-4 text-sm font-medium text-white transition-[background-color,transform] duration-150 hover:bg-ink/90 active:scale-[0.98] disabled:bg-line disabled:text-muted disabled:active:scale-100 lg:h-10"
+      >
+        <span className={busy ? "invisible" : undefined}>Verify</span>
+        {busy && (
+          <span aria-hidden className="absolute inset-0 grid place-items-center">
+            <span className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none" />
+          </span>
+        )}
+      </button>
       <div aria-live="polite" className="min-h-5 text-sm">
-        {busy && <p className="text-muted">Checking the code…</p>}
+        {busy && <p className="text-muted">Verifying…</p>}
         {error && (
           <p role="alert" className="font-medium text-danger">
             {error}

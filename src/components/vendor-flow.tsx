@@ -13,8 +13,8 @@ import { Price } from "@/components/ui/price";
 /** "Step 2 of 4 · Location": the current section's bar fills by how far into it you are. */
 export function StepCount({ step, total, label, part = 1 }: { step: number; total: number; label?: string; part?: number }) {
   return (
-    <div className="flex items-center gap-3">
-      <ol className="flex gap-1.5" aria-hidden>
+    <div className="flex min-w-0 items-center gap-3">
+      <ol className="flex shrink-0 gap-1.5" aria-hidden>
         {Array.from({ length: total }, (_, i) => (
           <li key={i} className={cx("h-1.5 overflow-hidden rounded-full bg-line-strong transition-all duration-300", i + 1 === step ? "w-10" : "w-4")}>
             <span
@@ -24,9 +24,10 @@ export function StepCount({ step, total, label, part = 1 }: { step: number; tota
           </li>
         ))}
       </ol>
-      <p className="text-sm font-medium whitespace-nowrap text-muted">
+      <p className="min-w-0 truncate text-sm font-medium text-muted">
         Step {step} of {total}
-        {label && ` · ${label}`}
+        {/* At 320 px the bar, this line and Back share one row: the section name goes first. */}
+        {label && <span className="max-[374px]:hidden"> · {label}</span>}
       </p>
     </div>
   );
