@@ -6,8 +6,7 @@ import type { VendorDetail } from "@/lib/contract";
 import { FoodGroupTags } from "@/components/food-groups";
 import { Icon } from "@/components/icons";
 import { SLOTS } from "@/components/plan";
-import { RequireSession } from "@/components/require-session";
-import { readJson } from "@/components/session";
+import { readJson, useSession } from "@/components/session";
 import { ApproximateBadge, Badge, OpenBadge, SampleDataTag } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -40,7 +39,7 @@ function Detail({ id }: { id: string }) {
   if (load.kind === "loading") return <LoadingCard label="Loading the menu" />;
   if (load.kind === "missing") {
     return (
-      <StateNotice tone="neutral" icon="store" title="We couldn't find this vendor" action={<ButtonLink href="/around-me" variant="secondary">Back to Around me</ButtonLink>} />
+      <StateNotice tone="neutral" icon="store" title="We couldn't find this vendor" action={<ButtonLink href="/market" variant="secondary">Go to the market</ButtonLink>} />
     );
   }
   if (load.kind === "error") {
@@ -66,7 +65,7 @@ function Detail({ id }: { id: string }) {
       <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <OpenBadge open={v.openNow} />
-          <SampleDataTag />
+          {v.isSample && <SampleDataTag />}
           {!v.landmark && <ApproximateBadge />}
         </div>
         <h1 className="text-[30px] leading-tight font-semibold">{v.businessName}</h1>
@@ -134,23 +133,50 @@ function Detail({ id }: { id: string }) {
   );
 }
 
+/** Shown to people who aren't signed in: what NaijaPlate would do with this menu. */
+function JoinCard() {
+  return (
+    <section className="flex flex-col gap-4 rounded-card border border-primary/20 bg-primary-tint p-5">
+      <div className="flex flex-col gap-1.5">
+        <h2 className="text-lg font-medium">Plan your day from vendors like this</h2>
+        <p className="text-[15px] text-ink/75">Tell NaijaPlate your budget and area. Its agent plans balanced meals from what vendors near you have today.</p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <ButtonLink href="/signin" iconAfter="arrow-right">
+          Get started
+        </ButtonLink>
+        <ButtonLink href="/signin?sample=1" variant="ghost">
+          Try a sample account
+        </ButtonLink>
+      </div>
+    </section>
+  );
+}
+
 export function VendorDetailView() {
   const params = useParams<{ id: string }>();
+  const { state } = useSession();
+  const user = state.kind === "ready" ? state.user : null;
+  // Public storefront: anyone can open it. Signed-in people get a way back to their side.
+  const back =
+    user?.role === "vendor" && !user.needsOnboarding
+      ? { href: "/vendor", label: "My shop" }
+      : user?.role === "eater" && !user.needsOnboarding
+        ? { href: "/around-me", label: "Around me" }
+        : { href: "/market", label: "Market" };
   return (
-    <RequireSession allow={(u) => !u.needsOnboarding}>
-      {(user) => (
-        <div className="flex flex-col gap-4">
-          <ButtonLink
-            href={user.role === "vendor" ? "/vendor" : "/around-me"}
-            variant="ghost"
-            icon="arrow-left"
-            className="-ml-3 self-start"
-          >
-            {user.role === "vendor" ? "My shop" : "Around me"}
-          </ButtonLink>
-          <Detail id={params.id} />
-        </div>
-      )}
-    </RequireSession>
+    <div className="flex flex-col gap-4">
+      <ButtonLink href={back.href} variant="ghost" icon="arrow-left" className="-ml-3 self-start">
+        {back.label}
+      </ButtonLink>
+      <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+        <Detail id={params.id} />
+        {state.kind === "ready" && !user && (
+          <div className="lg:sticky lg:top-10">
+            <JoinCard />
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
-import type { AroundMeVendor } from "@/lib/contract";
+import type { AroundMeVendor, MarketVendor } from "@/lib/contract";
 import { Icon } from "@/components/icons";
-import { ApproximateBadge, Badge, OpenBadge } from "@/components/ui/badge";
+import { ApproximateBadge, Badge, OpenBadge, SampleDataTag } from "@/components/ui/badge";
 import { Price } from "@/components/ui/price";
 
 /*
@@ -9,7 +9,8 @@ import { Price } from "@/components/ui/price";
   approximate walk, open or closed, and a few of today's dishes.
   `href` makes the whole card a link to the vendor.
 */
-export function VendorCard({ vendor, href }: { vendor: AroundMeVendor; href?: string }) {
+export function VendorCard({ vendor, href }: { vendor: AroundMeVendor | MarketVendor; href?: string }) {
+  const market = "dishCount" in vendor ? vendor : null;
   const approximate = !vendor.landmark;
   const title = (
     <h3 className="text-lg leading-tight font-medium">
@@ -32,7 +33,10 @@ export function VendorCard({ vendor, href }: { vendor: AroundMeVendor; href?: st
             {vendor.vendorType} · {vendor.areaName}
           </p>
         </div>
-        <OpenBadge open={vendor.openNow} />
+        <div className="flex shrink-0 flex-col items-end gap-1.5">
+          <OpenBadge open={vendor.openNow} />
+          {vendor.isSample && <SampleDataTag />}
+        </div>
       </header>
 
       <dl className="flex flex-col gap-2 text-sm">
@@ -41,12 +45,32 @@ export function VendorCard({ vendor, href }: { vendor: AroundMeVendor; href?: st
           <Icon name="landmark" size={17} className="mt-px text-muted" />
           <dd>{vendor.landmark ?? `Somewhere in ${vendor.areaName}`}</dd>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <dt className="sr-only">Distance</dt>
-          <Icon name="walk" size={17} className="text-muted" />
-          <dd>{vendor.distanceLabel}</dd>
-          {approximate && <ApproximateBadge />}
-        </div>
+        {vendor.distanceLabel && (
+          <div className="flex flex-wrap items-center gap-2">
+            <dt className="sr-only">Distance</dt>
+            <Icon name="walk" size={17} className="text-muted" />
+            <dd>{vendor.distanceLabel}</dd>
+            {approximate && <ApproximateBadge />}
+          </div>
+        )}
+        {market?.openFrom && market.openTo && (
+          <div className="flex items-center gap-2">
+            <dt className="sr-only">Hours</dt>
+            <Icon name="clock" size={17} className="text-muted" />
+            <dd className="tabular-nums">
+              {market.openFrom} to {market.openTo}
+            </dd>
+          </div>
+        )}
+        {market && (
+          <div className="flex items-center gap-2">
+            <dt className="sr-only">Dishes</dt>
+            <Icon name="list" size={17} className="text-muted" />
+            <dd>
+              {market.availableCount} of {market.dishCount} {market.dishCount === 1 ? "dish" : "dishes"} available today
+            </dd>
+          </div>
+        )}
       </dl>
 
       {vendor.dishes.length > 0 && (

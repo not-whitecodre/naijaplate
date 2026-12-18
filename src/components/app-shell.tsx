@@ -22,6 +22,7 @@ type NavItem = { href: string; label: string; short?: string; icon: IconName; ma
 export const EATER_NAV: NavItem[] = [
   { href: "/plan", label: "Today's plan", short: "Today", icon: "plate" },
   { href: "/around-me", label: "Around me", icon: "pin", match: (p) => p === "/around-me" || p.startsWith("/vendors/") },
+  { href: "/market", label: "Market", icon: "bag" },
   { href: "/profile", label: "Settings", icon: "sliders" },
 ];
 
@@ -103,6 +104,11 @@ function Sidebar({ nav, role }: { nav: NavItem[]; role?: Role }) {
       )}
       <div className="mt-auto flex flex-col gap-2">
         <InstallButton />
+        {state.kind === "ready" && !user && (
+          <Link href="/signin" className={cx("flex min-h-11 items-center justify-center rounded-control bg-primary px-4 text-[15px] font-medium text-white hover:bg-primary-strong")}>
+            Sign in
+          </Link>
+        )}
         {user && (
           <div className="flex items-center justify-between gap-2 rounded-control border border-line px-3 py-2">
             <span className="flex min-w-0 items-center gap-2.5">
@@ -180,7 +186,18 @@ export function AppShell({
       <Sidebar nav={nav} role={r} />
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="lg:hidden">
-          <AppHeader role={r} right={<AccountControl />} />
+          <AppHeader
+            role={r}
+            right={
+              state.kind === "ready" && !state.user ? (
+                <Link href="/signin" className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-primary">
+                  Sign in
+                </Link>
+              ) : (
+                <AccountControl />
+              )
+            }
+          />
         </div>
         <main className={cx("mx-auto flex w-full flex-1 flex-col px-5 pt-6 pb-12 lg:px-10 lg:pt-10", WIDTHS[width])}>
           {children}

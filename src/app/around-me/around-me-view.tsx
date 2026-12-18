@@ -1,15 +1,14 @@
 "use client";
 
+import { FilterChip as Filter } from "@/components/filter-chip";
 import { useCallback, useEffect, useState } from "react";
 import type { AroundMeVendor } from "@/lib/contract";
-import { cx } from "@/components/cx";
 import { Icon } from "@/components/icons";
 import { RequireSession } from "@/components/require-session";
 import { readJson } from "@/components/session";
 import { VendorCard } from "@/components/vendor-card";
 import { Button } from "@/components/ui/button";
 import { StateNotice } from "@/components/ui/notice";
-import { SampleDataTag } from "@/components/ui/badge";
 import { LoadingCard } from "@/components/ui/skeleton";
 
 /*
@@ -18,23 +17,6 @@ import { LoadingCard } from "@/components/ui/skeleton";
 */
 
 const PRICE_CAPS = [500, 1000] as const;
-
-function Filter({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={onClick}
-      className={cx(
-        "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors",
-        on ? "border-primary bg-primary-tint text-primary" : "border-line bg-surface text-ink hover:border-primary",
-      )}
-    >
-      {on && <Icon name="check" size={16} />}
-      {children}
-    </button>
-  );
-}
 
 type Load = { kind: "loading" } | { kind: "error" } | { kind: "ready"; vendors: AroundMeVendor[] };
 
@@ -148,10 +130,7 @@ export function AroundMeView() {
       {() => (
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-[30px] leading-tight font-semibold">Around me</h1>
-              <SampleDataTag />
-            </div>
+            <h1 className="text-[30px] leading-tight font-semibold">Around me</h1>
           </div>
           <List />
         </div>

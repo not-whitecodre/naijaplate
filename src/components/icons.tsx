@@ -39,7 +39,8 @@ export type IconName =
   | "chat"
   | "share"
   | "download"
-  | "logout";
+  | "logout"
+  | "search";
 
 const paths: Record<IconName, React.ReactNode> = {
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
@@ -176,6 +177,12 @@ const paths: Record<IconName, React.ReactNode> = {
   share: <path d="M12 15V4M8 7.5L12 4l4 3.5M6 11v8.5h12V11" />,
   download: <path d="M12 4v11M8 11.5l4 3.5 4-3.5M5 19.5h14" />,
   logout: <path d="M14 5H6v14h8M10.5 12H20M17 8.5l3 3.5-3 3.5" />,
+  search: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4 4" />
+    </>
+  ),
 };
 
 type IconProps = Omit<SVGProps<SVGSVGElement>, "children"> & {

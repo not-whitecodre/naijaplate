@@ -50,7 +50,7 @@ export function nextPathFor(user: SessionUser): string {
 /** Whether this person may open `path` now (used to honour ?next= after sign-in). */
 export function canVisit(user: SessionUser, path: string): boolean {
   const home = nextPathFor(user);
-  if (path === home) return true;
+  if (path === home || path === "/market" || path.startsWith("/vendors/")) return true;
   if (user.role === null || user.needsOnboarding) return false;
   const eater = ["/plan", "/around-me", "/profile", "/vendors/"];
   const vendor = ["/vendor", "/vendor/", "/vendors/"];
