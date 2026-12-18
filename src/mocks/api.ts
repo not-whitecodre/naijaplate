@@ -13,7 +13,7 @@ export const LIVE = {
   onboardingRole: true,
   onboardingEater: true,
   intake: true,
-  availability: false,
+  availability: true,
 };
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
