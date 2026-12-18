@@ -77,17 +77,17 @@ export default function HomePage() {
       <div className="relative isolate overflow-hidden bg-[#0a1430] text-white">
         <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(80%_60%_at_75%_40%,rgba(31,79,216,.45),transparent_70%)]" />
         <SiteHeader dark />
-        <section className="mx-auto grid w-full max-w-6xl gap-10 px-5 pt-8 pb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-8 lg:px-10 lg:pt-10 lg:pb-24">
-          <div className="flex flex-col gap-8">
-            <div className="flex flex-col gap-5">
+        <section className="mx-auto grid w-full max-w-6xl gap-10 px-5 pt-8 pb-16 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-8 lg:px-10 lg:pt-4 lg:pb-10">
+          <div className="flex flex-col gap-8 lg:gap-[clamp(20px,3.4svh,32px)]">
+            <div className="flex flex-col gap-5 lg:gap-[clamp(14px,2.4svh,20px)]">
               <p className="inline-flex items-center gap-2 self-start rounded-full bg-white/10 px-3 py-1.5 text-[13px] font-medium text-white/85 ring-1 ring-white/15">
                 <Icon name="pin" size={15} />
                 Food vendors in Ilorin, Kwara State
               </p>
-              <h1 className="text-[36px] leading-[1.08] font-semibold min-[400px]:text-[42px] lg:text-[56px]">
+              <h1 className="text-[36px] leading-[1.08] font-semibold min-[400px]:text-[42px] lg:text-[clamp(38px,min(4.2vw,6.6svh),56px)]">
                 Balanced meals on your budget, from the vendors near you.
               </h1>
-              <p className="max-w-xl text-[17px] leading-relaxed text-white/75 lg:text-[19px]">
+              <p className="max-w-xl text-[17px] leading-relaxed text-white/75 lg:text-[clamp(16px,2.3svh,19px)]">
                 Tell NaijaPlate your area, your budget and what you avoid, once. An AI agent plans today&apos;s meals from nearby vendors and home cooking, and
                 explains every choice in plain words.
               </p>
@@ -109,7 +109,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[560px]">
+          <div className="relative mx-auto w-full max-w-[560px] lg:max-w-[min(520px,62svh)]">
             <div className="relative aspect-square w-full">
               <Globe className="absolute inset-0 h-full w-full" />
             </div>
