@@ -1,0 +1,204 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import type { MealPlan, PlanResponse, SessionUser } from "@/lib/contract";
+import { AgentNote } from "@/components/agent-note";
+import { Icon } from "@/components/icons";
+import { DaySummary, MealCard } from "@/components/plan";
+import { RequireSession } from "@/components/require-session";
+import { readJson } from "@/components/session";
+import { SampleBadge } from "@/components/ui/badge";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { AllergenNote, Disclaimer, ReplayBanner, StateNotice } from "@/components/ui/notice";
+
+const LAGOS = "Africa/Lagos";
+
+function timeOf(iso: string) {
+  return new Intl.DateTimeFormat("en-NG", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: LAGOS }).format(
+    new Date(iso),
+  );
+}
+
+function dayOf(planDate: string) {
+  return new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: LAGOS }).format(
+    new Date(`${planDate}T12:00:00+01:00`),
+  );
+}
+
+type State =
+  | { kind: "planning"; fresh: boolean }
+  | { kind: "error" }
+  | { kind: "done"; res: PlanResponse };
+
+/** Calm waiting state: a real plan takes 20 to 40 seconds. */
+function Planning({ fresh }: { fresh: boolean }) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSlow(true), 35_000);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <div role="status" className="flex flex-col items-center gap-5 rounded-card border border-agent-line bg-agent-tint px-6 py-10 text-center">
+      <span className="flex gap-2" aria-hidden>
+        {[0, 1, 2].map((i) => (
+          <span
+            key={i}
+            className="size-2.5 animate-pulse rounded-full bg-agent motion-reduce:animate-none"
+            style={{ animationDelay: `${i * 200}ms` }}
+          />
+        ))}
+      </span>
+      <div className="flex flex-col gap-2">
+        <p className="font-display text-xl font-medium text-agent">{fresh ? "Planning again…" : "Planning your day…"}</p>
+        <p className="text-[15px] leading-relaxed text-ink/75">
+          {slow
+            ? "Still working. Checking every vendor near you takes a little longer sometimes."
+            : "The agent is checking what vendors near you have today and what fits your budget. This takes about half a minute."}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function PlanBody({ plan, onReplan, replanning }: { plan: MealPlan; onReplan?: () => void; replanning?: boolean }) {
+  return (
+    <div className="flex flex-col gap-6">
+      {plan.generatedBy === "replayed" && <ReplayBanner />}
+      {plan.summary && <AgentNote title="Your day">{plan.summary}</AgentNote>}
+
+      <section aria-label="Meals" className="flex flex-col gap-4">
+        {plan.meals.map((m) => (
+          <MealCard key={`${m.slot}-${m.items.map((i) => i.name).join()}`} meal={m} />
+        ))}
+      </section>
+
+      <DaySummary plan={plan} />
+
+      <div className="flex flex-col gap-3">
+        <Disclaimer />
+        <AllergenNote />
+        <p className="text-[13px] text-muted">Planned by the agent today at {timeOf(plan.createdAt)}.</p>
+      </div>
+
+      {onReplan && (
+        <Button variant="secondary" icon="refresh" block onClick={onReplan} disabled={replanning}>
+          Plan again
+        </Button>
+      )}
+    </div>
+  );
+}
+
+function PlanScreen({ user }: { user: SessionUser }) {
+  const [state, setState] = useState<State>({ kind: "planning", fresh: false });
+  const inFlight = useRef(false);
+
+  const load = useCallback(async (method: "GET" | "POST") => {
+    if (inFlight.current) return; // never stack plan requests
+    inFlight.current = true;
+    setState({ kind: "planning", fresh: method === "POST" });
+    try {
+      const res = await fetch("/api/plan/today", { method, cache: "no-store", signal: AbortSignal.timeout(120_000) }).then(
+        (r) => readJson<PlanResponse>(r),
+      );
+      setState({ kind: "done", res });
+    } catch {
+      setState({ kind: "error" });
+    } finally {
+      inFlight.current = false;
+    }
+  }, []);
+
+  useEffect(() => {
+    // GET only: it returns today's saved plan, or asks the agent once.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load("GET");
+  }, [load]);
+
+  const planDate = state.kind === "done" && state.res.status === "ok" ? state.res.plan.planDate : null;
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-sm text-muted">{planDate ? dayOf(planDate) : "Today"}</p>
+          {user.isSample && <SampleBadge />}
+        </div>
+        <h1 className="text-[30px] leading-tight font-semibold">Today&apos;s plan</h1>
+      </div>
+
+      {state.kind === "planning" && <Planning fresh={state.fresh} />}
+
+      {state.kind === "error" && (
+        <StateNotice
+          tone="danger"
+          icon="alert"
+          title="Couldn't load your plan"
+          live
+          action={<Button variant="secondary" icon="refresh" onClick={() => void load("GET")}>Try again</Button>}
+        >
+          Check your connection, then try again.
+        </StateNotice>
+      )}
+
+      {state.kind === "done" && state.res.status === "no_profile" && (
+        <StateNotice
+          tone="primary"
+          icon="user"
+          title="Tell us a little about you first"
+          action={<ButtonLink href="/onboarding/eater" iconAfter="arrow-right">Set up my profile</ButtonLink>}
+        >
+          Your area, your daily budget and the meals you eat. It takes about a minute.
+        </StateNotice>
+      )}
+
+      {state.kind === "done" && state.res.status === "offline" && (
+        <>
+          <StateNotice
+            tone="danger"
+            icon="offline"
+            title="The planner is offline"
+            live
+            action={<Button variant="secondary" icon="refresh" onClick={() => void load("GET")}>Try again</Button>}
+          >
+            {state.res.message}
+          </StateNotice>
+          {state.res.lastPlan && (
+            <section aria-labelledby="last-h" className="flex flex-col gap-4">
+              <h2 id="last-h" className="flex items-center gap-2 text-lg font-medium">
+                <Icon name="clock" className="text-muted" />
+                Your plan made today at {timeOf(state.res.lastPlan.createdAt)}
+              </h2>
+              <PlanBody plan={state.res.lastPlan} />
+            </section>
+          )}
+        </>
+      )}
+
+      {state.kind === "done" && state.res.status === "ok" && (
+        <PlanBody plan={state.res.plan} onReplan={() => void load("POST")} />
+      )}
+
+      <Link
+        href="/around-me"
+        className="flex items-center justify-between gap-3 rounded-card border border-line bg-surface p-5 hover:border-primary"
+      >
+        <span className="flex items-center gap-3">
+          <span className="grid size-10 place-items-center rounded-full bg-primary-tint text-primary">
+            <Icon name="store" size={20} />
+          </span>
+          <span className="flex flex-col">
+            <span className="font-medium">Vendors around you</span>
+            <span className="text-sm text-muted">See who is open and what they have today</span>
+          </span>
+        </span>
+        <Icon name="chevron-right" className="text-muted" />
+      </Link>
+    </div>
+  );
+}
+
+export function PlanView() {
+  return <RequireSession>{(user) => <PlanScreen user={user} />}</RequireSession>;
+}

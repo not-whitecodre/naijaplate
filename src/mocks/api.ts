@@ -9,8 +9,8 @@ import type { EaterOnboarding, Role, SessionUser } from "@/lib/contract";
 import { postJson } from "@/components/session";
 
 export const LIVE = {
-  onboardingRole: false,
-  onboardingEater: false,
+  onboardingRole: true,
+  onboardingEater: true,
 };
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));

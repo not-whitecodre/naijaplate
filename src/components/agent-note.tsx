@@ -48,7 +48,7 @@ export function AgentNote({
         <AgentSignature label={label} />
         {title && <span className="text-xs font-medium text-agent/80">{title}</span>}
       </div>
-      <div className={cx("leading-relaxed text-[#2b2160]", compact ? "text-sm" : "text-[15px]")}>
+      <div className={cx("leading-relaxed break-words text-[#2b2160]", compact ? "text-sm" : "text-[15px]")}>
         {children}
       </div>
     </div>
