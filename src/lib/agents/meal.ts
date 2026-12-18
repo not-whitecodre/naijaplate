@@ -124,7 +124,7 @@ function buildTools(
   allowedSlots: MealSlot[],
   gateFor: (meals: DraftMeal[]) => GateResult,
   onSave: (p: PlanToSave) => void,
-  counters: { checks: number },
+  counters: { checks: number; overBudget?: number },
 ): AgentTool<any>[] { // eslint-disable-line @typescript-eslint/no-explicit-any
   const findOptions: AgentTool<{ slot: MealSlot }> = {
     def: {
@@ -179,8 +179,16 @@ function buildTools(
     run: async (input) => {
       const result = gateFor(input.meals);
       if (!result.ok) return { saved: false, problems: result.problems };
-      if (!result.withinBudget && !input.missing) {
-        return { saved: false, problems: [`Over budget by ₦${result.overBudgetByNgn}. Find a cheaper valid plan, or if none exists, save the closest one and explain in "missing".`] };
+      if (!result.withinBudget) {
+        // The budget is the point of the app. Even with an explanation, make the model try to get under it twice first
+        // (some models give up and write "missing" at the first sight of a number over the line).
+        counters.overBudget = (counters.overBudget ?? 0) + 1;
+        if (counters.overBudget <= 2) {
+          return { saved: false, problems: [`Over budget by ₦${result.overBudgetByNgn}. Swap the dearest item for a cheaper one from find_options, or drop a paid extra, and save again. Only if nothing cheaper can make a valid plan, save the closest one and explain in "missing".`] };
+        }
+        if (!input.missing) {
+          return { saved: false, problems: [`Over budget by ₦${result.overBudgetByNgn}. Find a cheaper valid plan, or if none exists, save the closest one and explain in "missing".`] };
+        }
       }
       onSave({ ...input, gate: result });
       return { saved: true, totalNgn: result.totalNgn };

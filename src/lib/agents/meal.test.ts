@@ -83,16 +83,19 @@ describe("planDay", () => {
     expect(r.saved?.meals).toHaveLength(3);
   });
 
-  it("refuses an over-budget plan unless the agent explains what is missing", async () => {
+  it("makes the agent try twice to get under budget, then accepts an honest explanation", async () => {
     const c = ctx();
     c.gate.budgetNgn = 1500;
+    const missing = { missing: "Over budget by ₦1,300; no cheaper plan.", stretchSuggestion: "x" };
     const client = fakeClient([
       call("1", "save_plan", { meals: plan, ...report }),
-      call("2", "save_plan", { meals: plan, ...report, missing: "Over budget by ₦1,300; no cheaper plan.", stretchSuggestion: "x" }),
+      call("2", "save_plan", { meals: plan, ...report, ...missing }), // explained, but still pushed back once
+      call("3", "save_plan", { meals: plan, ...report, ...missing }),
       { content: "Saved honestly." },
     ]);
     const r = await planDay(client, c);
     expect(r.steps[0].result).toMatchObject({ saved: false });
+    expect(r.steps[1].result).toMatchObject({ saved: false });
     expect(r.saved?.missing).toMatch(/Over budget/);
   });
 

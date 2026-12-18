@@ -10,6 +10,8 @@ export interface ToolCall {
   id: string;
   name: string;
   arguments: string; // raw JSON text from the model
+  /** Provider extras that must go back with this call on the next turn (Gemini 3 "thought signatures"). Opaque: pass it through untouched. */
+  extra?: unknown;
 }
 
 export interface ToolDef {

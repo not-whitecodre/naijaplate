@@ -52,10 +52,11 @@ export function openAICompatibleClient(opts: CompatOptions): ModelClient {
     if (!msg) throw new Error(`${opts.provider} returned no message`);
     return {
       content: msg.content ?? null,
-      toolCalls: (msg.tool_calls ?? []).map((c: { id: string; function: { name: string; arguments: string } }) => ({
+      toolCalls: (msg.tool_calls ?? []).map((c: { id: string; function: { name: string; arguments: string }; extra_content?: unknown }) => ({
         id: c.id,
         name: c.function.name,
         arguments: c.function.arguments || "{}",
+        ...(c.extra_content ? { extra: c.extra_content } : {}),
       })),
       model: data.model ?? opts.model,
       usage: data.usage
@@ -95,6 +96,7 @@ function toWire(m: ChatRequest["messages"][number]) {
                 id: c.id,
                 type: "function",
                 function: { name: c.name, arguments: c.arguments },
+                ...(c.extra ? { extra_content: c.extra } : {}),
               })),
             }
           : {}),
