@@ -1,21 +1,20 @@
 "use client";
 
+import { MenuBuilder, StepHeading, type BuilderStage } from "@/components/menu-builder/menu-builder";
 import { AreaPicker } from "@/components/eater-fields";
 import { TimeSelect } from "@/components/ui/select";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import type { Area, AvoidTag, IntakeReadBack, IntakeState, SessionUser, VendorType } from "@/lib/contract";
-import { AgentNote } from "@/components/agent-note";
+import type { Area, IntakeState, SessionUser, VendorType } from "@/lib/contract";
 import { Icon } from "@/components/icons";
 import { RequireSession } from "@/components/require-session";
 import { readJson } from "@/components/session";
 import { DAYS, DaysPicker, StepCount, VENDOR_TYPES as TYPES } from "@/components/vendor-flow";
-import { ErrorLine, ItemRow, Reading, errorText, toIntakeItem, type EditableItem } from "@/components/menu-readback";
+import { ErrorLine, errorText } from "@/components/menu-readback";
 import { Button } from "@/components/ui/button";
 import { ChoiceButton, ChoiceGrid } from "@/components/ui/choice-button";
-import { TextArea, TextField } from "@/components/ui/field";
-import { AllergenNote, StateNotice } from "@/components/ui/notice";
-import { Price } from "@/components/ui/price";
+import { TextField } from "@/components/ui/field";
+import { StateNotice } from "@/components/ui/notice";
 import { LoadingCard } from "@/components/ui/skeleton";
 import { LIVE, intakeApi } from "@/mocks/api";
 
@@ -34,11 +33,6 @@ type Screen =
   | "days"
   | "hours"
   | "menu"
-  | "reading"
-  | "offline"
-  | "readback"
-  | "question"
-  | "check"
   | "done";
 
 /** Four named sections; within one, the bar fills a little more on every Next. */
@@ -51,12 +45,10 @@ const STEP_OF: Partial<Record<Screen, Progress>> = {
   days: { n: 3, label: "Opening", part: 2 / 3 },
   hours: { n: 3, label: "Opening", part: 1 },
   menu: { n: 4, label: "Menu", part: 0.25 },
-  reading: { n: 4, label: "Menu", part: 0.4 },
-  offline: { n: 4, label: "Menu", part: 0.4 },
-  readback: { n: 4, label: "Menu", part: 0.6 },
-  question: { n: 4, label: "Menu", part: 0.8 },
-  check: { n: 4, label: "Menu", part: 1 },
 };
+
+/** Inside the menu step, the bar fills as the dishes go from cards to checked to saved. */
+const MENU_PART: Record<BuilderStage, number> = { cards: 0.25, paste: 0.25, reading: 0.45, offline: 0.45, review: 0.65, question: 0.85, saving: 1 };
 
 const RESUME: Record<IntakeState["step"], Screen> = {
   start: "name",
@@ -121,14 +113,10 @@ function Flow({ user }: { user: SessionUser }) {
   const [areaId, setAreaId] = useState<string | null>(null);
   const [landmark, setLandmark] = useState("");
   const [vendorType, setVendorType] = useState<VendorType | null>(null);
+  const [photoFailures, setPhotoFailures] = useState(0);
   const [days, setDays] = useState<string[]>(DAYS.slice(0, 6));
   const [openFrom, setOpenFrom] = useState("07:00");
   const [openTo, setOpenTo] = useState("20:00");
-  const [menuText, setMenuText] = useState("");
-  const [readBack, setReadBack] = useState<IntakeReadBack | null>(null);
-  const [items, setItems] = useState<EditableItem[]>([]);
-  const [qIndex, setQIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, boolean>>({});
 
   const go = useCallback((next: Screen) => {
     setError(null);
@@ -143,7 +131,7 @@ function Flow({ user }: { user: SessionUser }) {
       return;
     }
     headingRef.current?.focus();
-  }, [screen, qIndex]);
+  }, [screen]);
 
   const resume = useCallback(async () => {
     setScreen("loading");
@@ -179,62 +167,6 @@ function Flow({ user }: { user: SessionUser }) {
       await task();
     } catch (err) {
       setError(errorText(err));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  // Questions only for lines still on the menu.
-  const questions = (readBack?.questions ?? []).filter((q) => items[q.itemIndex] && !items[q.itemIndex].removed);
-  const kept = items.filter((i) => !i.removed);
-  const key = (itemIndex: number, tag: AvoidTag) => `${itemIndex}:${tag}`;
-
-  async function readMenu() {
-    const text = menuText.trim();
-    if (!text || busy) return;
-    setBusy(true);
-    setError(null);
-    setScreen("reading");
-    try {
-      const rb = await intakeApi.menu(text);
-      if (rb.status === "offline") {
-        setScreen("offline");
-        return;
-      }
-      setReadBack(rb);
-      setItems(rb.items.map((i) => ({ ...i, removed: false })));
-      setAnswers({});
-      setQIndex(0);
-      setScreen("readback");
-    } catch (err) {
-      setError(errorText(err));
-      setScreen("menu");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function save() {
-    if (busy) return;
-    setBusy(true);
-    setError(null);
-    try {
-      // Re-index answers onto the kept lines only.
-      const newIndex = new Map<number, number>();
-      items.forEach((it, i) => {
-        if (!it.removed) newIndex.set(i, newIndex.size);
-      });
-      const state = await intakeApi.confirm({
-        items: kept.map(toIntakeItem),
-        answers: questions
-          .filter((q) => key(q.itemIndex, q.tag) in answers)
-          .map((q) => ({ itemIndex: newIndex.get(q.itemIndex)!, tag: q.tag, yes: answers[key(q.itemIndex, q.tag)] })),
-      });
-      if (state.step === "done") go("done");
-    } catch (err) {
-      // Saved already (for example a double tap that both reached the server).
-      if ((err as { status?: number }).status === 409 && /already saved/i.test(errorText(err))) go("done");
-      else setError(errorText(err));
     } finally {
       setBusy(false);
     }
@@ -399,166 +331,48 @@ function Flow({ user }: { user: SessionUser }) {
 
     case "menu":
       return (
-        <Ask
-          step={step}
-          question="Type your menu the way you'd say it"
-          help="Each dish and its price. English or Pidgin is fine."
-          headingRef={headingRef}
-          onBack={() => go("hours")}
-        >
-          <form noValidate
-            className="flex flex-col gap-6"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void readMenu();
-            }}
-          >
-            <TextArea
-              label="Your menu"
-              rows={6}
-              placeholder="jollof rice 1000, beans 700, dodo 400, moi moi 500"
-              value={menuText}
-              onChange={(e) => setMenuText(e.target.value)}
-              maxLength={2000}
-              large
-            />
-            <ErrorLine text={error} />
-            <Button type="submit" size="lg" block icon="spark" disabled={!menuText.trim() || busy}>
-              Read it back to me
-            </Button>
-          </form>
-        </Ask>
-      );
-
-    case "reading":
-      return (
-        <Ask step={step} question="One moment" headingRef={headingRef}>
-          <Reading />
-        </Ask>
-      );
-
-    case "offline":
-      return (
-        <Ask step={step} question="Please try again soon" headingRef={headingRef}>
-          <StateNotice
-            tone="danger"
-            icon="offline"
-            title="The menu reader is offline"
-            live
-            action={<Button variant="secondary" icon="refresh" onClick={() => void readMenu()}>Try again</Button>}
-          >
-            The menu reader is offline right now. Please try again in a little while. Your menu has not been saved.
-          </StateNotice>
-          <Button variant="ghost" block onClick={() => go("menu")}>
-            Change what I typed
-          </Button>
-        </Ask>
-      );
-
-    case "readback":
-      return (
-        <Ask step={step} question="Here is what I read" headingRef={headingRef} onBack={() => go("menu")}>
-          {readBack?.sayBack && <AgentNote>{readBack.sayBack}</AgentNote>}
-          {readBack && readBack.unclear.length > 0 && (
-            <div className="flex flex-col gap-3 rounded-card bg-warn-tint p-5 text-warn">
-              <p className="flex items-start gap-2 font-medium">
-                <Icon name="alert" size={18} className="mt-0.5" />
-                I couldn&apos;t read: {readBack.unclear.map((u) => `“${u}”`).join(", ")}
-              </p>
-              <Button variant="secondary" icon="pencil" onClick={() => go("menu")} className="self-start">
-                Type it again
-              </Button>
-            </div>
+        <MenuBuilder
+          frame={({ stage, title, help, onBack, children }) => (
+            <section className="flex flex-col gap-8">
+              <div className="flex min-h-11 items-center justify-between gap-3">
+                <StepCount step={4} total={4} label="Menu" part={MENU_PART[stage]} />
+                {onBack && (
+                  <button
+                    type="button"
+                    onClick={onBack}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-3 text-sm font-medium text-primary hover:bg-primary-tint"
+                  >
+                    <Icon name="arrow-left" size={18} />
+                    Back
+                  </button>
+                )}
+              </div>
+              <div className="flex flex-col gap-3">
+                <StepHeading title={title} />
+                {help && <div className="text-base leading-relaxed text-muted">{help}</div>}
+              </div>
+              {children}
+            </section>
           )}
-          {items.length > 0 ? (
-            <ul className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface">
-              {items.map((it, i) => (
-                <ItemRow
-                  key={`${i}-${it.displayName}`}
-                  item={it}
-                  onChange={(patch) => setItems(items.map((x, j) => (j === i ? { ...x, ...patch } : x)))}
-                  onRemove={() => setItems(items.map((x, j) => (j === i ? { ...x, removed: true } : x)))}
-                  onRestore={() => setItems(items.map((x, j) => (j === i ? { ...x, removed: false } : x)))}
-                />
-              ))}
-            </ul>
-          ) : (
-            <p className="text-base text-muted">I didn&apos;t find any dishes with prices.</p>
-          )}
-          <div className="flex flex-col gap-3">
-            <Button size="lg" block iconAfter="arrow-right" disabled={kept.length === 0} onClick={() => go(questions.length ? "question" : "check")}>
-              Next
-            </Button>
-            <Button variant="ghost" size="lg" block icon="pencil" onClick={() => go("menu")}>
-              Type it again
-            </Button>
-          </div>
-        </Ask>
-      );
-
-    case "question": {
-      const q = questions[qIndex];
-      if (!q) return null;
-      const answer = (yes: boolean) => {
-        setAnswers({ ...answers, [key(q.itemIndex, q.tag)]: yes });
-        if (qIndex + 1 < questions.length) setQIndex(qIndex + 1);
-        else go("check");
-      };
-      return (
-        <Ask
-          step={step}
-          question={q.question}
-          help={`Question ${qIndex + 1} of ${questions.length}. People who avoid some foods need to know.`}
-          headingRef={headingRef}
-          onBack={() => (qIndex > 0 ? setQIndex(qIndex - 1) : go("readback"))}
-        >
-          <ChoiceGrid>
-            <ChoiceButton icon="check" tone="ok" selected={answers[key(q.itemIndex, q.tag)] === true} onClick={() => answer(true)}>
-              Yes
-            </ChoiceButton>
-            <ChoiceButton icon="x" tone="danger" selected={answers[key(q.itemIndex, q.tag)] === false} onClick={() => answer(false)}>
-              No
-            </ChoiceButton>
-          </ChoiceGrid>
-        </Ask>
-      );
-    }
-
-    case "check":
-      return (
-        <Ask
-          step={step}
-          question="Is this right?"
-          headingRef={headingRef}
-          onBack={() => {
-            if (questions.length) {
-              setQIndex(questions.length - 1);
-              go("question");
-            } else go("readback");
+          firstTitle="What do you sell?"
+          firstHelp="One card per dish. Only the name and price are needed; a photo, description and ingredients help people choose."
+          onFirstBack={() => go("hours")}
+          saveVerb="Save my menu"
+          save={async (body) => {
+            try {
+              const state = (await intakeApi.confirm(body)) as IntakeState & { menuItemIds?: (string | null)[] };
+              return state.menuItemIds;
+            } catch (err) {
+              // Saved already (for example a double tap that both reached the server).
+              if ((err as { status?: number }).status === 409 && /already saved/i.test(errorText(err))) return undefined;
+              throw err;
+            }
           }}
-        >
-          <ul className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface">
-            {kept.map((it, i) => (
-              <li key={`${i}-${it.displayName}`} className="flex items-baseline justify-between gap-3 px-5 py-4">
-                <span className="min-w-0">
-                  <span className="font-medium">{it.displayName}</span>
-                  {it.portion && <span className="text-sm text-muted"> · {it.portion}</span>}
-                </span>
-                <Price amount={it.priceNgn} />
-              </li>
-            ))}
-          </ul>
-          <AllergenNote />
-          <ErrorLine text={error} />
-          <div className="flex flex-col gap-3">
-            <Button size="lg" block icon="check" disabled={busy || kept.length === 0} onClick={() => void save()}>
-              {busy ? "Saving…" : "Yes, save my menu"}
-            </Button>
-            <Button variant="ghost" size="lg" block icon="pencil" disabled={busy} onClick={() => go("menu")}>
-              Type it again
-            </Button>
-          </div>
-        </Ask>
+          onSaved={({ photoFailures }) => {
+            setPhotoFailures(photoFailures);
+            go("done");
+          }}
+        />
       );
 
     case "done":
@@ -572,6 +386,11 @@ function Flow({ user }: { user: SessionUser }) {
               Your menu is live
             </h1>
             <p className="text-base text-muted">People near you can see it now.</p>
+            {photoFailures > 0 && (
+              <p className="text-base font-medium text-warn">
+                {photoFailures === 1 ? "One photo" : `${photoFailures} photos`} didn&apos;t upload. Add {photoFailures === 1 ? "it" : "them"} from Menu, under Change.
+              </p>
+            )}
           </div>
           <Button size="lg" block iconAfter="arrow-right" onClick={() => router.push("/vendor")}>
             Go to my shop

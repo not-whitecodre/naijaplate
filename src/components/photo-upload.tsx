@@ -17,7 +17,7 @@ const LONG_SIDE = 1600;
 const MAX_BYTES = 3 * 1024 * 1024;
 
 /** Shrink to 1600 px at quality 0.82; if still over 3 MB, step quality and size down. */
-async function shrink(file: File): Promise<Blob> {
+export async function shrink(file: File): Promise<Blob> {
   const bitmap = await createImageBitmap(file).catch(() => null);
   if (!bitmap) return file; // let the server say what's wrong with it (415)
   const encode = async (side: number, quality: number) => {
@@ -43,6 +43,17 @@ async function shrink(file: File): Promise<Blob> {
   }
   bitmap.close();
   return out ?? file;
+}
+
+/** Shrink and upload one photo; returns its URL. Throws with the server's words on failure. */
+export async function uploadPhoto(target: "cover" | "dish", file: File, menuItemId?: string): Promise<string> {
+  const small = await shrink(file);
+  const form = new FormData();
+  form.append("target", target);
+  if (menuItemId) form.append("menuItemId", menuItemId);
+  form.append("file", small, small.type === "image/webp" ? "photo.webp" : small.type === "image/jpeg" ? "photo.jpg" : file.name);
+  const res = await fetch("/api/vendor/images", { method: "POST", body: form }).then((r) => readJson<{ url: string }>(r));
+  return res.url;
 }
 
 export function PhotoUpload({
@@ -73,13 +84,8 @@ export function PhotoUpload({
     setError(null);
     setDone(null);
     try {
-      const small = await shrink(file);
-      const form = new FormData();
-      form.append("target", target);
-      if (menuItemId) form.append("menuItemId", menuItemId);
-      form.append("file", small, small.type === "image/webp" ? "photo.webp" : small.type === "image/jpeg" ? "photo.jpg" : file.name);
-      const res = await fetch("/api/vendor/images", { method: "POST", body: form }).then((r) => readJson<{ url: string }>(r));
-      onChange(res.url);
+      const url = await uploadPhoto(target, file, menuItemId);
+      onChange(url);
       setDone("saved");
       toast("Photo saved.");
     } catch (err) {

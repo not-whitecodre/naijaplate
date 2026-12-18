@@ -2,6 +2,18 @@ import "server-only";
 import { db, must } from "./db";
 
 /**
+ * One shared model budget serves everyone, and anyone can make a Google account.
+ * Per-person limits don't stop many accounts, so this caps all agent runs in the last hour.
+ */
+export const HOURLY_RUN_CAP = 500;
+export async function modelBudgetSpent(): Promise<boolean> {
+  const since = new Date(Date.now() - 60 * 60_000).toISOString();
+  const { count, error } = await db().from("agent_runs").select("run_id", { count: "exact", head: true }).gte("started_at", since);
+  if (error) return false; // never block people because the counter failed
+  return (count ?? 0) >= HOURLY_RUN_CAP;
+}
+
+/**
  * Agent calls cost real money, and sample accounts are open to anyone with the link.
  * Plans and chat are limited by counting recent agent runs in the database (works
  * across server instances). Cheap, and never blocks normal use.
