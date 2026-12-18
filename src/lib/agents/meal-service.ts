@@ -78,9 +78,15 @@ export async function replanForItem(userId: string, menuItemId: string, change: 
   if (!draft) return null;
   const affected = draft.planned_meals.filter((m) => m.planned_items.some((i) => i.menu_item_id === menuItemId));
   if (!affected.length) return null;
+  return replanSlots(userId, affected.map((m) => m.slot) as MealSlot[], change, "vendor_change");
+}
+
+/** Re-plan only the given meals of today's plan; the other meals are locked. */
+export async function replanSlots(userId: string, slots: MealSlot[], change: string, trigger: string): Promise<PlanResponse | null> {
+  const draft = await currentPlanDraft(userId);
+  if (!draft) return null;
   const profile = await eaterProfile(userId);
   if (!profile) return null;
-  const slots = affected.map((m) => m.slot) as MealSlot[];
   const keptRows = draft.planned_meals.filter((m) => !slots.includes(m.slot));
   const kept: SavedMeal[] = keptRows.map((m) => ({
     slot: m.slot,
@@ -96,7 +102,7 @@ export async function replanForItem(userId: string, menuItemId: string, change: 
   const keptDescription = keptRows.map((m) => `- ${m.slot}: ${m.planned_items.map((i) => i.display_name).join(" + ")} (₦${m.cost_ngn})`).join("\n") || "- (none)";
 
   return once(userId, () =>
-    finish(userId, "vendor_change", new Date(), async () => {
+    finish(userId, trigger, new Date(), async () => {
       const client = getModelClient();
       const ctx = await loadMealContext(profile);
       const outcome = await replanMeals(client, ctx, { change, slots, kept, keptCostNgn: keptCost, keptDescription });

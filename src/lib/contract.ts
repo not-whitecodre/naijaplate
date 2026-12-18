@@ -123,9 +123,19 @@ export type PlanResponse =
   | { status: "offline"; message: string; lastPlan?: MealPlan | null } // lastPlan: today's saved plan, if any, shown as-is with its time
   | { status: "no_profile" };
 
+// Eater questions about today's plan. Routes:
+// - GET  /api/chat          -> { messages: ChatLine[] } (today's conversation)
+// - POST /api/chat { text } -> ChatReply (5 to 30 s; longer when the plan is changed)
+export interface ChatLine {
+  sender: "eater" | "agent";
+  text: string;
+  createdAt: string;
+}
+
 export interface ChatReply {
   status: "ok" | "offline";
   reply: string;
+  plan: MealPlan | null; // the new plan when the agent changed meals, else null (keep showing the current one)
 }
 
 export interface VendorNudge {
