@@ -21,9 +21,34 @@ export interface DemoUser {
 
 export interface SessionUser {
   userId: string;
-  role: Role;
+  role: Role | null; // null: signed in with Google but has not chosen eater or vendor yet
   displayName: string;
   vendorId?: string;
+  isSample: boolean; // a "Try a sample account" user, not a real person
+  needsOnboarding: boolean; // true until the eater profile or the vendor intake is complete
+}
+
+// Real sign-in (Google through Supabase):
+// - GET /api/auth/google?next=/plan  redirects to Google, then back to /auth/callback,
+//   which sends the person to `next`, or to /welcome if they still need onboarding.
+// - POST /api/auth/signout
+// Onboarding:
+// - POST /api/onboarding/role { role: "eater" | "vendor" } -> SessionUser
+// - POST /api/onboarding/eater EaterOnboarding -> SessionUser (then GET /api/plan/today makes the first plan)
+export interface EaterOnboarding {
+  areaId: string;
+  landmark?: string | null; // their own words; never sent to the model
+  budgetNgn: number; // whole naira per day, 300 to 100000
+  mealSlots: MealSlot[]; // at least one
+  homeCooking: "never" | "sometimes" | "often";
+  homeCookSlots: MealSlot[]; // empty when homeCooking is "never"
+  avoidTags: AvoidTag[];
+  activityLevel?: "light" | "moderate" | "heavy"; // default moderate
+}
+
+export interface EaterProfileView extends Required<Omit<EaterOnboarding, "landmark">> {
+  landmark: string | null;
+  areaName: string;
 }
 
 export interface Area {

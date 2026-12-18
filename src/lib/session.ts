@@ -2,18 +2,53 @@ import "server-only";
 import { cookies } from "next/headers";
 import { db, must } from "./db";
 import type { SessionUser } from "./contract";
+import { authUserId } from "./auth";
 
-// Version one: a demo account switcher. The cookie holds a demo user id.
-// Only demo users can be chosen (checked in POST /api/session).
+// Two ways in:
+// 1. Real accounts: Google sign-in through Supabase Auth, linked by users.auth_user_id.
+// 2. "Try a sample account": a cookie holding a sample (is_demo) user id, chosen in POST /api/session.
+// A real sign-in wins over a sample cookie.
 export const SESSION_COOKIE = "np_user";
 
 export async function getSessionUser(): Promise<SessionUser | null> {
+  const authId = await authUserId();
+  if (authId) {
+    const rows = must(await db().from("users").select("user_id").eq("auth_user_id", authId).limit(1)) as { user_id: string }[];
+    if (rows[0]) return sessionUserById(rows[0].user_id);
+  }
   const userId = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!userId) return null;
+  const u = await sessionUserById(userId);
+  return u?.isSample ? u : null; // the cookie can only ever stand for a sample account
+}
+
+export async function sessionUserById(userId: string): Promise<SessionUser | null> {
   const rows = must(
-    await db().from("users").select("user_id, role, display_name, vendors(vendor_id)").eq("user_id", userId).limit(1),
-  ) as { user_id: string; role: SessionUser["role"]; display_name: string; vendors: { vendor_id: string }[] }[];
+    await db()
+      .from("users")
+      .select("user_id, role, display_name, is_demo, vendors(vendor_id, intake_complete), eater_profiles(user_id)")
+      .eq("user_id", userId)
+      .limit(1),
+  ) as unknown as {
+    user_id: string;
+    role: SessionUser["role"];
+    display_name: string;
+    is_demo: boolean;
+    vendors: { vendor_id: string; intake_complete: boolean }[];
+    eater_profiles: { user_id: string } | { user_id: string }[] | null; // one-to-one joins come back as an object
+  }[];
   const u = rows[0];
   if (!u) return null;
-  return { userId: u.user_id, role: u.role, displayName: u.display_name, vendorId: u.vendors?.[0]?.vendor_id };
+  const vendor = u.vendors?.[0];
+  const hasEaterProfile = Array.isArray(u.eater_profiles) ? u.eater_profiles.length > 0 : Boolean(u.eater_profiles);
+  const needsOnboarding =
+    u.role === null || (u.role === "eater" && !hasEaterProfile) || (u.role === "vendor" && !vendor?.intake_complete);
+  return {
+    userId: u.user_id,
+    role: u.role,
+    displayName: u.display_name,
+    vendorId: vendor?.vendor_id,
+    isSample: u.is_demo,
+    needsOnboarding,
+  };
 }

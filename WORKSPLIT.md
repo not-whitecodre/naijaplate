@@ -8,9 +8,11 @@ Session A, backend (the main terminal): setup, database, data, agents, API.
 - `supabase/` (migrations and seed), `scripts/`
 - `src/lib/**` (database client, model client, facts gate, the two agents, session helpers)
 - `src/app/api/**` (every route handler)
-- `src/app/health/` (health page)
+- `src/app/health/` (health page) and `src/app/auth/callback/route.ts` (Google sign-in callback)
 - `package.json` and `package-lock.json` (installs), `.env.example`, `next.config.ts`, `vitest.config.ts`
 - `src/lib/contract.ts`: the shared types. Backend owns it. Frontend imports it and asks for changes instead of editing it.
+
+Session A leads: Drake talks only to Session A, and Session A directs Session B and pushes.
 
 Session B, frontend and design (the second terminal): every screen and the look.
 - `src/app/**` pages and layouts, except `src/app/api/**` and `src/app/health/`
