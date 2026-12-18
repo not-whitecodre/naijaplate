@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/components/toast";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { Area, SessionUser, ShopDetails, VendorType } from "@/lib/contract";
 import { AreaPicker, LandmarkField } from "@/components/eater-fields";
@@ -68,6 +69,7 @@ function Form({ shop, areas, locked }: { shop: ShopDetails; areas: Area[]; locke
       const next = await sendJson<ShopDetails>("/api/vendor/shop", "PATCH", patch);
       setSaved(next);
       setDone(true);
+      toast("Shop details saved.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "That didn't save. Try again.");
     } finally {

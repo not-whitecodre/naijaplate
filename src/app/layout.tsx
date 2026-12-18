@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
+import { Toaster } from "@/components/toast";
 import { RegisterServiceWorker } from "@/components/pwa";
 import "./globals.css";
 
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("np-rail")==="1")document.documentElement.dataset.rail=""}catch(e){}` }} />
         <div className="flex flex-1 flex-col">{children}</div>
         <RegisterServiceWorker />
+        <Toaster />
       </body>
     </html>
   );

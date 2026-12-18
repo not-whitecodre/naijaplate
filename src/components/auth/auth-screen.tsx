@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/components/toast";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -86,6 +87,7 @@ function AuthCard({ mode, as, next, onDone }: { mode: Mode; as: As | null; next:
     try {
       await postJson("/api/auth/email/start", { email: email.trim() });
       setStep("code");
+      toast("Code sent. Check your email.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "We couldn't send the code. Try again.");
     } finally {
@@ -98,7 +100,7 @@ function AuthCard({ mode, as, next, onDone }: { mode: Mode; as: As | null; next:
       <CodeStep
         email={email.trim()}
         onVerified={onDone}
-        onResend={() => postJson("/api/auth/email/start", { email: email.trim() }).then(() => undefined)}
+        onResend={() => postJson("/api/auth/email/start", { email: email.trim() }).then(() => void toast("New code sent."))}
         onChangeEmail={() => setStep("start")}
       />
     );

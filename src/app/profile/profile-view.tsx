@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/components/toast";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { Area, AvoidTag, EaterOnboarding, EaterProfileView, MealSlot, PlanResponse, SessionUser } from "@/lib/contract";
@@ -126,6 +127,7 @@ function Editor({ profile, areas }: { profile: EaterProfileView; areas: Area[] }
         activityLevel: profile.activityLevel,
       } satisfies EaterOnboarding);
       setSaved(true);
+      toast("Settings saved.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "That didn't save. Try again.");
     } finally {
@@ -140,6 +142,7 @@ function Editor({ profile, areas }: { profile: EaterProfileView; areas: Area[] }
     try {
       // Makes a fresh plan with the new settings (about half a minute), then shows it.
       await fetch("/api/plan/today", { method: "POST", signal: AbortSignal.timeout(120_000) }).then((r) => readJson<PlanResponse>(r));
+      toast("Your new plan is ready.");
       router.push("/plan");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't make a new plan. Try again from Today's plan.");

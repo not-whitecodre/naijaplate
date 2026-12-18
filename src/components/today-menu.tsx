@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { VendorDetail } from "@/lib/contract";
+import { toast } from "@/components/toast";
 import { cx } from "@/components/cx";
 import { Icon } from "@/components/icons";
 import { readJson } from "@/components/session";
@@ -17,19 +18,32 @@ import { setAvailability } from "@/mocks/api";
   Off means sold out for today only; it resets at midnight on its own.
 */
 
-type Load = { kind: "loading" } | { kind: "error" } | { kind: "ready"; vendor: VendorDetail };
+type Load =
+  | { kind: "loading" }
+  | { kind: "error" }
+  | { kind: "ready"; vendor: VendorDetail };
 
-export function TodayMenu({ vendorId, onChanged }: { vendorId: string; onChanged?: () => void }) {
+export function TodayMenu({
+  vendorId,
+  onChanged,
+}: {
+  vendorId: string;
+  onChanged?: () => void;
+}) {
   const [load, setLoad] = useState<Load>({ kind: "loading" });
   const [busy, setBusy] = useState<string | null>(null);
-  const [note, setNote] = useState<{ tone: "ok" | "danger"; text: string } | null>(null);
+  const [note, setNote] = useState<{
+    tone: "ok" | "danger";
+    text: string;
+  } | null>(null);
 
   const fetchMenu = useCallback(async () => {
     setLoad({ kind: "loading" });
     try {
-      const vendor = await fetch(`/api/vendors/${encodeURIComponent(vendorId)}`, { cache: "no-store" }).then((r) =>
-        readJson<VendorDetail>(r),
-      );
+      const vendor = await fetch(
+        `/api/vendors/${encodeURIComponent(vendorId)}`,
+        { cache: "no-store" },
+      ).then((r) => readJson<VendorDetail>(r));
       setLoad({ kind: "ready", vendor });
     } catch {
       setLoad({ kind: "error" });
@@ -51,20 +65,27 @@ export function TodayMenu({ vendorId, onChanged }: { vendorId: string; onChanged
         kind: "ready",
         vendor: {
           ...load.vendor,
-          menu: load.vendor.menu.map((m) => (m.menuItemId === menuItemId ? { ...m, availableToday: available } : m)),
+          menu: load.vendor.menu.map((m) =>
+            m.menuItemId === menuItemId
+              ? { ...m, availableToday: available }
+              : m,
+          ),
         },
       });
       onChanged?.();
-      setNote({
-        tone: "ok",
-        text: available
+      toast(
+        available
           ? `${name} is available again.`
           : res.eatersReplanned > 0
-            ? `${name} is sold out for today. ${res.eatersReplanned} ${res.eatersReplanned === 1 ? "person's plan is" : "people's plans are"} being updated.`
-            : `${name} is sold out for today.`,
-      });
+            ? `${name} marked sold out. ${res.eatersReplanned} ${res.eatersReplanned === 1 ? "plan is" : "plans are"} being updated.`
+            : `${name} marked sold out for today.`,
+      );
     } catch (err) {
-      setNote({ tone: "danger", text: err instanceof Error ? err.message : "That didn't save. Try again." });
+      setNote({
+        tone: "danger",
+        text:
+          err instanceof Error ? err.message : "That didn't save. Try again.",
+      });
     } finally {
       setBusy(null);
     }
@@ -78,7 +99,15 @@ export function TodayMenu({ vendorId, onChanged }: { vendorId: string; onChanged
         icon="offline"
         title="Couldn't load your menu"
         live
-        action={<Button variant="secondary" icon="refresh" onClick={() => void fetchMenu()}>Try again</Button>}
+        action={
+          <Button
+            variant="secondary"
+            icon="refresh"
+            onClick={() => void fetchMenu()}
+          >
+            Try again
+          </Button>
+        }
       >
         Check your connection, then try again.
       </StateNotice>
@@ -93,7 +122,10 @@ export function TodayMenu({ vendorId, onChanged }: { vendorId: string; onChanged
         <h2 id="today-h" className="text-xl font-medium">
           Your menu today
         </h2>
-        <p className="text-[15px] text-muted">Switch a dish off when it sells out. It comes back on by itself tomorrow.</p>
+        <p className="text-[15px] text-muted">
+          Switch a dish off when it sells out. It comes back on by itself
+          tomorrow.
+        </p>
       </div>
 
       <div aria-live="polite" className="empty:hidden">
@@ -101,10 +133,16 @@ export function TodayMenu({ vendorId, onChanged }: { vendorId: string; onChanged
           <p
             className={cx(
               "flex items-start gap-2 rounded-control px-4 py-3 text-sm font-medium",
-              note.tone === "ok" ? "bg-ok-tint text-ok" : "bg-danger-tint text-danger",
+              note.tone === "ok"
+                ? "bg-ok-tint text-ok"
+                : "bg-danger-tint text-danger",
             )}
           >
-            <Icon name={note.tone === "ok" ? "check" : "alert"} size={18} className="mt-px" />
+            <Icon
+              name={note.tone === "ok" ? "check" : "alert"}
+              size={18}
+              className="mt-px"
+            />
             {note.text}
           </p>
         )}
@@ -112,7 +150,10 @@ export function TodayMenu({ vendorId, onChanged }: { vendorId: string; onChanged
 
       {menu.length === 0 ? (
         <div className="flex flex-col items-start gap-3 rounded-card border border-dashed border-line-strong p-5">
-          <p className="text-muted">No dishes on your menu yet. Add them and people near you can see them.</p>
+          <p className="text-muted">
+            No dishes on your menu yet. Add them and people near you can see
+            them.
+          </p>
           <ButtonLink href="/vendor/menu/add" icon="plus">
             Add dishes
           </ButtonLink>
@@ -123,9 +164,14 @@ export function TodayMenu({ vendorId, onChanged }: { vendorId: string; onChanged
             const on = m.availableToday;
             const saving = busy === m.menuItemId;
             return (
-              <li key={m.menuItemId} className="flex items-center justify-between gap-4 p-5">
+              <li
+                key={m.menuItemId}
+                className="flex items-center justify-between gap-4 p-5"
+              >
                 <div className="min-w-0">
-                  <p className={cx("font-medium", !on && "text-muted")}>{m.name}</p>
+                  <p className={cx("font-medium", !on && "text-muted")}>
+                    {m.name}
+                  </p>
                   <p className="text-sm text-muted">
                     <Price amount={m.priceNgn} className="font-normal" />
                     {m.portion ? ` · ${m.portion}` : ""}

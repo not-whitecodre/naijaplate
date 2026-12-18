@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { SessionUser, VendorDetail } from "@/lib/contract";
 import { AvailabilitySwitch } from "@/components/availability-switch";
+import { toast } from "@/components/toast";
 import { cx } from "@/components/cx";
 import { FoodGroupTags } from "@/components/food-groups";
 import { Icon } from "@/components/icons";
@@ -27,7 +28,7 @@ type Dish = VendorDetail["menu"][number];
 type Note = { tone: "ok" | "danger"; text: string } | null;
 
 function plansText(n: number) {
-  return `${n} ${n === 1 ? "person's plan is" : "people's plans are"} being updated.`;
+  return `${n} ${n === 1 ? "plan is" : "plans are"} being updated.`;
 }
 
 function EditRow({
@@ -189,12 +190,11 @@ function Menu({ user }: { user: SessionUser }) {
     try {
       const res = await setAvailability(d.menuItemId, !d.availableToday);
       replace({ ...d, availableToday: !d.availableToday });
-      setNote({
-        tone: "ok",
-        text: d.availableToday
-          ? `${d.name} is sold out for today.${res.eatersReplanned > 0 ? ` ${plansText(res.eatersReplanned)}` : ""}`
+      toast(
+        d.availableToday
+          ? `${d.name} marked sold out.${res.eatersReplanned > 0 ? ` ${plansText(res.eatersReplanned)}` : ""}`
           : `${d.name} is available again.`,
-      });
+      );
     } catch (err) {
       setNote({
         tone: "danger",
@@ -218,10 +218,9 @@ function Menu({ user }: { user: SessionUser }) {
       setDishes(
         (all) => all?.filter((x) => x.menuItemId !== d.menuItemId) ?? null,
       );
-      setNote({
-        tone: "ok",
-        text: `${d.name} is off your menu.${res.eatersReplanned ? ` ${plansText(res.eatersReplanned)}` : ""}`,
-      });
+      toast(
+        `${d.name} is off your menu.${res.eatersReplanned ? ` ${plansText(res.eatersReplanned)}` : ""}`,
+      );
       setConfirming(null);
     } catch (err) {
       setNote({
@@ -336,7 +335,7 @@ function Menu({ user }: { user: SessionUser }) {
                       onSaved={(nd) => {
                         replace(nd);
                         setEditing(null);
-                        setNote({ tone: "ok", text: `${nd.name} saved.` });
+                        toast(`${nd.name} saved.`);
                       }}
                     />
                   </li>

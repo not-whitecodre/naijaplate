@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/components/toast";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -17,6 +18,7 @@ function useSignOut() {
     setBusy(true);
     try {
       await fetch("/api/auth/signout", { method: "POST" }); // clears Google and sample sessions
+      toast("Signed out.");
     } finally {
       router.push("/");
       router.refresh();

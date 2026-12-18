@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/components/toast";
 import { useRef, useState } from "react";
 import { cx } from "@/components/cx";
 import { Icon } from "@/components/icons";
@@ -80,6 +81,7 @@ export function PhotoUpload({
       const res = await fetch("/api/vendor/images", { method: "POST", body: form }).then((r) => readJson<{ url: string }>(r));
       onChange(res.url);
       setDone("saved");
+      toast("Photo saved.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "That photo didn't upload. Try again.");
     } finally {
@@ -96,6 +98,7 @@ export function PhotoUpload({
       await sendJson("/api/vendor/images", "DELETE", { target, ...(menuItemId ? { menuItemId } : {}) });
       onChange(null);
       setDone("removed");
+      toast("Photo removed.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "That didn't go through. Try again.");
     } finally {

@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/components/toast";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChatLine, ChatReply, MealPlan, PlanResponse, SessionUser } from "@/lib/contract";
 import { AgentAsk } from "@/components/agent-ask";
@@ -121,6 +122,7 @@ function PlanScreen({ user }: { user: SessionUser }) {
       const res = await fetch("/api/plan/today", { method, cache: "no-store", signal: AbortSignal.timeout(120_000) }).then(
         (r) => readJson<PlanResponse>(r),
       );
+      if (method === "POST" && res.status === "ok") toast("Your new plan is ready.");
       setState((prev) => {
         // A finished "Plan again": bring the new plan into view from the top.
         if (prev.kind === "done" && prev.replanning) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/components/toast";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import type { SessionUser, VendorOverview } from "@/lib/contract";
@@ -65,6 +66,7 @@ function ShareCard({ vendorId, name }: { vendorId: string; name: string }) {
             }
             await navigator.clipboard?.writeText(url).catch(() => undefined);
             setCopied(true);
+            toast("Link copied.");
             setTimeout(() => setCopied(false), 2500);
           }}
         >

@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/components/toast";
 import { useEffect, useRef, useState } from "react";
 import type { AvoidTag, IntakeConfirm, IntakeReadBack, SessionUser } from "@/lib/contract";
 import { AgentNote } from "@/components/agent-note";
@@ -88,7 +89,9 @@ function Add({ user }: { user: SessionUser }) {
           .filter((q) => key(q.itemIndex, q.tag) in answers)
           .map((q) => ({ itemIndex: newIndex.get(q.itemIndex)!, tag: q.tag, yes: answers[key(q.itemIndex, q.tag)] })),
       };
-      setResult(await postJson<AddResult>("/api/vendor/menu/add", body));
+      const added = await postJson<AddResult>("/api/vendor/menu/add", body);
+      setResult(added);
+      toast("Dishes added to your menu.");
       go("done");
     } catch (err) {
       setError(errorText(err));
