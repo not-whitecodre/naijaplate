@@ -103,16 +103,18 @@ export async function catalogue(): Promise<CatalogueDish[]> {
  * agent-tagged. A "yes" to "does it have fish?" becomes a confirmed avoid tag on
  * the vendor's item; a "no" removes that possible tag for this item only.
  */
-export async function saveMenu(vendorId: string, input: IntakeConfirm, opts: { complete: boolean } = { complete: true }): Promise<{ added: number; skipped: number }> {
+export async function saveMenu(vendorId: string, input: IntakeConfirm, opts: { complete: boolean } = { complete: true }): Promise<{ added: number; skipped: number; menuItemIds: (string | null)[] }> {
   const have = new Set((must(await db().from("menu_items").select("display_name").eq("vendor_id", vendorId)) as { display_name: string }[]).map((m) => m.display_name.trim().toLowerCase()));
   let skipped = 0;
   const known = new Map((await catalogue()).map((d) => [d.dish_id, d]));
   const answers = new Map(input.answers.map((a) => [`${a.itemIndex}:${a.tag}`, a.yes]));
   const rows: Record<string, unknown>[] = [];
+  const rowOf: (number | null)[] = []; // for each input item, its index in rows, or null if skipped
 
   for (const [index, item] of input.items.entries()) {
     if (have.has(item.displayName.trim().toLowerCase())) {
       skipped++;
+      rowOf.push(null);
       continue;
     }
     have.add(item.displayName.trim().toLowerCase());
@@ -139,6 +141,7 @@ export async function saveMenu(vendorId: string, input: IntakeConfirm, opts: { c
       ) as { dish_id: string }[];
       dishId = created[0].dish_id;
     }
+    rowOf.push(rows.length);
     rows.push({
       vendor_id: vendorId,
       dish_id: dishId,
@@ -153,7 +156,7 @@ export async function saveMenu(vendorId: string, input: IntakeConfirm, opts: { c
       ingredients: [...new Set((item.ingredients ?? []).map((x) => x.trim()).filter(Boolean))].slice(0, 20),
     });
   }
-  if (rows.length) must(await db().from("menu_items").insert(rows));
+  const ids = rows.length ? (must(await db().from("menu_items").insert(rows).select("menu_item_id")) as { menu_item_id: string }[]).map((r) => r.menu_item_id) : [];
   if (opts.complete) must(await db().from("vendors").update({ intake_complete: true }).eq("vendor_id", vendorId));
-  return { added: rows.length, skipped };
+  return { added: rows.length, skipped, menuItemIds: rowOf.map((i) => (i == null ? null : (ids[i] ?? null))) };
 }

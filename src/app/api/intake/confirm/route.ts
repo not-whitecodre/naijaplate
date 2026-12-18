@@ -15,6 +15,6 @@ export const POST = handle(async (req: Request) => {
   if (!v.area_id) return fail(409, "Tell us where your shop is first.");
   const p = Body.safeParse(await req.json().catch(() => null));
   if (!p.success) return fail(400, p.error.issues[0]?.message ?? "Check your menu and try again.");
-  await saveMenu(v.vendor_id, p.data);
-  return NextResponse.json(stateOf(await vendorForOwner(r.user.userId)));
+  const saved = await saveMenu(v.vendor_id, p.data);
+  return NextResponse.json({ ...stateOf(await vendorForOwner(r.user.userId)), menuItemIds: saved.menuItemIds });
 });

@@ -225,7 +225,8 @@ export interface IntakeConfirm {
 // - GET  /api/places/nearby?lat=&lng= (signed in) -> { area: {areaId,name}|null, landmarks: Place[] (with metres) }; the area the pin falls in and named places close by
 // - POST /api/intake/location { pin?: {lat,lng,fromDevice}, areaId?, landmark?, directions? } -> IntakeState (a pin sets the area itself)
 // - PATCH /api/vendor/shop also takes { pin: {lat,lng,fromDevice}|null, directions }; ShopDetails and VendorDetail carry lat, lng, directions
-// - POST  /api/vendor/menu/add { items, answers } (same body as intake confirm) -> { added, skipped }
+// - POST  /api/vendor/menu/add { items, answers } (same body as intake confirm) -> { added, skipped, menuItemIds }
+//   menuItemIds is in the order of the items sent (null for a skipped duplicate); POST /api/intake/confirm returns IntakeState plus the same menuItemIds, so a held photo can be uploaded to the right dish.
 // - PATCH /api/vendor/shop { businessName?, openDays?, openFrom?, openTo?, landmark?, areaId?, vendorType? } -> ShopDetails
 // Sample vendors get 403 "Sample accounts can't be changed." on every write above (sold-out switches still work).
 export interface MarketVendor extends AroundMeVendor {
