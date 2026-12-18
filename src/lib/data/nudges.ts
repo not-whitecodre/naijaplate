@@ -136,3 +136,32 @@ export async function answerNudge(vendorId: string, nudgeId: string, answer: str
   }
   return none;
 }
+
+/** The vendor sets a dish's availability for today directly. Returns who needs a replan. */
+export async function setAvailability(vendorId: string, menuItemId: string, available: boolean): Promise<NudgeAnswerResult | { error: string; status: number }> {
+  const rows = must(
+    await db().from("menu_items").select("menu_item_id, display_name").eq("menu_item_id", menuItemId).eq("vendor_id", vendorId).limit(1),
+  ) as { menu_item_id: string; display_name: string }[];
+  if (!rows[0]) return { error: "That dish is not on your menu.", status: 404 };
+  must(
+    await db()
+      .from("board_entries")
+      .upsert(
+        { menu_item_id: menuItemId, board_date: lagosToday(), available_today: available, set_via: "today_list", set_at: new Date().toISOString() },
+        { onConflict: "menu_item_id,board_date" },
+      ),
+  );
+  // Any open question about this dish today is now answered.
+  must(
+    await db()
+      .from("vendor_nudges")
+      .update({ status: "answered", answer: available ? YES : NO, answered_at: new Date().toISOString() })
+      .eq("vendor_id", vendorId)
+      .eq("menu_item_id", menuItemId)
+      .eq("nudge_date", lagosToday())
+      .eq("status", "open"),
+  );
+  if (available) return { soldOutItemId: null, soldOutName: null, affectedEaters: [] };
+  const demanded = await itemsInTodaysPlans(vendorId);
+  return { soldOutItemId: menuItemId, soldOutName: rows[0].display_name, affectedEaters: demanded.get(menuItemId) ?? [] };
+}
