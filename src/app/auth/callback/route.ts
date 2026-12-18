@@ -18,7 +18,8 @@ export const GET = handle(async (req: Request) => {
   const au = data.user;
 
   const user = await finishSignIn(au);
-  if (!user || user.role === null) return back("/welcome");
+  // Sign-up passes the chosen role along as /welcome?as=eater|vendor.
+  if (!user || user.role === null) return back(next.startsWith("/welcome") ? next : "/welcome");
   if (user.needsOnboarding) return back(user.role === "vendor" ? "/vendor/intake" : "/onboarding/eater");
   return back(next);
 });
