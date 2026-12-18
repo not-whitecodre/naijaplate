@@ -36,6 +36,17 @@ export function nextPathFor(user: SessionUser): string {
   return "/";
 }
 
+/** Whether this person may open `path` now (used to honour ?next= after sign-in). */
+export function canVisit(user: SessionUser, path: string): boolean {
+  const home = nextPathFor(user);
+  if (path === home) return true;
+  if (user.role === null || user.needsOnboarding) return false;
+  const eater = ["/plan", "/around-me", "/profile", "/vendors/"];
+  const vendor = ["/vendor", "/vendors/"];
+  const allowed = user.role === "eater" ? eater : user.role === "vendor" ? vendor : [];
+  return allowed.some((p) => path === p || (p.endsWith("/") && path.startsWith(p)));
+}
+
 export function nextLabelFor(user: SessionUser): string {
   const path = nextPathFor(user);
   if (path === "/plan") return "Go to today's plan";

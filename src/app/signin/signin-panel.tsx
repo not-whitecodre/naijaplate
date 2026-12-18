@@ -5,7 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import type { SessionUser } from "@/lib/contract";
 import { DemoSwitcher } from "@/components/demo-switcher";
 import { Icon } from "@/components/icons";
-import { nextPathFor } from "@/components/session";
+import { canVisit, nextLabelFor, nextPathFor, useSession } from "@/components/session";
+import Link from "next/link";
 import { buttonClass } from "@/components/ui/button";
 
 /** Only same-site paths, never "//evil.com" or a full URL. */
@@ -37,12 +38,32 @@ export function SigninPanel() {
   function afterSample(user: SessionUser) {
     // A sample account is always set up already; respect `next` only if
     // it is where this account belongs anyway.
-    const home = nextPathFor(user);
-    router.push(next && !user.needsOnboarding && next.startsWith(home) ? next : home);
+    router.push(next && canVisit(user, next) ? next : nextPathFor(user));
   }
+
+  const { state } = useSession();
+  const signedIn = state.kind === "ready" ? state.user : null;
 
   return (
     <div className="flex flex-col gap-8">
+      {signedIn && (
+        <div className="flex flex-col gap-4 rounded-card border border-primary/20 bg-primary-tint p-5">
+          <p className="flex items-center gap-2 text-[15px]">
+            <Icon name="check" className="text-primary" />
+            <span>
+              You&apos;re signed in as <span className="font-medium">{signedIn.displayName}</span>
+            </span>
+          </p>
+          <Link
+            href={next && canVisit(signedIn, next) ? next : nextPathFor(signedIn)}
+            className={buttonClass({ size: "lg", block: true })}
+          >
+            {nextLabelFor(signedIn)}
+            <Icon name="arrow-right" />
+          </Link>
+        </div>
+      )}
+
       {googleFailed && (
         <p role="alert" className="flex items-start gap-2 rounded-control bg-danger-tint px-4 py-3 text-[15px] text-danger">
           <Icon name="alert" size={18} className="mt-0.5" />

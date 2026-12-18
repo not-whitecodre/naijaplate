@@ -139,11 +139,14 @@ export function VendorDetailView() {
     <RequireSession allow={(u) => !u.needsOnboarding}>
       {(user) => (
         <div className="flex flex-col gap-4">
-          {user.role === "eater" && (
-            <ButtonLink href="/around-me" variant="ghost" icon="arrow-left" className="-ml-3 self-start">
-              Around me
-            </ButtonLink>
-          )}
+          <ButtonLink
+            href={user.role === "vendor" ? "/vendor" : "/around-me"}
+            variant="ghost"
+            icon="arrow-left"
+            className="-ml-3 self-start"
+          >
+            {user.role === "vendor" ? "My questions" : "Around me"}
+          </ButtonLink>
           <Detail id={params.id} />
         </div>
       )}
