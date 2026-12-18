@@ -216,6 +216,22 @@ function PlanScreen({ user }: { user: SessionUser }) {
       )}
 
       <Link
+        href="/profile"
+        className="flex items-center justify-between gap-3 rounded-card border border-line bg-surface p-5 hover:border-primary"
+      >
+        <span className="flex items-center gap-3">
+          <span className="grid size-10 place-items-center rounded-full bg-primary-tint text-primary">
+            <Icon name="user" size={20} />
+          </span>
+          <span className="flex flex-col">
+            <span className="font-medium">Your settings</span>
+            <span className="text-sm text-muted">Budget, meals, cooking and foods you avoid</span>
+          </span>
+        </span>
+        <Icon name="chevron-right" className="text-muted" />
+      </Link>
+
+      <Link
         href="/around-me"
         className="flex items-center justify-between gap-3 rounded-card border border-line bg-surface p-5 hover:border-primary"
       >
