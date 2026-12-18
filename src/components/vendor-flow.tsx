@@ -59,7 +59,7 @@ export function QuestionScreen({
       {step && total && <StepCount step={step} total={total} />}
       <div className="flex flex-col gap-3">
         {eyebrow}
-        <Heading className="w-full text-[28px] leading-[1.15] font-medium text-pretty">{question}</Heading>
+        <Heading className="w-full text-[28px] leading-[1.15] font-medium lg:text-[34px] text-pretty">{question}</Heading>
         {help && <p className="text-base text-muted">{help}</p>}
       </div>
       {children}

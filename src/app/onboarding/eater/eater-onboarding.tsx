@@ -143,7 +143,7 @@ function Flow({ user }: { user: SessionUser }) {
       </div>
 
       <div className="flex flex-col gap-3">
-        <h1 ref={headingRef} tabIndex={-1} className="text-[28px] leading-[1.15] font-medium focus:outline-none">
+        <h1 ref={headingRef} tabIndex={-1} className="text-[28px] leading-[1.15] font-medium lg:text-[34px] focus:outline-none">
           {step === 1 && user.displayName && !user.isSample ? `Hi ${user.displayName.split(/\s+/)[0]}. ` : ""}
           {questions[step].q}
         </h1>

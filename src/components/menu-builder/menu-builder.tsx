@@ -431,7 +431,7 @@ export function StepHeading({ title, className }: { title: string; className?: s
     ref.current?.focus();
   }, [title]);
   return (
-    <h1 ref={ref} tabIndex={-1} className={className ?? "w-full text-[28px] leading-[1.15] font-medium text-pretty focus:outline-none"}>
+    <h1 ref={ref} tabIndex={-1} className={className ?? "w-full text-[28px] leading-[1.15] font-medium lg:text-[34px] text-pretty focus:outline-none"}>
       {title}
     </h1>
   );

@@ -94,7 +94,7 @@ function Ask({
         )}
       </div>
       <div className="flex flex-col gap-3">
-        <h1 ref={headingRef} tabIndex={-1} className="w-full text-[28px] leading-[1.15] font-medium text-pretty focus:outline-none">
+        <h1 ref={headingRef} tabIndex={-1} className="w-full text-[28px] leading-[1.15] font-medium lg:text-[34px] text-pretty focus:outline-none">
           {question}
         </h1>
         {help && <div className="text-base leading-relaxed text-muted">{help}</div>}
@@ -229,7 +229,7 @@ function Flow({ user }: { user: SessionUser }) {
       return (
         <ShopLocation
           frame={({ stage, title, help, onBack, children }) => (
-            <section className="flex flex-col gap-8">
+            <section className="flex flex-col gap-8" data-wide={stage !== "ask" || undefined}>
               <div className="flex min-h-11 items-center justify-between gap-3">
                 <StepCount step={2} total={4} label="Location" part={stage === "ask" ? 0.33 : stage === "map" ? 0.66 : 1} />
                 {onBack && (
@@ -423,7 +423,7 @@ function Flow({ user }: { user: SessionUser }) {
             <Icon name="check" size={32} />
           </span>
           <div className="flex flex-col gap-2">
-            <h1 ref={headingRef} tabIndex={-1} className="w-full text-[28px] leading-tight font-medium text-pretty focus:outline-none">
+            <h1 ref={headingRef} tabIndex={-1} className="w-full text-[28px] leading-tight font-medium lg:text-[34px] text-pretty focus:outline-none">
               Your menu is live
             </h1>
             <p className="text-base text-muted">People near you can see it now.</p>

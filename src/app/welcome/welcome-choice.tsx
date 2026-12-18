@@ -60,7 +60,7 @@ function Choice({ user }: { user: SessionUser }) {
   return (
     <section className="flex flex-col gap-8">
       <div className="flex flex-col gap-3">
-        <h1 className="text-[30px] leading-tight font-semibold">Welcome{first ? `, ${first}` : ""}</h1>
+        <h1 className="text-[30px] leading-tight font-semibold lg:text-[36px]">Welcome{first ? `, ${first}` : ""}</h1>
         <p className="text-[17px] leading-relaxed text-muted">What brings you to NaijaPlate?</p>
       </div>
 
