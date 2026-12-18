@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/ui/select";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Area, MarketVendor } from "@/lib/contract";
 import { AppShell } from "@/components/app-shell";
@@ -68,7 +69,7 @@ type Market = ReturnType<typeof useMarket>;
 
 function SearchBox({ m, big }: { m: Market; big?: boolean }) {
   return (
-    <form role="search" onSubmit={(e) => e.preventDefault()} className="flex w-full items-stretch overflow-hidden rounded-control border border-line-strong bg-surface focus-within:border-primary focus-within:ring-3 focus-within:ring-primary/20">
+    <form role="search" noValidate onSubmit={(e) => e.preventDefault()} className="flex w-full items-stretch rounded-control border border-line-strong bg-surface focus-within:border-primary focus-within:ring-3 focus-within:ring-primary/20">
       <label className="relative flex min-w-0 flex-1 items-center">
         <span className="sr-only">Search a dish or vendor</span>
         <Icon name="search" size={18} className="pointer-events-none absolute left-4 text-muted" />
@@ -80,21 +81,16 @@ function SearchBox({ m, big }: { m: Market; big?: boolean }) {
           className={`w-full min-w-0 bg-transparent pr-3 pl-11 text-base placeholder:text-muted/70 focus:outline-none ${big ? "min-h-13" : "min-h-12"}`}
         />
       </label>
-      <label className="flex shrink-0 items-center border-l border-line">
-        <span className="sr-only">Area</span>
-        <select
-          value={m.areaId ?? ""}
-          onChange={(e) => m.setAreaId(e.target.value || null)}
-          className="h-full min-h-12 max-w-[9.5rem] cursor-pointer bg-transparent px-3 text-sm font-medium focus:outline-none"
-        >
-          <option value="">All areas</option>
-          {m.areas.map((a) => (
-            <option key={a.areaId} value={a.areaId}>
-              {a.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <Select
+        label="Area"
+        hideLabel
+        size="sm"
+        value={m.areaId ?? ""}
+        options={[{ value: "", label: "All areas" }, ...m.areas.map((a) => ({ value: a.areaId, label: a.name }))]}
+        onChange={(v) => m.setAreaId(v || null)}
+        className="w-[9.5rem] shrink-0 gap-0 border-l border-line"
+        buttonClassName="h-full min-h-12 rounded-none border-0 font-medium hover:bg-canvas"
+      />
     </form>
   );
 }

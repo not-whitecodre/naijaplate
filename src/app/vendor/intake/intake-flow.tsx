@@ -1,5 +1,6 @@
 "use client";
 
+import { TimeSelect } from "@/components/ui/select";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { Area, AvoidTag, IntakeReadBack, IntakeState, SessionUser, VendorType } from "@/lib/contract";
@@ -258,7 +259,7 @@ function Flow({ user }: { user: SessionUser }) {
     case "name":
       return (
         <Ask step={step} question="What is your business called?" help="The name people know you by." headingRef={headingRef}>
-          <form
+          <form noValidate
             className="flex flex-col gap-6"
             onSubmit={(e) => {
               e.preventDefault();
@@ -313,7 +314,7 @@ function Flow({ user }: { user: SessionUser }) {
           headingRef={headingRef}
           onBack={() => go("area")}
         >
-          <form
+          <form noValidate
             className="flex flex-col gap-6"
             onSubmit={(e) => {
               e.preventDefault();
@@ -369,7 +370,7 @@ function Flow({ user }: { user: SessionUser }) {
     case "hours":
       return (
         <Ask step={step} question="What time do you open and close?" headingRef={headingRef} onBack={() => go("days")}>
-          <form
+          <form noValidate
             className="flex flex-col gap-6"
             onSubmit={(e) => {
               e.preventDefault();
@@ -381,8 +382,8 @@ function Flow({ user }: { user: SessionUser }) {
             }}
           >
             <div className="grid grid-cols-2 gap-4">
-              <TextField label="Open" type="time" value={openFrom} onChange={(e) => setOpenFrom(e.target.value)} required large className="tabular-nums" />
-              <TextField label="Close" type="time" value={openTo} onChange={(e) => setOpenTo(e.target.value)} required large className="tabular-nums" />
+              <TimeSelect label="Open" value={openFrom} onChange={setOpenFrom} />
+              <TimeSelect label="Close" value={openTo} onChange={setOpenTo} />
             </div>
             <ErrorLine text={error} />
             <Button type="submit" size="lg" block iconAfter="arrow-right" disabled={!openFrom || !openTo || busy}>
@@ -401,7 +402,7 @@ function Flow({ user }: { user: SessionUser }) {
           headingRef={headingRef}
           onBack={() => go("hours")}
         >
-          <form
+          <form noValidate
             className="flex flex-col gap-6"
             onSubmit={(e) => {
               e.preventDefault();

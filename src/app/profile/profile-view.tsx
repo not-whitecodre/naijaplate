@@ -151,7 +151,7 @@ function Editor({ profile, areas }: { profile: EaterProfileView; areas: Area[] }
   }
 
   return (
-    <form
+    <form noValidate
       className="flex flex-col gap-8"
       onSubmit={(e) => {
         e.preventDefault();

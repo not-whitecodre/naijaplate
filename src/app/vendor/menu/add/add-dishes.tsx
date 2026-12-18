@@ -139,7 +139,7 @@ function Add({ user }: { user: SessionUser }) {
             {heading("Type the new dishes the way you'd say them")}
             <p className="text-base leading-relaxed text-muted">Each dish and its price. English or Pidgin is fine.</p>
           </div>
-          <form
+          <form noValidate
             className="flex flex-col gap-6"
             onSubmit={(e) => {
               e.preventDefault();

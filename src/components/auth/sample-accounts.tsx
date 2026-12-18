@@ -65,7 +65,6 @@ export function SampleAccountsDialog({ onClose, onEnter }: { onClose: () => void
                   </span>
                   <span
                     className={`grid size-8 shrink-0 place-items-center rounded-full ${seller ? "bg-warn-tint text-warn" : "bg-ok-tint text-ok"}`}
-                    title={seller ? "Sells food" : "Plans meals"}
                   >
                     <Icon name={busy === u.userId ? "refresh" : seller ? "store" : "plate"} size={16} className={busy === u.userId ? "animate-spin motion-reduce:animate-none" : ""} />
                     <span className="sr-only">{seller ? "sells food" : "plans meals"}</span>

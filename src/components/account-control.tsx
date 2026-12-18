@@ -107,7 +107,6 @@ export function AccountCard() {
     <div className="flex flex-col gap-3 rounded-control border border-line p-3 rail:items-center rail:border-0 rail:p-0">
       <div className="flex items-start gap-2.5">
         <span
-          title={user.displayName}
           className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-tint text-sm font-semibold text-primary"
         >
           <span aria-hidden>{initial(user.displayName)}</span>

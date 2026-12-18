@@ -1,5 +1,6 @@
 "use client";
 
+import { Dialog } from "@/components/dialog";
 import { useCallback, useEffect, useState } from "react";
 import type { SessionUser, VendorDetail } from "@/lib/contract";
 import { AvailabilitySwitch } from "@/components/availability-switch";
@@ -89,7 +90,7 @@ function EditRow({
   }
 
   return (
-    <form
+    <form noValidate
       className="flex flex-col gap-5 bg-primary-tint/40 p-5"
       onSubmit={(e) => {
         e.preventDefault();
@@ -235,6 +236,7 @@ function Menu({ user }: { user: SessionUser }) {
     }
   }
 
+  const toRemove = confirming ? (dishes?.find((x) => x.menuItemId === confirming) ?? null) : null;
   const available = dishes?.filter((d) => d.availableToday).length ?? 0;
 
   return (
@@ -341,41 +343,6 @@ function Menu({ user }: { user: SessionUser }) {
                   </li>
                 );
               }
-              if (confirming === d.menuItemId) {
-                return (
-                  <li
-                    key={d.menuItemId}
-                    className="flex flex-col gap-4 bg-danger-tint/50 p-5"
-                    role="group"
-                    aria-label={`Remove ${d.name}`}
-                  >
-                    <p className="font-medium">
-                      Remove {d.name} from your menu?
-                    </p>
-                    <p className="text-sm text-ink/75">
-                      People whose plan uses it today get that meal planned
-                      again.
-                    </p>
-                    <div className="flex flex-wrap gap-3">
-                      <Button
-                        variant="danger"
-                        icon="x"
-                        disabled={busy !== null}
-                        onClick={() => void remove(d)}
-                      >
-                        {busy === d.menuItemId ? "Removing…" : "Yes, remove it"}
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        disabled={busy !== null}
-                        onClick={() => setConfirming(null)}
-                      >
-                        Keep it
-                      </Button>
-                    </div>
-                  </li>
-                );
-              }
               return (
                 <li
                   key={d.menuItemId}
@@ -453,6 +420,26 @@ function Menu({ user }: { user: SessionUser }) {
             })}
           </ul>
         </section>
+      )}
+      {toRemove && (
+        <Dialog title={`Remove ${toRemove.name}?`} onClose={() => busy === null && setConfirming(null)}>
+          <div className="flex flex-col gap-4 px-2 pb-2">
+            <p className="text-[15px] text-ink/80">It comes off your menu and your shop page. People whose plan uses it today get that meal planned again.</p>
+            {note?.tone === "danger" && (
+              <p role="alert" className="text-sm font-medium text-danger">
+                {note.text}
+              </p>
+            )}
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button variant="ghost" disabled={busy !== null} onClick={() => setConfirming(null)}>
+                Keep it
+              </Button>
+              <Button variant="danger" icon="x" disabled={busy !== null} onClick={() => void remove(toRemove)}>
+                {busy === toRemove.menuItemId ? "Removing…" : "Remove dish"}
+              </Button>
+            </div>
+          </div>
+        </Dialog>
       )}
     </div>
   );

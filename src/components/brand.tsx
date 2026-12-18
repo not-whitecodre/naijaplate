@@ -42,7 +42,6 @@ export function AppHeader({ role, right }: { role?: Role; right?: React.ReactNod
         <div className="flex min-w-0 items-center gap-1.5">
           {(role === "eater" || role === "vendor") && (
             <span
-              title={role === "vendor" ? "Your shop" : "Your meals"}
               className={cx("grid size-9 place-items-center rounded-full", role === "vendor" ? "bg-warn-tint text-warn" : "bg-primary-tint text-primary")}
             >
               <Icon name={role === "vendor" ? "store" : "plate"} size={18} />

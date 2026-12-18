@@ -1,5 +1,6 @@
 "use client";
 
+import { TimeSelect } from "@/components/ui/select";
 import { toast } from "@/components/toast";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { Area, SessionUser, ShopDetails, VendorType } from "@/lib/contract";
@@ -78,7 +79,7 @@ function Form({ shop, areas, locked }: { shop: ShopDetails; areas: Area[]; locke
   }
 
   return (
-    <form
+    <form noValidate
       className="flex flex-col gap-8"
       onSubmit={(e) => {
         e.preventDefault();
@@ -106,8 +107,8 @@ function Form({ shop, areas, locked }: { shop: ShopDetails; areas: Area[]; locke
         <Section title="When you're open">
           <DaysPicker value={days} onChange={edit(setDays)} disabled={locked} />
           <div className="grid grid-cols-2 gap-4 sm:max-w-sm">
-            <TextField label="Open" type="time" value={from} onChange={(e) => edit(setFrom)(e.target.value)} large className="tabular-nums" />
-            <TextField label="Close" type="time" value={to} onChange={(e) => edit(setTo)(e.target.value)} large className="tabular-nums" />
+            <TimeSelect label="Open" value={from} onChange={edit(setFrom)} disabled={locked} />
+            <TimeSelect label="Close" value={to} onChange={edit(setTo)} disabled={locked} />
           </div>
         </Section>
       </fieldset>

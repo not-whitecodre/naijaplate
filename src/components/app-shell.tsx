@@ -90,7 +90,6 @@ function RailToggle() {
       onClick={toggle}
       aria-expanded={!rail}
       aria-label={rail ? "Expand sidebar" : "Collapse sidebar"}
-      title={rail ? "Expand sidebar" : "Collapse sidebar"}
       className="grid size-11 shrink-0 place-items-center rounded-control text-muted hover:bg-canvas hover:text-ink"
     >
       <Icon name={rail ? "chevron-right" : "chevron-left"} size={20} />
@@ -128,7 +127,7 @@ function Sidebar({ nav, role }: { nav: NavItem[]; role?: Role }) {
         <nav aria-label="Main" className="flex flex-col gap-1">
           {group && (
             <p className="mb-1 flex items-center gap-2.5 px-3 text-[12px] font-semibold tracking-wide text-muted uppercase rail:justify-center rail:px-0">
-              <span className={cx("grid size-7 shrink-0 place-items-center rounded-full", group.tone)} title={group.title}>
+              <span className={cx("grid size-7 shrink-0 place-items-center rounded-full", group.tone)}>
                 <Icon name={group.icon} size={16} />
               </span>
               <span className="rail:sr-only">{group.title}</span>

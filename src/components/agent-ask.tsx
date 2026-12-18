@@ -125,7 +125,7 @@ export function AgentAsk({
         Ask about today&apos;s plan
       </h2>
 
-      <form onSubmit={submit} className="flex gap-2">
+      <form noValidate onSubmit={submit} className="flex gap-2">
         <label htmlFor={id} className="sr-only">
           Your question about today&apos;s plan
         </label>

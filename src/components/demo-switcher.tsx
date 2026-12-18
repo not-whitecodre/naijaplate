@@ -133,7 +133,7 @@ export function DemoSwitcher({ onSwitched }: { onSwitched?: (user: SessionUser) 
         </p>
       )}
 
-      <form onSubmit={onSubmit} className="flex flex-col gap-8">
+      <form noValidate onSubmit={onSubmit} className="flex flex-col gap-8">
         {[
           { title: "People who buy food", users: eaters },
           { title: "Vendors", users: vendors },

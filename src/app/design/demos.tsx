@@ -71,7 +71,7 @@ export function ReadBackDemo() {
 export function SwitcherDemo() {
   const [current, setCurrent] = useState("u1");
   return (
-    <form
+    <form noValidate
       onSubmit={(e) => {
         e.preventDefault();
         const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
