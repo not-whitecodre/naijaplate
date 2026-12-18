@@ -116,7 +116,7 @@ function Board({ user }: { user: SessionUser }) {
             </div>
           </section>
           <ButtonLink href="/vendor" variant="secondary" icon="arrow-left" className="self-start">
-            Back to today
+            Back to overview
           </ButtonLink>
         </div>
       )}

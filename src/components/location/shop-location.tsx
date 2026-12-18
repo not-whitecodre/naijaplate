@@ -368,7 +368,7 @@ export function ShopLocation({
               type="button"
               onClick={locate}
               disabled={locating}
-              className="inline-flex h-10 items-center gap-1.5 rounded-control px-2 text-sm font-medium text-primary hover:bg-primary-tint disabled:opacity-50"
+              className="inline-flex h-11 items-center gap-1.5 rounded-control px-2 text-sm font-medium text-primary hover:bg-primary-tint disabled:opacity-50"
             >
               <Icon
                 name={locating ? "refresh" : "pin"}
@@ -418,7 +418,7 @@ export function ShopLocation({
                     aria-pressed={on}
                     onClick={() => setLandmark(on ? null : m.name)}
                     className={cx(
-                      "inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-left text-sm whitespace-normal",
+                      "inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full border lg:min-h-10 px-3.5 py-1.5 text-left text-sm whitespace-normal",
                       on
                         ? "border-primary bg-primary-tint text-primary"
                         : "border-line-strong bg-surface hover:border-primary",

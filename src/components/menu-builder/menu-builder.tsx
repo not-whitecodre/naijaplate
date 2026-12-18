@@ -64,6 +64,18 @@ export function MenuBuilder({
   const kept = cards.filter((c) => !c.removed);
   const questions = (readBack?.questions ?? []).filter((q) => cards[q.itemIndex] && !cards[q.itemIndex].removed);
 
+  // Don't lose typed dishes (and held photos) to a stray tab close or reload.
+  const unsaved = stage !== "saving" && (cards.some((c) => !isBlank(c)) || text.trim().length > 0);
+  useEffect(() => {
+    if (!unsaved) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [unsaved]);
+
   const patch = (k: number, p: Partial<DishCardData>) => setCards((all) => all.map((c) => (c.key === k ? { ...c, ...p } : c)));
   function go(s: BuilderStage) {
     setError(null);
@@ -365,6 +377,18 @@ export function MenuBuilder({
             ) : (
               <p className="text-muted">I didn&apos;t find any dishes with prices.</p>
             )}
+            <button
+              type="button"
+              onClick={() => {
+                setCards((all) => [...all.filter((c) => !c.removed), newCard()]);
+                go("cards");
+              }}
+              className="flex h-12 items-center justify-center gap-2 rounded-card border border-dashed border-line-strong text-[15px] font-medium text-primary hover:border-primary hover:bg-primary-tint"
+            >
+              <Icon name="plus" size={18} />
+              Add another dish
+            </button>
+            <p className="-mt-3 text-center text-[13px] text-muted">Your dishes stay; the menu is checked again.</p>
             <AllergenNote />
             <ErrorLine text={error} />
             {questions.length > 0 ? (

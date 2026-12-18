@@ -49,7 +49,9 @@ export function MarketCard({ vendor }: { vendor: MarketVendor }) {
         )}
         <p className="mt-auto flex items-center gap-1.5 pt-1 text-[13px] text-muted">
           <Icon name="list" size={15} />
-          {vendor.availableCount} of {vendor.dishCount} {vendor.dishCount === 1 ? "dish" : "dishes"} available today
+          {vendor.dishCount === 0
+            ? "No dishes listed yet"
+            : `${vendor.availableCount} of ${vendor.dishCount} ${vendor.dishCount === 1 ? "dish" : "dishes"} available today`}
         </p>
       </div>
     </article>

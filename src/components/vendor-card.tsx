@@ -67,7 +67,9 @@ export function VendorCard({ vendor, href }: { vendor: AroundMeVendor | MarketVe
             <dt className="sr-only">Dishes</dt>
             <Icon name="list" size={17} className="text-muted" />
             <dd>
-              {market.availableCount} of {market.dishCount} {market.dishCount === 1 ? "dish" : "dishes"} available today
+              {market.dishCount === 0
+                ? "No dishes listed yet"
+                : `${market.availableCount} of ${market.dishCount} ${market.dishCount === 1 ? "dish" : "dishes"} available today`}
             </dd>
           </div>
         )}

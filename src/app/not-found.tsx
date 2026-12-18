@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { OpenAppLink } from "@/components/open-app-link";
 import { Wordmark } from "@/components/brand";
 import { QuietFooter } from "@/components/quiet-footer";
 import { Icon } from "@/components/icons";
@@ -20,7 +21,8 @@ export default function NotFound() {
           <h1 className="text-[30px] leading-tight font-semibold">We couldn&apos;t find that page</h1>
           <p className="text-[16px] leading-relaxed text-muted">The link may be old or mistyped.</p>
         </div>
-        <Link href="/" className={buttonClass({ size: "lg", block: true })}>
+        <OpenAppLink />
+        <Link href="/" className={buttonClass({ variant: "secondary", size: "lg", block: true })}>
           Go to the home page
         </Link>
       </main>

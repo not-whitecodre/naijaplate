@@ -48,12 +48,12 @@ export function ChipInput({
       )}
       <div className="flex min-h-12 flex-wrap items-center gap-1.5 rounded-control border border-line-strong bg-surface p-1.5 focus-within:border-primary">
         {values.map((v) => (
-          <span key={v} className="inline-flex h-8 items-center gap-1 rounded-full bg-canvas pr-1 pl-3 text-sm">
+          <span key={v} className="inline-flex h-9 items-center gap-0.5 rounded-full bg-canvas pr-0.5 pl-3 text-sm">
             {v}
             <button
               type="button"
               onClick={() => onChange(values.filter((x) => x !== v))}
-              className="grid size-7 place-items-center rounded-full text-muted hover:bg-line hover:text-ink"
+              className="-my-1 grid size-11 place-items-center rounded-full text-muted hover:bg-line hover:text-ink lg:size-8"
             >
               <Icon name="x" size={14} />
               <span className="sr-only">Remove {v}</span>

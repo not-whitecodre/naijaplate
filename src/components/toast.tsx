@@ -53,7 +53,7 @@ function Item({ t }: { t: Toast }) {
     >
       <Icon name={error ? "alert" : t.tone === "info" ? "info" : "check"} size={18} className={cx("mt-2.5 shrink-0", error ? "text-[#ff9b8f]" : "text-[#7fd9a8]")} />
       <p className="min-w-0 flex-1 py-2 leading-snug">{t.text}</p>
-      <button type="button" onClick={() => dismiss(t.id)} className="grid size-10 shrink-0 place-items-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white">
+      <button type="button" onClick={() => dismiss(t.id)} className="grid size-11 shrink-0 place-items-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white">
         <Icon name="x" size={16} />
         <span className="sr-only">Dismiss</span>
       </button>

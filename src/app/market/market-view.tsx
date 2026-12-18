@@ -125,7 +125,18 @@ function Results({ m }: { m: Market }) {
             </FilterChip>
           </div>
           {load.vendors.length === 0 && (
-            <StateNotice tone="neutral" icon="store" title="No vendors here yet">
+            <StateNotice
+              tone="neutral"
+              icon="store"
+              title="No vendors here yet"
+              action={
+                m.areaId ? (
+                  <Button variant="secondary" onClick={() => m.setAreaId(null)}>
+                    Show all areas
+                  </Button>
+                ) : undefined
+              }
+            >
               As vendors in this area join, they will show up here.
             </StateNotice>
           )}

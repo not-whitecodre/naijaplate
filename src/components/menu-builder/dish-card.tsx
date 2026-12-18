@@ -66,7 +66,7 @@ export function MealSlotChips({ value, onChange }: { value: MealSlot[]; onChange
                 onChange(on ? value.filter((x) => x !== s) : SLOT_ORDER.filter((x) => x === s || value.includes(x)));
               }}
               className={cx(
-                "inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium",
+                "inline-flex h-11 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium lg:h-10",
                 on ? "border-primary bg-primary-tint text-primary" : "border-line-strong bg-surface text-ink hover:border-primary",
               )}
             >
@@ -105,12 +105,12 @@ function HeldPhoto({ card, onChange }: { card: DishCardData; onChange: (patch: P
         }}
       />
       <div className="flex flex-wrap gap-1">
-        <button type="button" onClick={() => input.current?.click()} className="-ml-2 inline-flex h-10 items-center gap-1.5 rounded-control px-2 text-sm font-medium text-primary hover:bg-primary-tint">
+        <button type="button" onClick={() => input.current?.click()} className="-ml-2 inline-flex h-11 items-center gap-1.5 rounded-control px-2 text-sm font-medium text-primary hover:bg-primary-tint">
           <Icon name={preview ? "refresh" : "plus"} size={16} />
           {preview ? "Change photo" : "Add a photo"}
         </button>
         {preview && (
-          <button type="button" onClick={() => onChange({ photo: null, preview: null })} className="inline-flex h-10 items-center gap-1.5 rounded-control px-2 text-sm font-medium text-danger hover:bg-danger-tint">
+          <button type="button" onClick={() => onChange({ photo: null, preview: null })} className="inline-flex h-11 items-center gap-1.5 rounded-control px-2 text-sm font-medium text-danger hover:bg-danger-tint">
             <Icon name="x" size={16} />
             Remove
           </button>
@@ -159,7 +159,7 @@ export function DishCard({
           {title}
         </h3>
         {canRemove && (
-          <button type="button" onClick={onRemove} className="-mr-2 grid size-10 shrink-0 place-items-center rounded-full text-muted hover:bg-danger-tint hover:text-danger">
+          <button type="button" onClick={onRemove} className="-mr-2 grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-danger-tint hover:text-danger">
             <Icon name="x" size={18} />
             <span className="sr-only">Remove {title}</span>
           </button>
