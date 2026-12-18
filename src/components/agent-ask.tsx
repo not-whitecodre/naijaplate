@@ -138,7 +138,7 @@ export function AgentAsk({
           maxLength={MAX}
           autoComplete="off"
           disabled={busy}
-          className="min-h-13 w-full min-w-0 rounded-control border border-line-strong bg-surface px-4 text-base placeholder:text-muted/70 focus:border-agent focus:outline-none disabled:bg-canvas"
+          className="min-h-13 w-full min-w-0 rounded-control border border-line-strong bg-surface px-4 text-base placeholder:text-muted/70 focus:border-agent focus:outline-none focus-visible:outline-3 focus-visible:outline-offset-0 focus-visible:outline-agent/30 disabled:bg-canvas"
         />
         <button
           type="submit"

@@ -9,6 +9,7 @@ import { readJson } from "@/components/session";
 import { VendorCard } from "@/components/vendor-card";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { StateNotice } from "@/components/ui/notice";
+import { SampleDataTag } from "@/components/ui/badge";
 import { LoadingCard } from "@/components/ui/skeleton";
 
 /*
@@ -124,6 +125,7 @@ function List() {
         />
       )}
 
+      <h2 className="sr-only">Vendors near you</h2>
       <ul className="flex flex-col gap-4">
         {shown.map((v) => (
           <li key={v.vendorId}>
@@ -149,7 +151,10 @@ export function AroundMeView() {
             <ButtonLink href="/plan" variant="ghost" icon="arrow-left" className="-ml-3 self-start">
               Today&apos;s plan
             </ButtonLink>
-            <h1 className="text-[30px] leading-tight font-semibold">Around me</h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-[30px] leading-tight font-semibold">Around me</h1>
+              <SampleDataTag />
+            </div>
           </div>
           <List />
         </div>

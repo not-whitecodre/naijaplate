@@ -7,7 +7,7 @@ export default function NotFound() {
   return (
     <>
       <header className="mx-auto flex h-16 w-full max-w-md items-center px-5">
-        <Link href="/" className="rounded-lg" aria-label="NaijaPlate home">
+        <Link href="/" className="inline-flex min-h-11 items-center rounded-lg" aria-label="NaijaPlate home">
           <Wordmark />
         </Link>
       </header>

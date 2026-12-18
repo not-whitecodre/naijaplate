@@ -88,3 +88,12 @@ export const SampleBadge = () => (
     Sample account
   </Badge>
 );
+
+/** The one "Sample data" tag, same words everywhere seeded vendors, prices or accounts show. */
+export const SampleDataTag = () => (
+  <Badge tone="warn" icon="info">
+    Sample data
+  </Badge>
+);
+
+export const SAMPLE_DATA_LINE = "Sample vendors, sample accounts and their prices are fictional.";

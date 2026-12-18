@@ -30,10 +30,10 @@ export default function Home() {
   return (
     <>
       <header className="mx-auto flex h-16 w-full max-w-xl items-center justify-between px-5">
-        <Link href="/" className="rounded-lg" aria-label="NaijaPlate home">
+        <Link href="/" className="inline-flex min-h-11 items-center rounded-lg" aria-label="NaijaPlate home">
           <Wordmark />
         </Link>
-        <Link href="/signin" className="rounded-lg px-2 py-2 text-sm font-medium text-primary">
+        <Link href="/signin" className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-primary">
           Sign in
         </Link>
       </header>

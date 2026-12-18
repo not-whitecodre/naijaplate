@@ -40,7 +40,7 @@ export function StateNotice({
           <Icon name={icon} size={20} />
         </span>
         <div className="flex min-w-0 flex-col gap-1.5 pt-1.5">
-          <h3 className="text-lg leading-snug font-medium">{title}</h3>
+          <h2 className="text-lg leading-snug font-medium">{title}</h2>
           {children && <div className="text-[15px] leading-relaxed text-ink/80">{children}</div>}
         </div>
       </div>

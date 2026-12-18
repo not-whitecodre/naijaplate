@@ -150,7 +150,7 @@ export default function DesignSystemPage() {
               <li key={id} className="shrink-0">
                 <a
                   href={`#${id}`}
-                  className="inline-flex min-h-10 items-center rounded-full border border-line px-3.5 text-sm font-medium text-ink hover:border-primary hover:text-primary"
+                  className="inline-flex min-h-11 items-center rounded-full border border-line px-3.5 text-sm font-medium text-ink hover:border-primary hover:text-primary"
                 >
                   {label}
                 </a>
@@ -422,7 +422,7 @@ export default function DesignSystemPage() {
         </Section>
 
         {/* ---------------- Accounts ---------------- */}
-        <Section id="accounts" title="Accounts" intro="The demo switcher. Each card is one big button; the current account is marked.">
+        <Section id="accounts" title="Accounts" intro="The sample account switcher. Each card is one big button; the current account is marked.">
           <div className="max-w-md">
             <SwitcherDemo />
           </div>

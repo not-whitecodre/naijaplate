@@ -36,7 +36,7 @@ export function AppHeader({ role, right }: { role?: Role; right?: React.ReactNod
   return (
     <header className="sticky top-0 z-10 border-b border-line bg-canvas/90 backdrop-blur supports-[backdrop-filter]:bg-canvas/75">
       <div className="mx-auto flex h-16 w-full max-w-xl items-center justify-between gap-3 px-5">
-        <Link href="/" className="shrink-0 rounded-lg" aria-label="NaijaPlate home">
+        <Link href="/" className="inline-flex min-h-11 items-center shrink-0 rounded-lg" aria-label="NaijaPlate home">
           <Wordmark compact />
         </Link>
         <div className="flex min-w-0 items-center gap-1.5">

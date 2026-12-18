@@ -8,7 +8,7 @@ import { Icon } from "@/components/icons";
 import { SLOTS } from "@/components/plan";
 import { RequireSession } from "@/components/require-session";
 import { readJson } from "@/components/session";
-import { ApproximateBadge, Badge, OpenBadge } from "@/components/ui/badge";
+import { ApproximateBadge, Badge, OpenBadge, SampleDataTag } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AllergenNote, StateNotice } from "@/components/ui/notice";
@@ -66,6 +66,7 @@ function Detail({ id }: { id: string }) {
       <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <OpenBadge open={v.openNow} />
+          <SampleDataTag />
           {!v.landmark && <ApproximateBadge />}
         </div>
         <h1 className="text-[30px] leading-tight font-semibold">{v.businessName}</h1>

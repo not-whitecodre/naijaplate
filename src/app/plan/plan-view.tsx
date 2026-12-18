@@ -9,7 +9,7 @@ import { Icon } from "@/components/icons";
 import { DaySummary, MealCard } from "@/components/plan";
 import { RequireSession } from "@/components/require-session";
 import { postJson, readJson } from "@/components/session";
-import { SampleBadge } from "@/components/ui/badge";
+import { SampleBadge, SampleDataTag } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { AllergenNote, Disclaimer, ReplayBanner, StateNotice } from "@/components/ui/notice";
 
@@ -78,7 +78,10 @@ function PlanBody({
       {plan.generatedBy === "replayed" && <ReplayBanner />}
       {plan.summary && <AgentNote title="Your day">{plan.summary}</AgentNote>}
 
-      <section aria-label="Meals" className="flex flex-col gap-4">
+      <section aria-labelledby="meals-h" className="flex flex-col gap-4">
+        <h2 id="meals-h" className="sr-only">
+          Meals
+        </h2>
         {plan.meals.map((m) => (
           <MealCard key={`${m.slot}-${m.items.map((i) => i.name).join()}`} meal={m} />
         ))}
@@ -147,6 +150,7 @@ function PlanScreen({ user }: { user: SessionUser }) {
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-sm text-muted">{planDate ? dayOf(planDate) : "Today"}</p>
+          <SampleDataTag />
           {user.isSample && <SampleBadge />}
         </div>
         <h1 className="text-[30px] leading-tight font-semibold">Today&apos;s plan</h1>
@@ -182,7 +186,7 @@ function PlanScreen({ user }: { user: SessionUser }) {
           <StateNotice
             tone="danger"
             icon="offline"
-            title="The planner is offline"
+            title={/^The planner is offline/.test(state.res.message) ? "The planner is offline" : "No new plan this time"}
             live
             action={<Button variant="secondary" icon="refresh" onClick={() => void load("GET")}>Try again</Button>}
           >
