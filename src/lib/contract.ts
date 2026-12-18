@@ -245,3 +245,8 @@ export interface ShopDetails {
 //   JPG, PNG or WebP up to 3 MB (resize in the browser first, about 1600 px on the long side). A new photo replaces the old one.
 // - DELETE /api/vendor/images  JSON { target, menuItemId? } -> { ok }
 // Photos appear as AroundMeDish.imageUrl, AroundMeVendor.coverImageUrl and ShopDetails.coverImageUrl. null means "show the placeholder".
+
+// Email sign-in (a 6-digit code, no password). Routes:
+// - POST /api/auth/email/start  { email } -> { ok: true }   (sends the code; creates the account on first use)
+// - POST /api/auth/email/verify { email, code } -> SessionUser   (signed in; use nextPathFor(user) to go on)
+// Errors come as { error } with a plain sentence: show as-is. 429 means too many tries.
