@@ -93,3 +93,17 @@ describe("mustCall", () => {
     expect(r.finalText).toBe("c");
   });
 });
+
+describe("stopAfter", () => {
+  it("ends the run right after the named tool succeeds, with no extra model call", async () => {
+    const save: AgentTool<{ x: number }> = {
+      def: { name: "save", description: "", parameters: { type: "object" } },
+      args: z.object({ x: z.number() }),
+      run: async () => ({ saved: true }),
+    };
+    const client = fakeClient([{ toolCalls: [{ id: "1", name: "save", arguments: '{"x":1}' }] }, { content: "never asked for" }]);
+    const r = await runAgentLoop({ client, system: "s", messages: [], tools: [save], stopAfter: "save" });
+    expect(client.calls).toHaveLength(1);
+    expect(r.outcome).toBe("ok");
+  });
+});

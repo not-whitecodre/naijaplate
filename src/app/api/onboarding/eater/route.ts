@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { todayPlan } from "@/lib/agents/meal-service";
 import { z } from "zod";
 import { db, must } from "@/lib/db";
 import { fail, handle } from "@/lib/http";
@@ -20,6 +21,8 @@ const Body = z
   .refine((b) => b.homeCookSlots.every((s) => b.mealSlots.includes(s)), { message: "Home cooking meals must be meals you eat." });
 
 /** Save the eater's profile (create or update). The first plan is made by GET /api/plan/today. */
+export const maxDuration = 120;
+
 export const POST = handle(async (req: Request) => {
   const user = await getSessionUser();
   if (!user) return fail(401, "Sign in first.");
@@ -47,6 +50,14 @@ export const POST = handle(async (req: Request) => {
         updated_at: new Date().toISOString(),
       }),
   );
+  // First plan starts now, so it is usually ready when they reach /plan. Existing plans are kept as they are.
+  after(async () => {
+    try {
+      await todayPlan(user.userId, { trigger: "onboarding" });
+    } catch (e) {
+      console.error("[onboarding plan]", e);
+    }
+  });
   return NextResponse.json(await sessionUserById(user.userId));
 });
 

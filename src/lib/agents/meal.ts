@@ -7,7 +7,7 @@ import { runAgentLoop, type AgentStep, type AgentTool } from "../model/agent-loo
 import type { ModelClient } from "../model/types";
 import { checkFacts, openForSlot, type DraftMeal, type GateContext, type GateResult } from "../gate";
 import type { FoodGroup, MealSlot } from "../contract";
-import { MEAL_SYSTEM, mealUserPrompt, replanUserPrompt } from "./meal-prompt";
+import { MEAL_SYSTEM, optionsPrompt, mealUserPrompt, replanUserPrompt } from "./meal-prompt";
 
 const SAVE_REMINDER = "You have not saved the plan yet. Nothing is shown to the person until you call save_plan. Call check_facts if needed, then save_plan now.";
 const FINAL_STEP_HINT = "You are almost out of steps. Call save_plan now with your best plan that passed check_facts. If none passed within budget, save the closest valid one and explain in missing.";
@@ -203,13 +203,14 @@ export async function planDay(client: ModelClient, ctx: MealContext): Promise<Me
         content: mealUserPrompt({
           today: ctx.today, weekday: ctx.gate.weekday, areaName: ctx.areaName, budgetNgn: ctx.gate.budgetNgn,
           mealSlots: ctx.gate.mealSlots, homeCookSlots: ctx.gate.homeCookSlots, avoidTags: ctx.gate.avoidTags, activityLevel: ctx.activityLevel,
-        }),
+        }) + optionsPrompt(ctx.gate.mealSlots.map((slot) => optionsForSlot(ctx, slot))),
       },
     ],
     tools,
     maxSteps: 12,
     finalStepHint: FINAL_STEP_HINT,
     mustCall: { tool: "save_plan", reminder: SAVE_REMINDER },
+    stopAfter: "save_plan",
   });
   return { saved, steps: run.steps, model: run.model, tokens: run.tokens, ms: run.ms, revisions: Math.max(0, counters.checks - 1), finalText: run.finalText };
 }
@@ -251,13 +252,15 @@ export async function replanMeals(
             mealSlots: ctx.gate.mealSlots, homeCookSlots: ctx.gate.homeCookSlots, avoidTags: ctx.gate.avoidTags, activityLevel: ctx.activityLevel,
           }) +
           "\n\n" +
-          replanUserPrompt({ change: opts.change, slots: opts.slots, kept: opts.keptDescription, budgetLeftNgn: ctx.gate.budgetNgn - opts.keptCostNgn }),
+          replanUserPrompt({ change: opts.change, slots: opts.slots, kept: opts.keptDescription, budgetLeftNgn: ctx.gate.budgetNgn - opts.keptCostNgn }) +
+          optionsPrompt(opts.slots.map((slot) => optionsForSlot(ctx, slot))),
       },
     ],
     tools,
     maxSteps: 12,
     finalStepHint: FINAL_STEP_HINT,
     mustCall: { tool: "save_plan", reminder: SAVE_REMINDER },
+    stopAfter: "save_plan",
   });
   return { saved, steps: run.steps, model: run.model, tokens: run.tokens, ms: run.ms, revisions: Math.max(0, counters.checks - 1), finalText: run.finalText };
 }

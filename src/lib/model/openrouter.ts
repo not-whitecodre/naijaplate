@@ -12,6 +12,8 @@ export function openRouterClient(opts: { apiKey: string; model: string; timeoutM
       messages: req.messages.map(toWire),
       temperature: req.temperature ?? 0.3,
       max_tokens: req.maxTokens ?? 4000,
+      // Hidden reasoning roughly doubles the wait; a little is enough for these tasks.
+      reasoning: { effort: process.env.MODEL_REASONING_EFFORT ?? "low" },
     };
     if (req.tools?.length) {
       body.tools = req.tools.map((t) => ({

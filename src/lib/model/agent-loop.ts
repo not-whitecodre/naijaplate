@@ -38,6 +38,8 @@ export async function runAgentLoop(opts: {
   finalStepHint?: string;
   /** A tool that must succeed before the run may end. If the model stops early, it is reminded (at most twice). */
   mustCall?: { tool: string; reminder: string };
+  /** End the run as soon as this tool succeeds, without another model round for a closing sentence. */
+  stopAfter?: string;
 }): Promise<AgentRunResult> {
   const started = Date.now();
   const maxSteps = opts.maxSteps ?? 12;
@@ -84,6 +86,9 @@ export async function runAgentLoop(opts: {
       }
       steps.push({ tool: call.name, args, result, ok });
       messages.push({ role: "tool", toolCallId: call.id, content: JSON.stringify(result) });
+    }
+    if (opts.stopAfter && steps.some((st) => st.tool === opts.stopAfter && isSuccess(st.result))) {
+      return { outcome: "ok", finalText: null, steps, model, tokens, ms: Date.now() - started };
     }
   }
   return { outcome: "step_limit", finalText: null, steps, model, tokens, ms: Date.now() - started };
