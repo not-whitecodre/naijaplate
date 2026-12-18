@@ -34,6 +34,10 @@ export async function runAgentLoop(opts: {
   messages: ChatMessage[];
   tools: AgentTool<any>[]; // eslint-disable-line @typescript-eslint/no-explicit-any
   maxSteps?: number;
+  /** Said to the model when one round is left, so it can finish instead of running out. */
+  finalStepHint?: string;
+  /** A tool that must succeed before the run may end. If the model stops early, it is reminded (at most twice). */
+  mustCall?: { tool: string; reminder: string };
 }): Promise<AgentRunResult> {
   const started = Date.now();
   const maxSteps = opts.maxSteps ?? 12;
@@ -42,14 +46,23 @@ export async function runAgentLoop(opts: {
   const steps: AgentStep[] = [];
   let tokens = 0;
   let model = opts.client.model;
+  let reminders = 0;
 
   for (let turn = 0; turn <= maxSteps; turn++) {
+    if (opts.finalStepHint && turn === maxSteps) messages.push({ role: "user", content: opts.finalStepHint });
     const res = await opts.client.chat({ messages, tools: opts.tools.map((t) => t.def) });
     model = res.model;
     tokens += (res.usage?.inputTokens ?? 0) + (res.usage?.outputTokens ?? 0);
 
     if (!res.toolCalls.length) {
-      return { outcome: "ok", finalText: res.content, steps, model, tokens, ms: Date.now() - started };
+      const done = !opts.mustCall || steps.some((st) => st.tool === opts.mustCall!.tool && isSuccess(st.result));
+      if (done || reminders >= 2 || turn === maxSteps) {
+        return { outcome: "ok", finalText: res.content, steps, model, tokens, ms: Date.now() - started };
+      }
+      reminders++;
+      messages.push({ role: "assistant", content: res.content });
+      messages.push({ role: "user", content: opts.mustCall!.reminder });
+      continue;
     }
 
     messages.push({ role: "assistant", content: res.content, toolCalls: res.toolCalls });
@@ -74,6 +87,10 @@ export async function runAgentLoop(opts: {
     }
   }
   return { outcome: "step_limit", finalText: null, steps, model, tokens, ms: Date.now() - started };
+}
+
+function isSuccess(result: unknown): boolean {
+  return typeof result === "object" && result !== null && (result as { saved?: unknown }).saved === true;
 }
 
 /** One structured reply (single-shot mode and intake parsing), checked against a schema. */

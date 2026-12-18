@@ -187,7 +187,7 @@ type PlanRow = {
     confirm_with_vendor: boolean;
     position: number;
     vendors: { business_name: string } | null;
-    planned_items: { menu_item_id: string | null; recipe_id: string | null; display_name: string; price_ngn: number; groups: FoodGroup[] }[];
+    planned_items: { menu_item_id: string | null; recipe_id: string | null; display_name: string; price_ngn: number; groups: FoodGroup[]; menu_items: { portion: string | null } | null }[];
   }[];
 };
 
@@ -199,7 +199,7 @@ export async function currentPlan(userId: string, date: string = lagosToday()): 
     await db()
       .from("meal_plans")
       .select(
-        "plan_id, plan_date, budget_ngn, total_cost_ngn, groups_covered, balance_report_text, summary_text, missing_text, stretch_text, generated_by, created_at, planned_meals(slot, source, vendor_id, recipe_id, cost_ngn, reason_text, change_note, confirm_with_vendor, position, vendors(business_name), planned_items(menu_item_id, recipe_id, display_name, price_ngn, groups))",
+        "plan_id, plan_date, budget_ngn, total_cost_ngn, groups_covered, balance_report_text, summary_text, missing_text, stretch_text, generated_by, created_at, planned_meals(slot, source, vendor_id, recipe_id, cost_ngn, reason_text, change_note, confirm_with_vendor, position, vendors(business_name), planned_items(menu_item_id, recipe_id, display_name, price_ngn, groups, menu_items(portion)))",
       )
       .eq("user_id", userId)
       .eq("plan_date", date)
@@ -208,6 +208,8 @@ export async function currentPlan(userId: string, date: string = lagosToday()): 
   ) as unknown as PlanRow[];
   const p = rows[0];
   if (!p) return null;
+  const itemIds = p.planned_meals.flatMap((m) => m.planned_items.map((i) => i.menu_item_id)).filter((x): x is string => Boolean(x));
+  const live = new Map((itemIds.length ? await effectiveItems({ menuItemIds: itemIds }) : []).map((i) => [i.menuItemId, i.availableToday]));
   const meals: PlannedMeal[] = [...p.planned_meals]
     .sort((a, b) => SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot) || a.position - b.position)
     .map((m) => ({
@@ -216,7 +218,13 @@ export async function currentPlan(userId: string, date: string = lagosToday()): 
       vendorId: m.vendor_id,
       vendorName: m.vendors?.business_name ?? null,
       recipeId: m.recipe_id,
-      items: m.planned_items.map((i) => ({ name: i.display_name, priceNgn: i.price_ngn, groups: i.groups })),
+      items: m.planned_items.map((i) => ({
+        name: i.display_name,
+        priceNgn: i.price_ngn,
+        groups: i.groups,
+        portion: i.menu_items?.portion ?? null,
+        availableNow: i.menu_item_id ? (live.get(i.menu_item_id) ?? false) : true,
+      })),
       costNgn: m.cost_ngn,
       reason: m.reason_text ?? "",
       changeNote: m.change_note,

@@ -61,3 +61,35 @@ describe("generateObject", () => {
     expect(client.calls).toHaveLength(2);
   });
 });
+
+describe("finalStepHint", () => {
+  it("tells the model on the last round that it must finish", async () => {
+    const loop = { toolCalls: [{ id: "1", name: "add", arguments: '{"a":1,"b":1}' }] };
+    const client = fakeClient([loop, loop, { content: "saved" }]);
+    const r = await runAgentLoop({ client, system: "s", messages: [], tools: [add], maxSteps: 2, finalStepHint: "Finish now." });
+    expect(r.outcome).toBe("ok");
+    expect(client.calls[2].messages.at(-1)).toMatchObject({ role: "user", content: "Finish now." });
+    expect(client.calls[1].messages.some((m) => m.role === "user" && m.content === "Finish now.")).toBe(false);
+  });
+});
+
+describe("mustCall", () => {
+  const save: AgentTool<{ x: number }> = {
+    def: { name: "save", description: "", parameters: { type: "object" } },
+    args: z.object({ x: z.number() }),
+    run: async () => ({ saved: true }),
+  };
+  it("reminds the model when it stops without saving, then accepts the save", async () => {
+    const client = fakeClient([{ content: "Here is your plan in words." }, { toolCalls: [{ id: "1", name: "save", arguments: '{"x":1}' }] }, { content: "Saved." }]);
+    const r = await runAgentLoop({ client, system: "s", messages: [], tools: [save], mustCall: { tool: "save", reminder: "Call save." } });
+    expect(client.calls[1].messages.at(-1)).toMatchObject({ role: "user", content: "Call save." });
+    expect(r.steps.map((s) => s.tool)).toEqual(["save"]);
+    expect(r.finalText).toBe("Saved.");
+  });
+  it("gives up after two reminders", async () => {
+    const client = fakeClient([{ content: "a" }, { content: "b" }, { content: "c" }]);
+    const r = await runAgentLoop({ client, system: "s", messages: [], tools: [save], mustCall: { tool: "save", reminder: "Call save." } });
+    expect(client.calls).toHaveLength(3);
+    expect(r.finalText).toBe("c");
+  });
+});

@@ -9,6 +9,9 @@ import { checkFacts, openForSlot, type DraftMeal, type GateContext, type GateRes
 import type { FoodGroup, MealSlot } from "../contract";
 import { MEAL_SYSTEM, mealUserPrompt, replanUserPrompt } from "./meal-prompt";
 
+const SAVE_REMINDER = "You have not saved the plan yet. Nothing is shown to the person until you call save_plan. Call check_facts if needed, then save_plan now.";
+const FINAL_STEP_HINT = "You are almost out of steps. Call save_plan now with your best plan that passed check_facts. If none passed within budget, save the closest valid one and explain in missing.";
+
 export interface MealContext {
   gate: GateContext;
   today: string;
@@ -205,6 +208,8 @@ export async function planDay(client: ModelClient, ctx: MealContext): Promise<Me
     ],
     tools,
     maxSteps: 12,
+    finalStepHint: FINAL_STEP_HINT,
+    mustCall: { tool: "save_plan", reminder: SAVE_REMINDER },
   });
   return { saved, steps: run.steps, model: run.model, tokens: run.tokens, ms: run.ms, revisions: Math.max(0, counters.checks - 1), finalText: run.finalText };
 }
@@ -250,7 +255,9 @@ export async function replanMeals(
       },
     ],
     tools,
-    maxSteps: 8,
+    maxSteps: 12,
+    finalStepHint: FINAL_STEP_HINT,
+    mustCall: { tool: "save_plan", reminder: SAVE_REMINDER },
   });
   return { saved, steps: run.steps, model: run.model, tokens: run.tokens, ms: run.ms, revisions: Math.max(0, counters.checks - 1), finalText: run.finalText };
 }

@@ -11,7 +11,7 @@ export function openRouterClient(opts: { apiKey: string; model: string; timeoutM
       model: opts.model,
       messages: req.messages.map(toWire),
       temperature: req.temperature ?? 0.3,
-      max_tokens: req.maxTokens ?? 2000,
+      max_tokens: req.maxTokens ?? 4000,
     };
     if (req.tools?.length) {
       body.tools = req.tools.map((t) => ({

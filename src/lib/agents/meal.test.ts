@@ -96,8 +96,10 @@ describe("planDay", () => {
     expect(r.saved?.missing).toMatch(/Over budget/);
   });
 
-  it("saves nothing when the agent never calls save_plan", async () => {
-    const r = await planDay(fakeClient([{ content: "Here is a plan: jollof." }]), ctx());
+  it("reminds the agent twice to save, then saves nothing if it never does", async () => {
+    const client = fakeClient([{ content: "Here is a plan: jollof." }, { content: "Jollof." }, { content: "Jollof again." }]);
+    const r = await planDay(client, ctx());
+    expect(client.calls).toHaveLength(3);
     expect(r.saved).toBeNull();
   });
 });
