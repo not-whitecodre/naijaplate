@@ -118,3 +118,22 @@ body:has([data-tabbar]) {
     --tabbar: 0px;
   }
 }
+
+/* Marketing illustrations: gentle loops, off under reduced motion (see the kill switch above). */
+@keyframes np-steam {
+  0% { transform: translateY(4px) scaleX(1); opacity: 0; }
+  30% { opacity: 0.7; }
+  100% { transform: translateY(-18px) scaleX(1.3); opacity: 0; }
+}
+@keyframes np-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes np-pop {
+  0%, 70%, 100% { transform: scale(1); }
+  80% { transform: scale(1.12); }
+  90% { transform: scale(0.97); }
+}
+.np-steam { animation: np-steam 3.2s ease-out infinite; transform-box: fill-box; transform-origin: center bottom; }
+.np-float { animation: np-float 5s ease-in-out infinite; }
+.np-pop { animation: np-pop 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
