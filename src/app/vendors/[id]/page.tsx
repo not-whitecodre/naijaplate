@@ -10,10 +10,11 @@ export const metadata: Metadata = { title: "Vendor" };
 // shell under Cache Components; the data comes from GET /api/vendors/[id].
 export default function VendorPage() {
   return (
-    <AppShell width="medium">
-      <Suspense fallback={<LoadingCard label="Loading the menu" />}>
+    // The shell reads the URL (usePathname), which on a dynamic route must sit inside Suspense.
+    <Suspense fallback={<LoadingCard label="Loading the menu" />}>
+      <AppShell width="medium">
         <VendorDetailView />
-      </Suspense>
-    </AppShell>
+      </AppShell>
+    </Suspense>
   );
 }
