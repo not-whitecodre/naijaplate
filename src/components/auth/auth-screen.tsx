@@ -9,8 +9,7 @@ import { Wordmark } from "@/components/brand";
 import { cx } from "@/components/cx";
 import { Icon, type IconName } from "@/components/icons";
 import { canVisit, nextLabelFor, nextPathFor, postJson, useSession } from "@/components/session";
-import { IlorinNetwork } from "@/components/site/ilorin-network";
-import { buttonClass } from "@/components/ui/button";
+import { SigninArt, SignupArt } from "./auth-art";
 import { CodeStep } from "./code-step";
 import { SampleAccountsDialog } from "./sample-accounts";
 
@@ -41,6 +40,41 @@ function GoogleG() {
   );
 }
 
+/** Compact buttons for these pages: 44 px on phones (touch), 40 px on laptops, 14 px text. */
+const COMPACT = "inline-flex h-11 items-center justify-center gap-2 rounded-control px-4 text-sm font-medium whitespace-nowrap lg:h-10";
+
+function SignedInCard({ user, next, mode }: { user: SessionUser; next: string | null; mode: Mode }) {
+  const [busy, setBusy] = useState(false);
+  async function signOut() {
+    setBusy(true);
+    try {
+      await fetch("/api/auth/signout", { method: "POST" });
+      localStorage.removeItem("np-last-plan");
+      toast("Signed out.");
+    } catch {}
+    window.location.reload();
+  }
+  return (
+    <div className="flex flex-col gap-3 rounded-card border border-primary/20 bg-primary-tint p-4">
+      <p className="flex items-start gap-2 text-[15px]">
+        <Icon name="check" className="mt-0.5 shrink-0 text-primary" />
+        <span>
+          You&apos;re signed in as <span className="font-medium break-words">{user.displayName}</span>.
+          {mode === "signup" && " To create a different account, sign out first."}
+        </span>
+      </p>
+      <Link href={next && canVisit(user, next) ? next : nextPathFor(user)} className={cx(COMPACT, "w-full bg-primary text-white hover:bg-primary-strong")}>
+        {nextLabelFor(user)}
+        <Icon name="arrow-right" size={16} />
+      </Link>
+      <button type="button" onClick={() => void signOut()} disabled={busy} className={cx(COMPACT, "w-full border border-line-strong bg-surface text-ink hover:border-primary disabled:opacity-60")}>
+        <Icon name="logout" size={16} />
+        {busy ? "Signing out…" : "Sign out to use another account"}
+      </button>
+    </div>
+  );
+}
+
 const GOALS: { as: As; icon: IconName; title: string; detail: string }[] = [
   { as: "eater", icon: "plate", title: "I want to eat well", detail: "A daily meal plan from vendors near you" },
   { as: "vendor", icon: "store", title: "I sell food", detail: "Put your menu in front of people nearby" },
@@ -54,13 +88,13 @@ function GoalChoice({ onPick }: { onPick: (as: As) => void }) {
           <button
             type="button"
             onClick={() => onPick(g.as)}
-            className="flex w-full items-center gap-4 rounded-card border border-line bg-surface p-4 text-left whitespace-normal transition-colors hover:border-primary active:border-primary"
+            className="flex w-full items-center gap-3 rounded-card border border-line bg-surface p-3.5 text-left whitespace-normal transition-colors hover:border-primary active:border-primary"
           >
-            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-tint text-primary">
-              <Icon name={g.icon} size={22} />
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-tint text-primary">
+              <Icon name={g.icon} size={20} />
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className="font-medium">{g.title}</span>
+              <span className="text-[15px] font-medium">{g.title}</span>
               <span className="text-sm text-muted">{g.detail}</span>
             </span>
             <Icon name="arrow-right" className="text-muted" />
@@ -107,8 +141,8 @@ function AuthCard({ mode, as, next, onDone }: { mode: Mode; as: As | null; next:
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <a href={googleHref} className={buttonClass({ variant: "secondary", size: "lg", block: true, className: "gap-3 whitespace-nowrap" })}>
+    <div className="flex flex-col gap-3">
+      <a href={googleHref} className={cx(COMPACT, "w-full gap-2.5 border border-line-strong bg-surface text-ink hover:border-primary")}>
         <GoogleG />
         Continue with Google
       </a>
@@ -119,7 +153,7 @@ function AuthCard({ mode, as, next, onDone }: { mode: Mode; as: As | null; next:
       </div>
       <form onSubmit={(e) => void send(e)} className="flex flex-col gap-3" noValidate>
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium">Email</span>
+          <span className="text-[13px] font-medium">Email</span>
           <input
             type="email"
             required
@@ -130,7 +164,7 @@ function AuthCard({ mode, as, next, onDone }: { mode: Mode; as: As | null; next:
             placeholder="you@example.com"
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? "email-error" : undefined}
-            className="min-h-12 rounded-control border border-line-strong bg-surface px-4 text-base placeholder:text-muted/70 focus:border-primary focus:ring-3 focus:ring-primary/20 focus:outline-none"
+            className="h-11 rounded-control border border-line-strong bg-surface px-3.5 text-base lg:h-10 lg:text-sm placeholder:text-muted/70 focus:border-primary focus:ring-3 focus:ring-primary/20 focus:outline-none"
           />
         </label>
         {error && (
@@ -141,7 +175,7 @@ function AuthCard({ mode, as, next, onDone }: { mode: Mode; as: As | null; next:
         <button
           type="submit"
           disabled={busy || !email.trim()}
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-control bg-ink px-5 font-medium whitespace-nowrap text-white hover:bg-ink/90 disabled:opacity-50"
+          className={cx(COMPACT, "w-full bg-ink text-white hover:bg-ink/90 disabled:opacity-50")}
         >
           {busy ? "Sending the code…" : "Continue with email"}
         </button>
@@ -187,14 +221,14 @@ export function AuthScreen({ mode }: { mode: Mode }) {
         </header>
 
         <main className="flex flex-1 flex-col items-center justify-center px-5 py-8 lg:py-4">
-          <div className="flex w-full max-w-[400px] flex-col gap-6">
+          <div className="flex w-full max-w-[360px] flex-col gap-5">
             <div className="flex flex-col gap-2 text-center">
               <h1 className="text-[30px] leading-tight font-semibold lg:text-[clamp(28px,4.4svh,36px)]">
                 {mode === "signin" ? "Welcome back" : "Create your account"}
               </h1>
               <p className="text-[16px] text-muted">
                 {mode === "signin"
-                  ? "Sign in to your meal plan or your shop."
+                  ? "Pick up where you left off: today's plan or your shop."
                   : choosing
                     ? "First, what brings you to NaijaPlate?"
                     : "Free to use. One tap with Google, or a code by email."}
@@ -209,22 +243,11 @@ export function AuthScreen({ mode }: { mode: Mode }) {
             )}
 
             {signedIn ? (
-              <div className="flex flex-col gap-4 rounded-card border border-primary/20 bg-primary-tint p-5">
-                <p className="flex items-center gap-2 text-[15px]">
-                  <Icon name="check" className="shrink-0 text-primary" />
-                  <span>
-                    You&apos;re signed in as <span className="font-medium">{signedIn.displayName}</span>
-                  </span>
-                </p>
-                <Link href={next && canVisit(signedIn, next) ? next : nextPathFor(signedIn)} className={buttonClass({ size: "lg", block: true, className: "whitespace-nowrap" })}>
-                  {nextLabelFor(signedIn)}
-                  <Icon name="arrow-right" />
-                </Link>
-              </div>
+              <SignedInCard user={signedIn} next={next} mode={mode} />
             ) : choosing ? (
               <GoalChoice onPick={setAs} />
             ) : (
-              <div className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5 shadow-[0_24px_48px_-36px_rgba(15,27,51,.45)] sm:p-6">
+              <div className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 shadow-[0_24px_48px_-36px_rgba(15,27,51,.45)] sm:p-5">
                 {mode === "signup" && goal && (
                   <div className="flex items-center justify-between gap-3 rounded-control bg-canvas py-1 pr-1 pl-3 text-sm">
                     <span className="flex min-w-0 items-center gap-2">
@@ -279,15 +302,19 @@ export function AuthScreen({ mode }: { mode: Mode }) {
         </main>
       </div>
 
-      <aside aria-hidden className={cx("relative hidden overflow-hidden rounded-[28px] bg-[#0b1530] lg:flex lg:flex-col")}>
-        <div className="flex flex-1 items-center justify-center p-8">
-          <div className="w-full max-w-[min(560px,70svh)]">
-            <IlorinNetwork />
-          </div>
+      <aside aria-hidden className={cx("relative hidden overflow-hidden rounded-[28px] lg:flex lg:flex-col", mode === "signin" ? "bg-[#0f1b33]" : "bg-[#e6b452]")}>
+        <div className="flex flex-col gap-2 px-10 pt-10">
+          <p className={cx("text-[clamp(20px,3svh,26px)] leading-snug font-semibold", mode === "signin" ? "text-white" : "text-ink")}>
+            {mode === "signin" ? "Your table is set." : "Bring your stall online."}
+          </p>
+          <p className={cx("max-w-md text-[15px]", mode === "signin" ? "text-white/70" : "text-ink/75")}>
+            {mode === "signin"
+              ? "Today's plan, your shop and your settings are where you left them."
+              : "Eat well on a budget, or put your menu in front of people nearby. Free to use."}
+          </p>
         </div>
-        <div className="flex flex-col gap-1.5 px-10 pb-10 text-white">
-          <p className="text-[clamp(20px,3svh,26px)] leading-snug font-semibold">Lunch moves when the jollof runs out.</p>
-          <p className="max-w-md text-[15px] text-white/70">Vendors mark dishes sold out; plans nearby find the next best plate. Sample vendors around Ilorin.</p>
+        <div className="flex min-h-0 flex-1 items-end justify-center px-10 pb-8">
+          <div className="w-full max-w-[min(440px,58svh)]">{mode === "signin" ? <SigninArt /> : <SignupArt />}</div>
         </div>
       </aside>
 

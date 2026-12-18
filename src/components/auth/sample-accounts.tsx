@@ -54,20 +54,20 @@ export function SampleAccountsDialog({ onClose, onEnter }: { onClose: () => void
                   type="button"
                   onClick={() => void enter(u.userId)}
                   disabled={busy !== null}
-                  className="flex min-h-14 w-full items-center gap-3 rounded-control px-2 py-2 text-left hover:bg-canvas disabled:opacity-60"
+                  className="flex min-h-12 w-full items-center gap-3 rounded-control px-2 py-1.5 text-left hover:bg-canvas disabled:opacity-60"
                 >
-                  <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-tint font-semibold text-primary">
+                  <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-tint text-sm font-semibold text-primary">
                     {u.displayName.charAt(0)}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate font-medium">{u.displayName.replace(/\s*\(sample\)\s*$/i, "")}</span>
+                    <span className="truncate text-[15px] font-medium">{u.displayName.replace(/\s*\(sample\)\s*$/i, "")}</span>
                     <span className="truncate text-[13px] text-muted">{u.blurb}</span>
                   </span>
                   <span
-                    className={`grid size-9 shrink-0 place-items-center rounded-full ${seller ? "bg-warn-tint text-warn" : "bg-ok-tint text-ok"}`}
+                    className={`grid size-8 shrink-0 place-items-center rounded-full ${seller ? "bg-warn-tint text-warn" : "bg-ok-tint text-ok"}`}
                     title={seller ? "Sells food" : "Plans meals"}
                   >
-                    <Icon name={busy === u.userId ? "refresh" : seller ? "store" : "plate"} size={18} className={busy === u.userId ? "animate-spin motion-reduce:animate-none" : ""} />
+                    <Icon name={busy === u.userId ? "refresh" : seller ? "store" : "plate"} size={16} className={busy === u.userId ? "animate-spin motion-reduce:animate-none" : ""} />
                     <span className="sr-only">{seller ? "sells food" : "plans meals"}</span>
                   </span>
                 </button>
