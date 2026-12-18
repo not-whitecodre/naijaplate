@@ -19,11 +19,12 @@ export function BrandMark({ size = 32, className }: { size?: number; className?:
   );
 }
 
-export function Wordmark({ className }: { className?: string }) {
+export function Wordmark({ className, compact }: { className?: string; compact?: boolean }) {
   return (
     <span className={cx("inline-flex items-center gap-2", className)}>
       <BrandMark />
-      <span className="font-display text-lg font-bold tracking-tight">
+      {/* compact: below 360px only the mark shows, to leave room in the header */}
+      <span className={cx("font-display text-lg font-bold tracking-tight", compact && "hidden min-[360px]:inline")}>
         Naija<span className="text-primary">Plate</span>
       </span>
     </span>
@@ -35,10 +36,10 @@ export function AppHeader({ role, right }: { role?: Role; right?: React.ReactNod
   return (
     <header className="sticky top-0 z-10 border-b border-line bg-canvas/90 backdrop-blur supports-[backdrop-filter]:bg-canvas/75">
       <div className="mx-auto flex h-16 w-full max-w-xl items-center justify-between gap-3 px-5">
-        <Link href="/" className="rounded-lg" aria-label="NaijaPlate home">
-          <Wordmark />
+        <Link href="/" className="shrink-0 rounded-lg" aria-label="NaijaPlate home">
+          <Wordmark compact />
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-1.5">
           {role && <RoleLabel role={role} />}
           {right}
         </div>

@@ -7,10 +7,10 @@ import { Icon, type IconName } from "@/components/icons";
 */
 
 const NODES: { x: number; y: number; icon: IconName; label: string; tone: "ok" | "warn" | "plain" }[] = [
-  { x: 16, y: 20, icon: "store", label: "Open now", tone: "ok" },
-  { x: 84, y: 16, icon: "store", label: "Same area", tone: "plain" },
-  { x: 88, y: 70, icon: "store", label: "10 min walk", tone: "plain" },
-  { x: 14, y: 76, icon: "store", label: "Approximate", tone: "warn" },
+  { x: 21, y: 20, icon: "store", label: "Open now", tone: "ok" },
+  { x: 79, y: 14, icon: "store", label: "Same area", tone: "plain" },
+  { x: 80, y: 72, icon: "store", label: "10 min walk", tone: "plain" },
+  { x: 21, y: 74, icon: "store", label: "Approximate", tone: "warn" },
   { x: 52, y: 92, icon: "home", label: "Cook at home", tone: "plain" },
 ];
 
@@ -22,7 +22,7 @@ const chip = {
 
 export function NetworkIllustration() {
   return (
-    <div aria-hidden className="relative mx-auto aspect-[5/4] w-full max-w-md select-none">
+    <div aria-hidden className="relative mx-auto aspect-[5/4] w-full max-w-md overflow-x-clip select-none">
       <svg viewBox="0 0 100 80" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
         {NODES.map((n) => (
           <line

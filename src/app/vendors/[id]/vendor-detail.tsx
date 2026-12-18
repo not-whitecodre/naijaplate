@@ -89,7 +89,7 @@ function Detail({ id }: { id: string }) {
           <p className="flex items-start gap-3">
             <Icon name="clock" className="mt-0.5 text-muted" />
             <span className="tabular-nums">
-              Opens {v.openFrom} to {v.openTo}
+              Open {v.openFrom} to {v.openTo}
             </span>
           </p>
         )}
