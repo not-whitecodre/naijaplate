@@ -115,7 +115,7 @@ export const ibrahimPlan: MealPlan = {
 export const planResponses = {
   ok: { status: "ok", plan: tundePlan },
   honestLimit: { status: "ok", plan: ibrahimPlan },
-  offline: { status: "offline", message: "No model is reachable right now." },
+  offline: { status: "offline", message: "No model is reachable right now.", lastPlan: null },
   noProfile: { status: "no_profile" },
 } satisfies Record<string, PlanResponse>;
 

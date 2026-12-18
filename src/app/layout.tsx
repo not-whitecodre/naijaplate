@@ -15,6 +15,7 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://naijaplate.vercel.app"),
   title: {
     default: "NaijaPlate",
     template: "%s · NaijaPlate",
