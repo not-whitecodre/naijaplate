@@ -1,0 +1,81 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { LegalPage } from "@/components/site/legal";
+
+export const metadata: Metadata = {
+  title: "Terms",
+  description: "The plain-language terms for using NaijaPlate.",
+};
+
+export default function TermsPage() {
+  return (
+    <LegalPage
+      title="Terms"
+      updated="19 December 2026"
+      intro="By using NaijaPlate you agree to these terms. They are short on purpose."
+    >
+      <section>
+        <h2>What NaijaPlate is</h2>
+        <p>
+          NaijaPlate is a free service, built at the Kwara AI Summit 2.0 AI Hackathon, that plans meals from food vendors in Ilorin and helps vendors keep
+          their menus up to date. It is a new project and may change or stop.
+        </p>
+      </section>
+
+      <section>
+        <h2>Not medical advice</h2>
+        <p>
+          Plans and answers are general healthy-eating guidance based on Nigeria&apos;s national food guide. They are not medical or dietary advice for your
+          situation. If you have a health condition, follow your doctor.
+        </p>
+        <p>
+          <strong>Allergies:</strong> the app leaves out the foods you tell it you avoid, using what vendors told us about their dishes. Always check with the
+          vendor before eating.
+        </p>
+      </section>
+
+      <section>
+        <h2>Prices and availability</h2>
+        <p>
+          Prices, menus and opening hours come from vendors and can be wrong or out of date. The price you pay is the one the vendor asks for. Walking times
+          are rough estimates.
+        </p>
+      </section>
+
+      <section>
+        <h2>AI can be wrong</h2>
+        <p>
+          The meal and vendor agents use an AI model. Plain code checks prices, budgets, sold-out dishes and the foods you avoid, but the words the AI writes can
+          still be wrong. If the AI can&apos;t be reached, the app says so and does not make up a plan.
+        </p>
+      </section>
+
+      <section>
+        <h2>If you sell food</h2>
+        <ul>
+          <li>Only list food you actually sell, at the prices you actually charge.</li>
+          <li>Keep your menu true: switch a dish off when it sells out.</li>
+          <li>Your shop details and menu are public.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Fair use</h2>
+        <p>Don&apos;t misuse the service, try to break it, or use it to mislead people. We may remove listings or accounts that do.</p>
+      </section>
+
+      <section>
+        <h2>Sample data</h2>
+        <p>The sample vendors, menus, prices and sample accounts are fictional. They are there so anyone can try NaijaPlate.</p>
+      </section>
+
+      <section>
+        <h2>Contact</h2>
+        <p>
+          Questions about these terms or about your data: <Link href="/about#contact">contact us</Link>. Read how we handle your data in the{" "}
+          <Link href="/privacy">privacy notice</Link>.
+        </p>
+      </section>
+    </LegalPage>
+  );
+}
