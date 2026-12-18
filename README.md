@@ -8,24 +8,28 @@ Live: https://naijaplate.vercel.app
 
 ## What it does
 
-- **Vendors** (canteens, street kitchens) never fill in forms. They type their menu in plain words, in English or Pidgin. An AI agent reads it back ("I understood: Jollof rice, ₦500...") and asks a Yes or No question when a dish could hide a food someone avoids (for example fish in egusi soup). Nothing is saved until the vendor taps Yes. After that they only answer one-tap questions such as "Do you still have jollof rice today?", and can mark a dish sold out.
-- **Eaters** sign in with Google once and tell the app their area, daily budget, meals and foods they avoid. A second AI agent plans their day from open vendors near them (and simple home cooking), within budget, and explains every meal in plain words. If the budget cannot buy a balanced day, it says what is missing and what a little more money would fix.
-- **When something changes** (a vendor sells out), the agent re-plans only the affected meal and says why.
+- **Vendors** (canteens, street kitchens, grill stands, fruit stalls) sign in with Google or an email code and set up a shop in a few short steps: a business name, the shop's spot on a map (use my location, or search and drag a pin; nearby landmarks are suggested and the area is worked out from the pin), opening days and hours, and the menu. The menu is a listing: a card per dish with a photo, price, portion, a short description and ingredients. They can also paste a list in plain words (English or Pidgin). An AI agent reads it back ("I understood: Jollof rice, ₦1,000...") and asks a Yes or No question when a dish could hide a food someone avoids (for example fish in egusi soup). Nothing is saved until the vendor confirms. After that they answer one-tap questions such as "Do you still have jollof rice today?", mark a dish sold out, and edit prices, dishes, photos and shop details.
+- **Eaters** sign in once and tell the app their area, daily budget, meals and foods they avoid. A second AI agent plans their day from open vendors near them (and simple home cooking), within budget, and explains every meal in plain words. If the budget cannot buy a balanced day, it says what is missing and what a little more money would fix.
+- **When something changes** (a vendor sells out, removes a dish or changes a price), the agent re-plans only the affected meal and says why.
 - **Questions**: the eater can ask "why no fruit?" or "swap the fish". Answers come from the saved plan. Swaps go through the same checks as a normal plan.
+- **The public market** (no sign-in) shows open vendors with photos, dishes, prices, descriptions, ingredients and a map, so people can look before they join.
 
-Visitors can also open a **sample account** without signing in. Vendors, prices and the sample accounts are fictional sample data. This is general healthy-eating guidance, not medical advice.
+Visitors can also open a **sample account** without signing in. The seeded vendors, prices and sample accounts are fictional sample data and are labelled as such. This is general healthy-eating guidance, not medical advice.
 
 ## How the AI is used, and where the code has the final word
 
-- The AI agents decide what a balanced meal is (using the FAO food-based dietary guidelines for Nigeria and the WHO healthy diet fact sheet) and write the explanations. Model: `anthropic/claude-haiku-5.5` through OpenRouter, behind one swappable model client (`src/lib/model/`).
+- The AI agents decide what a balanced meal is (using the FAO food-based dietary guidelines for Nigeria and the WHO healthy diet fact sheet) and write the explanations. Model: `anthropic/claude-haiku-5.5` through OpenRouter, behind one swappable model client (`src/lib/model/`). A second provider, Google's Gemini (`gemini-3.5-flash-lite` through its OpenAI-compatible endpoint), can be the main model or an automatic backup when OpenRouter is unreachable (`MODEL_PROVIDER`, `MODEL_FALLBACK_PROVIDER`).
 - Plain code checks facts and never trusts the model for them (`src/lib/gate.ts`): that a vendor and dish exist and belong together, are open and available now, are served at that meal, avoid the person's foods, and fit the budget. Prices and names are copied from the database, never from model text. A plan that fails the checks is not saved.
 - There is deliberately **no rules-based fallback planner**. If the model is offline, the app says so and keeps the last plan.
-- Names, landmarks and coordinates of eaters are never sent to the model.
+- Names, landmarks and coordinates of eaters are never sent to the model. A shop's pin is public once a vendor sets it (the app says so where they set it).
+- One shared model budget serves everyone, so all agent runs are capped per hour, and each person is limited per ten minutes (counted in the database).
 - Text typed by vendors and eaters is treated as data, not instructions (tested with an injection line).
 
 ## Stack
 
-Next.js 16 (App Router), React 19, TypeScript, Tailwind 4, Supabase (Postgres and Google sign-in), OpenRouter, Vercel. Tests: vitest.
+Next.js 16 (App Router), React 19, TypeScript, Tailwind 4, Supabase (Postgres, Google and email-code sign-in, Storage for photos), OpenRouter and Google Gemini for the models, Vercel for hosting. Tests: vitest (45 tests).
+
+Open-source code and services used besides the frameworks: [Leaflet](https://leafletjs.com) (BSD-2) for the map, map tiles and place data from [OpenStreetMap](https://www.openstreetmap.org/copyright) (© OpenStreetMap contributors, ODbL), place search and nearby landmarks through the public [Photon](https://photon.komoot.io) geocoder (OpenStreetMap data), Space Grotesk and Inter fonts (SIL Open Font License 1.1). The icons and illustrations are drawn for this project.
 
 ## Run it
 
@@ -36,7 +40,9 @@ npm run dev
 npm test && npm run lint
 ```
 
-Database: run `supabase/migrations/*.sql` in order, then `supabase/seed.sql` (sample data), in the Supabase SQL editor.
+Database: run `supabase/migrations/*.sql` in order (0001 to 0004), then `supabase/seed.sql` (sample data), in the Supabase SQL editor. Photos need a public Supabase Storage bucket (name in `SUPABASE_STORAGE_BUCKET`, default `naijaplate-images`). Optional: `npx tsx --env-file=.env.local scripts/upload-dish-images.mts <folder>` sets catalogue dish photos from files named by dish id.
+
+Settings (names only, see `.env.example`): `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_PUBLISHABLE_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `MODEL_PROVIDER`, `MODEL_FALLBACK_PROVIDER`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `SUPABASE_STORAGE_BUCKET`. Google sign-in is switched on in Supabase Auth. Email-code sign-in needs email sending set up in Supabase.
 
 ## How this was built (disclosure)
 
@@ -47,11 +53,15 @@ Two AI tools were involved, and they are separate:
 
 The full record of what I asked, what the agents produced, how I checked it, what failed and what I decided or fixed myself is in [`AGENT-LOG.md`](./AGENT-LOG.md). Planning documents were also written with Claude Code before the event (entry 0 in the log).
 
-Checks: unit tests run against a fake model (including the facts gate, which was mutation-checked); the agents were also run against the real model on the planning pack's test inputs, and the results are in the log, including the failures.
+Checks: 45 unit tests run against a fake model (including the facts gate, which was mutation-checked); the agents were also run against the real model on the planning pack's test inputs, and the results are in the log, including the failures.
 
 ## Known limits
 
 - Meal windows (breakfast 06:00 to 11:00, lunch 11:00 to 16:00, dinner 16:00 to 22:00) are an assumption.
 - Food groups, not calories or nutrients.
-- Areas, not exact locations or maps.
-- Sample data covers Ilorin only.
+- Ilorin only. Walking time between the six areas is approximate, and a shop's area is the nearest of six area centres to its pin.
+- Prices on the sample vendors are illustrative. Real vendors set their own, and the app asks them to confirm when a price is old.
+- A dish's avoid-tags (fish, egg, meat, milk, groundnut) are suggested by the agent and confirmed by the vendor, so an allergy still needs a word with the vendor. The app says so on dish pages.
+- The backup model (Gemini Flash-Lite) writes plans that are less balanced than the main model's, and it is slower. It is a backup.
+- Place search and landmarks depend on the free public OpenStreetMap services. If they are down, a vendor can still choose an area by hand.
+- Rate limits for sign-in codes and place search are per server instance, so they are soft. The limits that protect the model budget are counted in the database.
