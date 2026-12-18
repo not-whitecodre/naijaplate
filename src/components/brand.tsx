@@ -32,20 +32,20 @@ export function Wordmark({ className, compact }: { className?: string; compact?:
 }
 
 /** Top bar for signed-in screens. Shows which side you are on. */
-export function AppHeader({ role, right }: { role?: Role; right?: React.ReactNode }) {
+export function AppHeader({ role, right, width = "max-w-xl" }: { role?: Role; right?: React.ReactNode; width?: string }) {
   return (
     <header className="sticky top-0 z-10 border-b border-line bg-canvas/90 backdrop-blur supports-[backdrop-filter]:bg-canvas/75">
-      <div className="mx-auto flex h-16 w-full max-w-xl items-center justify-between gap-3 px-5">
+      <div className={cx("mx-auto flex h-16 w-full items-center justify-between gap-3 px-5", width)}>
         <Link href="/" className="inline-flex min-h-11 items-center shrink-0 rounded-lg" aria-label="NaijaPlate home">
           <Wordmark compact />
         </Link>
         <div className="flex min-w-0 items-center gap-1.5">
           {(role === "eater" || role === "vendor") && (
             <span
-              className={cx("grid size-9 place-items-center rounded-full", role === "vendor" ? "bg-warn-tint text-warn" : "bg-primary-tint text-primary")}
+              className={cx("inline-flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-full sm:px-3", role === "vendor" ? "bg-warn-tint text-warn" : "bg-primary-tint text-primary")}
             >
               <Icon name={role === "vendor" ? "store" : "plate"} size={18} />
-              <span className="sr-only">{role === "vendor" ? "Your shop" : "Your meals"}</span>
+              <span className="sr-only sm:not-sr-only sm:text-sm sm:font-medium">{role === "vendor" ? "Shop" : "Meals"}</span>
             </span>
           )}
           {right}

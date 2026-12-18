@@ -18,10 +18,13 @@ import { LoadingCard } from "@/components/ui/skeleton";
 export function RequireSession({
   children,
   allow,
+  fallback,
 }: {
   children: (user: SessionUser) => ReactNode;
   /** Return true to let this user stay on this page. Default: only if this page is where they belong. */
   allow?: (user: SessionUser) => boolean;
+  /** What to show while checking; defaults to a generic loading card. */
+  fallback?: ReactNode;
 }) {
   const { state, refresh } = useSession();
   const router = useRouter();
@@ -51,6 +54,6 @@ export function RequireSession({
     );
   }
 
-  if (!user || !allowed) return <LoadingCard label="Loading" />;
+  if (!user || !allowed) return <>{fallback ?? <LoadingCard label="Loading" />}</>;
   return <>{children(user)}</>;
 }

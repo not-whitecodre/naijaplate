@@ -4,6 +4,7 @@ import { Icon } from "@/components/icons";
 import { OpenBadge, SampleDataTag } from "@/components/ui/badge";
 import { formatNaira } from "@/components/ui/price";
 import { VendorCover } from "@/components/vendor-photo";
+import { hoursLabel, timeLabel } from "@/components/hours";
 
 /** Photo-first vendor card for the market: cover, name, open now, area, three dishes. */
 export function MarketCard({ vendor }: { vendor: MarketVendor }) {
@@ -11,10 +12,10 @@ export function MarketCard({ vendor }: { vendor: MarketVendor }) {
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface transition-[border-color,box-shadow] has-[a:hover]:border-primary/40 has-[a:hover]:shadow-[0_18px_40px_-28px_rgba(15,27,51,.5)]">
       <div className="relative">
-        <VendorCover url={vendor.coverImageUrl} type={vendor.vendorType} name={vendor.businessName} className="aspect-[16/10] w-full" />
+        <VendorCover url={vendor.coverImageUrl} type={vendor.vendorType} seed={vendor.vendorId} name={vendor.businessName} className="aspect-[16/10] w-full" />
         <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
           <span className="rounded-full bg-surface/95 shadow-sm">
-            <OpenBadge open={vendor.openNow} />
+            <OpenBadge open={vendor.openNow} opensAt={vendor.openFrom ? timeLabel(vendor.openFrom) : null} />
           </span>
           {vendor.isSample && (
             <span className="rounded-full bg-surface/95 shadow-sm">
@@ -25,14 +26,13 @@ export function MarketCard({ vendor }: { vendor: MarketVendor }) {
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
         <div className="flex flex-col gap-0.5">
-          <h3 className="text-lg leading-tight font-semibold">
+          <h3 className="line-clamp-2 min-h-[2lh] text-lg leading-tight font-semibold">
             <Link href={`/vendors/${encodeURIComponent(vendor.vendorId)}`} className="after:absolute after:inset-0">
               {vendor.businessName}
             </Link>
           </h3>
-          <p className="text-sm text-muted first-letter:uppercase">
-            {vendor.vendorType} · {vendor.areaName}
-            {vendor.openFrom && vendor.openTo ? ` · ${vendor.openFrom} to ${vendor.openTo}` : ""}
+          <p className="truncate text-sm text-muted first-letter:uppercase">
+            {[vendor.vendorType === "other" ? null : vendor.vendorType, vendor.areaName, hoursLabel(vendor.openFrom, vendor.openTo)].filter(Boolean).join(" · ")}
           </p>
         </div>
         {dishes.length > 0 && (

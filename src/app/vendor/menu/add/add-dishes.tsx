@@ -101,7 +101,7 @@ function Add({ user }: { user: SessionUser }) {
   }
 
   const heading = (t: string) => (
-    <h1 ref={headingRef} tabIndex={-1} className="text-[28px] leading-[1.15] font-medium focus:outline-none">
+    <h1 ref={headingRef} tabIndex={-1} className="w-full text-[28px] leading-[1.15] font-medium text-pretty focus:outline-none">
       {t}
     </h1>
   );

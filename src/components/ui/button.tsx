@@ -7,15 +7,15 @@ export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control font-medium transition-colors duration-150 select-none disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control font-medium transition-colors duration-150 select-none disabled:cursor-not-allowed";
 
 const variants: Record<ButtonVariant, string> = {
   primary:
-    "bg-primary text-white hover:bg-primary-strong active:bg-primary-strong",
+    "bg-primary text-white hover:bg-primary-strong active:bg-primary-strong disabled:bg-line disabled:text-muted disabled:shadow-none",
   secondary:
-    "border border-line bg-surface text-ink hover:border-primary hover:text-primary active:bg-primary-tint",
-  ghost: "text-primary hover:bg-primary-tint active:bg-primary-tint",
-  danger: "border border-danger/30 bg-danger-tint text-danger hover:border-danger",
+    "border border-line bg-surface text-ink hover:border-primary hover:text-primary active:bg-primary-tint disabled:opacity-50 disabled:hover:border-line disabled:hover:text-ink",
+  ghost: "text-primary hover:bg-primary-tint active:bg-primary-tint disabled:opacity-50",
+  danger: "border border-danger/30 bg-danger-tint text-danger hover:border-danger disabled:opacity-50",
 };
 
 // 52px for ordinary actions, 56px for the main action on a screen.

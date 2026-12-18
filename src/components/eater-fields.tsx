@@ -5,6 +5,7 @@
   onboarding steps and the profile screen.
 */
 
+import { Icon } from "@/components/icons";
 import type { Area, AvoidTag, EaterOnboarding, MealSlot } from "@/lib/contract";
 import { cx } from "@/components/cx";
 import { SLOTS } from "@/components/plan";
@@ -45,17 +46,47 @@ export function budgetError(text: string) {
     : undefined;
 }
 
-export function AreaPicker({ areas, value, onChange }: { areas: Area[]; value: string | null; onChange: (id: string) => void }) {
+/** Compact area tiles: name, and a quiet second line when we know how many vendors are there. */
+export function AreaPicker({
+  areas,
+  value,
+  onChange,
+  counts,
+}: {
+  areas: Area[];
+  value: string | null;
+  onChange: (id: string) => void;
+  counts?: Record<string, number>;
+}) {
   return (
     <fieldset>
       <legend className="sr-only">Area</legend>
-      <ChoiceGrid>
-        {areas.map((a) => (
-          <ChoiceButton key={a.areaId} icon="landmark" tone="primary" selected={value === a.areaId} onClick={() => onChange(a.areaId)}>
-            {a.name}
-          </ChoiceButton>
-        ))}
-      </ChoiceGrid>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {areas.map((a) => {
+          const on = value === a.areaId;
+          const n = counts?.[a.areaId];
+          return (
+            <button
+              key={a.areaId}
+              type="button"
+              aria-pressed={on}
+              onClick={() => onChange(a.areaId)}
+              className={cx(
+                "relative flex min-h-14 flex-col items-start justify-center rounded-control border px-3.5 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+                on ? "border-primary bg-primary-tint text-primary ring-1 ring-primary" : "border-line bg-surface text-ink hover:border-primary",
+              )}
+            >
+              <span className="w-full truncate pr-5 text-[15px] font-medium">{a.name}</span>
+              {n !== undefined && (
+                <span className={cx("text-[13px]", on ? "text-primary/80" : "text-muted")}>
+                  {n === 0 ? "No vendors yet" : `${n} ${n === 1 ? "vendor" : "vendors"}`}
+                </span>
+              )}
+              {on && <Icon name="check" size={16} className="absolute top-1/2 right-3 -translate-y-1/2" />}
+            </button>
+          );
+        })}
+      </div>
     </fieldset>
   );
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { hoursLabel, timeLabel } from "@/components/hours";
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import type { VendorDetail } from "@/lib/contract";
@@ -29,7 +31,7 @@ type Load =
   | { kind: "error" }
   | { kind: "ready"; vendor: VendorDetail };
 
-function Detail({ id }: { id: string }) {
+function Detail({ id, aside }: { id: string; aside?: React.ReactNode }) {
   const [load, setLoad] = useState<Load>({ kind: "loading" });
 
   const fetchVendor = useCallback(async () => {
@@ -95,107 +97,118 @@ function Detail({ id }: { id: string }) {
   const soldOut = v.menu.filter((m) => !m.availableToday);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 lg:gap-8">
       <VendorCover
         url={v.coverImageUrl}
         type={v.vendorType}
+        seed={v.vendorId}
         name={v.businessName}
-        className="aspect-[2/1] w-full rounded-card sm:aspect-[3/1]"
+        className="aspect-[2/1] w-full rounded-card sm:aspect-[3/1] lg:aspect-[4/1]"
       />
-      <header className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <OpenBadge open={v.openNow} />
-          {v.isSample && <SampleDataTag />}
-          {!v.landmark && <ApproximateBadge />}
-        </div>
-        <h1 className="text-[30px] leading-tight font-semibold">
-          {v.businessName}
-        </h1>
-        <p className="text-muted first-letter:uppercase">
-          {v.vendorType} · {v.areaName}
-        </p>
-      </header>
-
-      <Card className="flex flex-col gap-3 text-[15px]">
-        <p className="flex items-start gap-3">
-          <Icon name="landmark" className="mt-0.5 text-muted" />
-          <span>
-            {v.landmark ??
-              `Somewhere in ${v.areaName}. The vendor hasn't added a landmark yet.`}
-          </span>
-        </p>
-        {v.distanceLabel && (
-          <p className="flex items-start gap-3">
-            <Icon name="walk" className="mt-0.5 text-muted" />
-            <span>{v.distanceLabel}</span>
-          </p>
-        )}
-        {v.openFrom && v.openTo && (
-          <p className="flex items-start gap-3">
-            <Icon name="clock" className="mt-0.5 text-muted" />
-            <span className="tabular-nums">
-              Open {v.openFrom} to {v.openTo}
-            </span>
-          </p>
-        )}
-      </Card>
-
-      <section aria-labelledby="menu-h" className="flex flex-col gap-4">
-        <h2 id="menu-h" className="text-xl font-medium">
-          Today&apos;s menu
-        </h2>
-        {v.menu.length === 0 && (
-          <p className="text-muted">No dishes listed yet.</p>
-        )}
-        <ul className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface">
-          {[...available, ...soldOut].map((m) => (
-            <li key={m.menuItemId} className="flex gap-4 p-5">
-              <DishPhoto
-                url={m.imageUrl}
-                name={m.name}
-                className="size-16 shrink-0 sm:size-20"
+      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:items-start lg:gap-10">
+        <div className="flex flex-col gap-6 lg:sticky lg:top-6">
+          <header className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <OpenBadge
+                open={v.openNow}
+                opensAt={v.openFrom ? timeLabel(v.openFrom) : null}
               />
-              <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p
-                      className={
-                        m.availableToday
-                          ? "font-medium"
-                          : "font-medium text-muted line-through"
-                      }
-                    >
-                      {m.name}
-                    </p>
-                    <p className="text-sm text-muted">
-                      {[
-                        m.portion,
-                        m.mealSlots.map((s) => SLOTS[s].label).join(", "),
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
+              {v.isSample && <SampleDataTag />}
+              {!v.landmark && <ApproximateBadge />}
+            </div>
+            <h1 className="text-[30px] leading-tight font-semibold">
+              {v.businessName}
+            </h1>
+            <p className="text-muted first-letter:uppercase">
+              {[v.vendorType === "other" ? null : v.vendorType, v.areaName]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          </header>
+
+          <Card className="flex flex-col gap-3 text-[15px]">
+            <p className="flex items-start gap-3">
+              <Icon name="pin" className="mt-0.5 shrink-0 text-muted" />
+              <span>
+                {v.landmark ??
+                  `Somewhere in ${v.areaName}. The vendor hasn't added a landmark yet.`}
+              </span>
+            </p>
+            {v.distanceLabel && (
+              <p className="flex items-start gap-3">
+                <Icon name="walk" className="mt-0.5 text-muted" />
+                <span>{v.distanceLabel}</span>
+              </p>
+            )}
+            {v.openFrom && v.openTo && (
+              <p className="flex items-start gap-3">
+                <Icon name="clock" className="mt-0.5 text-muted" />
+                <span className="tabular-nums">
+                  Open {hoursLabel(v.openFrom, v.openTo)}
+                </span>
+              </p>
+            )}
+          </Card>
+          {aside}
+        </div>
+
+        <section aria-labelledby="menu-h" className="flex flex-col gap-4">
+          <h2 id="menu-h" className="text-xl font-medium">
+            Today&apos;s menu
+          </h2>
+          {v.menu.length === 0 && (
+            <p className="text-muted">No dishes listed yet.</p>
+          )}
+          <ul className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface">
+            {[...available, ...soldOut].map((m) => (
+              <li key={m.menuItemId} className="flex gap-4 p-5">
+                <DishPhoto
+                  url={m.imageUrl}
+                  name={m.name}
+                  className="size-16 shrink-0 sm:size-20"
+                />
+                <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p
+                        className={
+                          m.availableToday
+                            ? "font-medium"
+                            : "font-medium text-muted line-through"
+                        }
+                      >
+                        {m.name}
+                      </p>
+                      <p className="text-sm text-muted">
+                        {[
+                          m.portion,
+                          m.mealSlots.map((s) => SLOTS[s].label).join(", "),
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    </div>
+                    {m.availableToday ? (
+                      <Price amount={m.priceNgn} />
+                    ) : (
+                      <Badge tone="danger" icon="x">
+                        Sold out
+                      </Badge>
+                    )}
                   </div>
-                  {m.availableToday ? (
-                    <Price amount={m.priceNgn} />
-                  ) : (
-                    <Badge tone="danger" icon="x">
-                      Sold out
+                  <FoodGroupTags groups={m.groups} />
+                  {m.agentTagged && (
+                    <Badge tone="agent" icon="spark" className="self-start">
+                      Tagged by the agent
                     </Badge>
                   )}
                 </div>
-                <FoodGroupTags groups={m.groups} />
-                {m.agentTagged && (
-                  <Badge tone="agent" icon="spark" className="self-start">
-                    Tagged by the agent
-                  </Badge>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
-        <AllergenNote />
-      </section>
+              </li>
+            ))}
+          </ul>
+          <AllergenNote />
+        </section>
+      </div>
     </div>
   );
 }
@@ -238,22 +251,17 @@ export function VendorDetailView() {
         : { href: "/market", label: "Market" };
   return (
     <div className="flex flex-col gap-4">
-      <ButtonLink
+      <Link
         href={back.href}
-        variant="ghost"
-        icon="arrow-left"
-        className="-ml-3 self-start"
+        className="-ml-3 inline-flex min-h-11 items-center gap-1.5 self-start rounded-control px-3 text-sm font-medium text-primary hover:bg-primary-tint"
       >
+        <Icon name="arrow-left" size={18} />
         {back.label}
-      </ButtonLink>
-      <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
-        <Detail id={params.id} />
-        {state.kind === "ready" && !user && (
-          <div className="lg:sticky lg:top-10">
-            <JoinCard />
-          </div>
-        )}
-      </div>
+      </Link>
+      <Detail
+        id={params.id}
+        aside={state.kind === "ready" && !user ? <JoinCard /> : null}
+      />
     </div>
   );
 }
@@ -273,7 +281,7 @@ export function VendorFrame() {
     );
   }
   return (
-    <AppShell width="medium">
+    <AppShell width="store">
       <VendorDetailView />
     </AppShell>
   );

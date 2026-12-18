@@ -40,14 +40,14 @@ export function Badge({
 }
 
 // Ready-made statuses used across screens.
-export const OpenBadge = ({ open }: { open: boolean }) =>
+export const OpenBadge = ({ open, opensAt }: { open: boolean; opensAt?: string | null }) =>
   open ? (
     <Badge tone="ok" icon="check">
       Open now
     </Badge>
   ) : (
     <Badge tone="neutral" icon="clock">
-      Closed
+      {opensAt ? `Closed · opens ${opensAt}` : "Closed"}
     </Badge>
   );
 

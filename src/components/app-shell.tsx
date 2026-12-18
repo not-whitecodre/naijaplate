@@ -209,6 +209,7 @@ function TabBar({ nav }: { nav: NavItem[] }) {
 const WIDTHS = {
   narrow: "max-w-xl",
   medium: "max-w-3xl",
+  store: "max-w-5xl",
   wide: "max-w-6xl",
 } as const;
 

@@ -86,26 +86,43 @@ const SCENES: Record<string, { bg: string; art: React.ReactNode }> = {
   },
 };
 
-function Scene({ type }: { type: string }) {
+const TINTS = ["#f6ead3", "#e3ebfd", "#fbe3d6", "#e2f1e7", "#ece7fb", "#fdf0c9", "#e0f0f4"];
+
+function hash(text: string) {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+/** Same kind of stall, different look: tint, pattern and placement come from a hash of the vendor id. */
+function Scene({ type, seed }: { type: string; seed?: string }) {
   const s = SCENES[type] ?? SCENES.other;
+  const h = seed ? hash(seed) : 0;
+  const bg = seed ? TINTS[h % TINTS.length] : s.bg;
+  const pattern = seed ? (h >> 3) % 3 : 0;
+  const shift = seed ? ((h >> 5) % 5) * 12 - 24 : 0;
+  const flip = seed ? (h >> 8) % 2 === 1 : false;
   return (
     <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden className="absolute inset-0 h-full w-full">
-      <rect width="320" height="200" fill={s.bg} />
-      <g opacity=".35">
-        {Array.from({ length: 48 }, (_, i) => (
-          <circle key={i} cx={12 + (i % 12) * 27} cy={14 + Math.floor(i / 12) * 54} r="1.6" fill="#0f1b33" opacity=".25" />
-        ))}
+      <rect width="320" height="200" fill={bg} />
+      <g opacity=".3" stroke="#0f1b33" fill="#0f1b33">
+        {pattern === 0 &&
+          Array.from({ length: 48 }, (_, i) => <circle key={i} cx={12 + (i % 12) * 27} cy={14 + Math.floor(i / 12) * 54} r="1.6" stroke="none" opacity=".3" />)}
+        {pattern === 1 &&
+          Array.from({ length: 14 }, (_, i) => <path key={i} d={`M${i * 30 - 60} 200 L${i * 30 + 40} 0`} strokeWidth="1.2" opacity=".18" fill="none" />)}
+        {pattern === 2 &&
+          Array.from({ length: 10 }, (_, i) => <circle key={i} cx={(i % 5) * 80 + (i > 4 ? 40 : 0)} cy={i > 4 ? 170 : 30} r="22" strokeWidth="1.2" opacity=".18" fill="none" />)}
       </g>
-      {s.art}
+      <g transform={`translate(${shift} 0)${flip ? " translate(320 0) scale(-1 1)" : ""}`}>{s.art}</g>
     </svg>
   );
 }
 
 /** A shop's cover: the vendor's photo, or the illustrated placeholder. */
-export function VendorCover({ url, type, name, className }: { url?: string | null; type: string; name: string; className?: string }) {
+export function VendorCover({ url, type, name, seed, className }: { url?: string | null; type: string; name: string; seed?: string; className?: string }) {
   return (
     <div className={cx("relative overflow-hidden bg-canvas", className)}>
-      {url ? <img src={url} alt={`${name}`} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" /> : <Scene type={type} />}
+      {url ? <img src={url} alt={`${name}`} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" /> : <Scene type={type} seed={seed} />}
     </div>
   );
 }
@@ -120,10 +137,12 @@ export function DishPhoto({ url, name, className }: { url?: string | null; name:
     );
   }
   return (
-    <div aria-hidden className={cx("relative grid place-items-center overflow-hidden rounded-control bg-canvas text-muted/60", className)}>
-      <svg viewBox="0 0 24 24" className="size-1/2" fill="none" stroke="currentColor" strokeWidth="1.6">
-        <circle cx="12" cy="12" r="8.5" />
-        <circle cx="12" cy="12" r="4.5" />
+    <div aria-hidden className={cx("relative grid place-items-center overflow-hidden rounded-control bg-canvas", className)}>
+      <svg viewBox="0 0 48 48" className="size-3/4">
+        <ellipse cx="24" cy="26" rx="18" ry="16" fill="#fff" stroke="#d3dae8" strokeWidth="1.5" />
+        <ellipse cx="24" cy="26" rx="11" ry="9.5" fill="#f3efe6" />
+        <circle cx="21" cy="24" r="4" fill="#c7962e" opacity=".7" />
+        <circle cx="27.5" cy="26.5" r="3" fill="#2f8253" opacity=".7" />
       </svg>
     </div>
   );

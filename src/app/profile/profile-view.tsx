@@ -183,7 +183,7 @@ function Editor({ profile, areas }: { profile: EaterProfileView; areas: Area[] }
         />
       </Section>
 
-      <div className="sticky bottom-[var(--tabbar)] -mx-5 flex flex-col gap-3 border-t border-line bg-canvas/95 px-5 lg:-mx-10 lg:px-10 pt-4 pb-5 backdrop-blur">
+      <div className="sticky bottom-[var(--tabbar)] z-10 -mx-5 mt-4 flex flex-col gap-3 border-t border-line bg-surface px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-12px_24px_-20px_rgba(15,27,51,.35)] lg:-mx-10 lg:px-10">
         <div aria-live="polite" className="flex flex-col gap-3 empty:hidden">
           {problems.length > 0 && <p className="text-sm font-medium text-warn">{problems[0]}</p>}
           {error && (

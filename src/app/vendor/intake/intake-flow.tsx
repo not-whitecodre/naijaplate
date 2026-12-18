@@ -1,5 +1,6 @@
 "use client";
 
+import { AreaPicker } from "@/components/eater-fields";
 import { TimeSelect } from "@/components/ui/select";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
@@ -98,7 +99,7 @@ function Ask({
         )}
       </div>
       <div className="flex flex-col gap-3">
-        <h1 ref={headingRef} tabIndex={-1} className="text-[28px] leading-[1.15] font-medium focus:outline-none">
+        <h1 ref={headingRef} tabIndex={-1} className="w-full text-[28px] leading-[1.15] font-medium text-pretty focus:outline-none">
           {question}
         </h1>
         {help && <div className="text-base leading-relaxed text-muted">{help}</div>}
@@ -291,13 +292,14 @@ function Flow({ user }: { user: SessionUser }) {
     case "area":
       return (
         <Ask step={step} question="Where is your shop?" headingRef={headingRef} onBack={() => go("name")}>
-          <ChoiceGrid>
-            {(areas ?? []).map((a) => (
-              <ChoiceButton key={a.areaId} icon="landmark" tone="primary" selected={areaId === a.areaId} onClick={() => { setAreaId(a.areaId); go("landmark"); }}>
-                {a.name}
-              </ChoiceButton>
-            ))}
-          </ChoiceGrid>
+          <AreaPicker
+            areas={areas ?? []}
+            value={areaId}
+            onChange={(id) => {
+              setAreaId(id);
+              go("landmark");
+            }}
+          />
         </Ask>
       );
 
@@ -566,7 +568,7 @@ function Flow({ user }: { user: SessionUser }) {
             <Icon name="check" size={32} />
           </span>
           <div className="flex flex-col gap-2">
-            <h1 ref={headingRef} tabIndex={-1} className="text-[28px] leading-tight font-medium focus:outline-none">
+            <h1 ref={headingRef} tabIndex={-1} className="w-full text-[28px] leading-tight font-medium text-pretty focus:outline-none">
               Your menu is live
             </h1>
             <p className="text-base text-muted">People near you can see it now.</p>
