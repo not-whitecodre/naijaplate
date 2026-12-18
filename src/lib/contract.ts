@@ -73,6 +73,7 @@ export interface AroundMeVendor {
   distanceLabel: string; // "Same area" or "About 10 min walk (approximate)"
   walkMinutes: number | null;
   openNow: boolean;
+  isSample?: boolean; // always sent: true for the labelled sample network
   dishes: AroundMeDish[]; // a few, for the card
 }
 
@@ -198,4 +199,39 @@ export interface IntakeReadBack {
 export interface IntakeConfirm {
   items: IntakeItem[]; // as read back, possibly with names or prices fixed by the vendor, or lines removed
   answers: { itemIndex: number; tag: AvoidTag; yes: boolean }[];
+}
+
+// Public marketplace and the seller dashboard. Routes:
+// - GET   /api/market?areaId=         PUBLIC (no sign-in) -> MarketVendor[]; distanceLabel is "" and walkMinutes null
+// - GET   /api/vendors/{id}           PUBLIC -> VendorDetail (404 until the vendor finished intake)
+// - GET   /api/vendor/overview        vendor -> VendorOverview
+// - PATCH /api/vendor/menu/{menuItemId} { priceNgn?, name?, portion? } -> { ok }   (real vendors only)
+// - DELETE /api/vendor/menu/{menuItemId} -> { ok }   (takes the dish off the menu; past plans keep their text)
+// - POST  /api/intake/menu { text }   -> IntakeReadBack, also for a vendor who finished intake (to add dishes)
+// - POST  /api/vendor/menu/add { items, answers } (same body as intake confirm) -> { added, skipped }
+// - PATCH /api/vendor/shop { businessName?, openDays?, openFrom?, openTo?, landmark?, areaId?, vendorType? } -> ShopDetails
+// Sample vendors get 403 "Sample accounts can't be changed." on every write above (sold-out switches still work).
+export interface MarketVendor extends AroundMeVendor {
+  openFrom: string | null;
+  openTo: string | null;
+  dishCount: number; // all dishes on the menu
+  availableCount: number; // available today
+}
+
+export interface VendorOverview {
+  dishesAvailable: number;
+  dishesSoldOut: number;
+  openQuestions: number;
+  plansUsingMyDishesToday: number; // a count only: no names or details of eaters
+}
+
+export interface ShopDetails {
+  businessName: string;
+  vendorType: VendorType;
+  areaId: string;
+  areaName: string;
+  landmark: string | null;
+  openDays: string[];
+  openFrom: string | null;
+  openTo: string | null;
 }

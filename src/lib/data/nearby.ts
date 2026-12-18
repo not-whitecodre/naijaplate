@@ -15,8 +15,12 @@ export interface VendorRow {
   open_days: string[];
   open_from: string | null;
   open_to: string | null;
+  intake_complete: boolean;
   areas: { name: string } | null;
+  users: { is_demo: boolean } | null; // the owner: sample vendors belong to sample accounts
 }
+
+export const isSampleVendor = (v: VendorRow) => Boolean(v.users?.is_demo);
 
 /** A menu item with today's effective availability, price and tags. */
 export interface EffectiveItem {
@@ -56,7 +60,7 @@ export async function vendorsNear(areaId: string, at = new Date()): Promise<Near
   const vendors = must(
     await db()
       .from("vendors")
-      .select("vendor_id, business_name, area_id, landmark_text, location_precision, vendor_type, open_days, open_from, open_to, areas(name)")
+      .select("vendor_id, business_name, area_id, landmark_text, location_precision, vendor_type, open_days, open_from, open_to, intake_complete, areas(name), users!owner_user_id(is_demo)")
       .in("area_id", [...areas.keys()])
       .eq("intake_complete", true),
   ) as unknown as VendorRow[];
@@ -69,7 +73,7 @@ export async function vendorById(vendorId: string): Promise<VendorRow | null> {
   const rows = must(
     await db()
       .from("vendors")
-      .select("vendor_id, business_name, area_id, landmark_text, location_precision, vendor_type, open_days, open_from, open_to, areas(name)")
+      .select("vendor_id, business_name, area_id, landmark_text, location_precision, vendor_type, open_days, open_from, open_to, intake_complete, areas(name), users!owner_user_id(is_demo)")
       .eq("vendor_id", vendorId)
       .limit(1),
   ) as unknown as VendorRow[];

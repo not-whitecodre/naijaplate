@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { fail, handle } from "@/lib/http";
-import { effectiveItems, vendorById } from "@/lib/data/nearby";
+import { effectiveItems, isSampleVendor, vendorById } from "@/lib/data/nearby";
 import { isOpenAt } from "@/lib/time";
 import type { VendorDetail } from "@/lib/contract";
 
@@ -8,7 +8,7 @@ import type { VendorDetail } from "@/lib/contract";
 export const GET = handle(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const { id } = await ctx.params;
   const v = await vendorById(id);
-  if (!v) return fail(404, "Vendor not found.");
+  if (!v || !v.intake_complete) return fail(404, "Vendor not found.");
   const items = await effectiveItems({ vendorIds: [id] });
   const detail: VendorDetail = {
     vendorId: v.vendor_id,
@@ -19,6 +19,7 @@ export const GET = handle(async (_req: Request, ctx: { params: Promise<{ id: str
     distanceLabel: "",
     walkMinutes: null,
     openNow: isOpenAt(v),
+    isSample: isSampleVendor(v),
     openFrom: v.open_from?.slice(0, 5) ?? null,
     openTo: v.open_to?.slice(0, 5) ?? null,
     menu: items.map((i) => ({

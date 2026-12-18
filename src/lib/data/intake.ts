@@ -86,12 +86,19 @@ export async function catalogue(): Promise<CatalogueDish[]> {
  * agent-tagged. A "yes" to "does it have fish?" becomes a confirmed avoid tag on
  * the vendor's item; a "no" removes that possible tag for this item only.
  */
-export async function saveMenu(vendorId: string, input: IntakeConfirm): Promise<number> {
+export async function saveMenu(vendorId: string, input: IntakeConfirm, opts: { complete: boolean } = { complete: true }): Promise<{ added: number; skipped: number }> {
+  const have = new Set((must(await db().from("menu_items").select("display_name").eq("vendor_id", vendorId)) as { display_name: string }[]).map((m) => m.display_name.trim().toLowerCase()));
+  let skipped = 0;
   const known = new Map((await catalogue()).map((d) => [d.dish_id, d]));
   const answers = new Map(input.answers.map((a) => [`${a.itemIndex}:${a.tag}`, a.yes]));
   const rows: Record<string, unknown>[] = [];
 
   for (const [index, item] of input.items.entries()) {
+    if (have.has(item.displayName.trim().toLowerCase())) {
+      skipped++;
+      continue;
+    }
+    have.add(item.displayName.trim().toLowerCase());
     const yes = (tag: AvoidTag) => answers.get(`${index}:${tag}`) === true;
     const no = (tag: AvoidTag) => answers.get(`${index}:${tag}`) === false;
     let dishId = item.dishId && known.has(item.dishId) ? item.dishId : null;
@@ -128,6 +135,6 @@ export async function saveMenu(vendorId: string, input: IntakeConfirm): Promise<
     });
   }
   if (rows.length) must(await db().from("menu_items").insert(rows));
-  must(await db().from("vendors").update({ intake_complete: true }).eq("vendor_id", vendorId));
-  return rows.length;
+  if (opts.complete) must(await db().from("vendors").update({ intake_complete: true }).eq("vendor_id", vendorId));
+  return { added: rows.length, skipped };
 }

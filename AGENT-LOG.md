@@ -71,3 +71,11 @@ Planning only, 2026-12-17 evening and 2026-12-18 morning. Claude Code with web s
 - How I tested or checked it: the four test menus from the sample plan on the real model. "jollof 500, fried plantain 200, moi moi 300" matched the catalogue dishes with correct prices. Pidgin and short names ("dodo") worked. Ofada rice with ayamase and egusi soup came back as new dishes with fish and meat questions instead of guesses. The injection line was ignored and listed as unclear. As Ibrahim: "why no vegetable at dinner?" gave an honest budget answer with the exact price; "I don't want dodo, swap it" re-planned dinner only, with a change note, ₦1,250 of ₦1,500. Tests for both agents use the fake model.
 - What failed or surprised me: the model sometimes skips a question it should ask, so code now adds a Yes/No question for every "possible" avoid tag and copies catalogue tags over whatever the model said.
 - Result: accepted.
+
+## Entry 7, Friday 18 Dec, evening (Session A)
+
+- Agent or tool: Claude Code, Claude Opus 5.5 (Session A).
+- What I asked: make plan generation faster (it took 60 to 90 s in the worst runs), then build the backend for the seller dashboard and a public marketplace that the frontend session was asked to build.
+- What the agent found and did: read the stored run records and timed each step. The long runs were the planner asking for options meal by meal and re-checking in loops. Options now go in the first prompt, saving a plan checks the facts itself, and the run ends as soon as the plan is saved: 15 to 18 s in repeated real runs. The model itself needs 12 to 14 s of that, so I stopped there. Then: a public market and vendor page, a vendor overview, menu edit, remove and add, and shop details.
+- How I tested or checked it: timed real plans for two eaters before and after; checked the public routes without signing in; checked every write route refuses sample accounts; ran add-dishes and the duplicate check on a throwaway vendor (removed afterwards). An auto-mode check stopped one test that would have sent a delete to a real sample dish if the guard were wrong, so I reran it with a made-up id. Real-vendor edit and remove need a Google vendor account, so Drake will try those.
+- Result: accepted.

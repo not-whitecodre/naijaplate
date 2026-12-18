@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { db, must } from "@/lib/db";
 import { fail, handle } from "@/lib/http";
 import { getSessionUser } from "@/lib/session";
-import { distanceLabel, effectiveItems, vendorsNear } from "@/lib/data/nearby";
+import { distanceLabel, effectiveItems, isSampleVendor, vendorsNear } from "@/lib/data/nearby";
 import type { AroundMeVendor } from "@/lib/contract";
 
 export const GET = handle(async () => {
@@ -25,6 +25,7 @@ export const GET = handle(async () => {
     distanceLabel: distanceLabel(walkMinutes),
     walkMinutes,
     openNow,
+    isSample: isSampleVendor(v),
     dishes: items
       .filter((i) => i.vendorId === v.vendor_id)
       .sort((a, b) => Number(b.availableToday) - Number(a.availableToday))
