@@ -47,9 +47,17 @@ export function MealCard({ meal }: { meal: PlannedMeal }) {
         {meal.items.map((item) => (
           <li key={item.name} className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0">
             <div className="flex items-baseline justify-between gap-3">
-              <span className="font-medium">{item.name}</span>
+              <span className="min-w-0">
+                <span className={item.availableNow ? "font-medium" : "font-medium text-muted line-through"}>{item.name}</span>
+                {item.portion && <span className="text-sm text-muted"> · {item.portion}</span>}
+              </span>
               <Price amount={item.priceNgn} className="text-sm font-medium text-muted" />
             </div>
+            {!item.availableNow && (
+              <Badge tone="danger" icon="x" className="self-start">
+                Sold out since this plan was made
+              </Badge>
+            )}
             <FoodGroupTags groups={item.groups} />
           </li>
         ))}
