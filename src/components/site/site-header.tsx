@@ -38,7 +38,7 @@ export function SiteHeader({ dark }: { dark?: boolean }) {
     );
   const cta = user
     ? { href: nextPathFor(user), label: "Open the app" }
-    : { href: "/signin", label: "Get started" };
+    : { href: "/signup", label: "Get started" };
 
   return (
     <header

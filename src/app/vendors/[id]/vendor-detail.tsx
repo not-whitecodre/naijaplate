@@ -214,7 +214,7 @@ function JoinCard() {
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
-        <ButtonLink href="/signin" iconAfter="arrow-right">
+        <ButtonLink href="/signup?as=eater" iconAfter="arrow-right">
           Get started
         </ButtonLink>
         <ButtonLink href="/signin?sample=1" variant="ghost">

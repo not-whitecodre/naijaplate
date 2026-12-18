@@ -93,7 +93,7 @@ export default function HomePage() {
               </p>
             </div>
             <div className="flex flex-col gap-3 min-[420px]:flex-row">
-              <Link href="/signin" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-control bg-white px-6 font-medium whitespace-nowrap text-primary hover:bg-primary-tint">
+              <Link href="/signup" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-control bg-white px-6 font-medium whitespace-nowrap text-primary hover:bg-primary-tint">
                 Get started
                 <Icon name="arrow-right" />
               </Link>

@@ -44,7 +44,7 @@ export default function ForEatersPage() {
           intro="Tell NaijaPlate where you are, what you can spend and what you avoid. In under half a minute the meal agent plans today's meals from vendors near you, and tells you why it chose each one."
           actions={
             <>
-              <Link href="/signin" className={buttonClass({ size: "lg" })}>
+              <Link href="/signup?as=eater" className={buttonClass({ size: "lg" })}>
                 Plan my day
                 <Icon name="arrow-right" />
               </Link>

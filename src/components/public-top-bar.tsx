@@ -28,7 +28,7 @@ export function PublicTopBar({ search }: { search?: ReactNode }) {
               <Link href="/signin" className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-primary">
                 Sign in
               </Link>
-              <Link href="/signin" className="inline-flex min-h-11 items-center rounded-control bg-primary px-4 text-sm font-medium whitespace-nowrap text-white hover:bg-primary-strong">
+              <Link href="/signup" className="inline-flex min-h-11 items-center rounded-control bg-primary px-4 text-sm font-medium whitespace-nowrap text-white hover:bg-primary-strong">
                 Get started
               </Link>
             </>

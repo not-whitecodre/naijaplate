@@ -1,0 +1,86 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import type { DemoUser, SessionUser } from "@/lib/contract";
+import { Dialog } from "@/components/dialog";
+import { Icon } from "@/components/icons";
+import { postJson, readJson } from "@/components/session";
+import { Skeleton } from "@/components/ui/skeleton";
+
+/** "Try a sample account": compact rows, one tap to enter. Roles shown with icons. */
+export function SampleAccountsDialog({ onClose, onEnter }: { onClose: () => void; onEnter: (user: SessionUser) => void }) {
+  const [users, setUsers] = useState<DemoUser[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/demo-users", { cache: "no-store" })
+      .then((r) => readJson<DemoUser[]>(r))
+      .then(setUsers)
+      .catch(() => setFailed(true));
+  }, []);
+
+  async function enter(id: string) {
+    if (busy) return;
+    setBusy(id);
+    setError(null);
+    try {
+      onEnter(await postJson<SessionUser>("/api/session", { userId: id }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "That didn't work. Try again.");
+      setBusy(null);
+    }
+  }
+
+  return (
+    <Dialog title="Try a sample account" onClose={onClose}>
+      <p className="px-2 pb-3 text-sm text-muted">Fictional people and vendors in Ilorin. Anyone can use these, so don&apos;t type anything personal.</p>
+      {failed && <p className="px-2 py-3 text-sm text-danger">Couldn&apos;t load the sample accounts. Check your connection and try again.</p>}
+      {!users && !failed && (
+        <div className="flex flex-col gap-2 p-1" aria-hidden>
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-14 rounded-control" />
+          ))}
+        </div>
+      )}
+      {users && (
+        <ul className="flex flex-col">
+          {users.map((u) => {
+            const seller = u.role === "vendor";
+            return (
+              <li key={u.userId}>
+                <button
+                  type="button"
+                  onClick={() => void enter(u.userId)}
+                  disabled={busy !== null}
+                  className="flex min-h-14 w-full items-center gap-3 rounded-control px-2 py-2 text-left hover:bg-canvas disabled:opacity-60"
+                >
+                  <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-tint font-semibold text-primary">
+                    {u.displayName.charAt(0)}
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate font-medium">{u.displayName.replace(/\s*\(sample\)\s*$/i, "")}</span>
+                    <span className="truncate text-[13px] text-muted">{u.blurb}</span>
+                  </span>
+                  <span
+                    className={`grid size-9 shrink-0 place-items-center rounded-full ${seller ? "bg-warn-tint text-warn" : "bg-ok-tint text-ok"}`}
+                    title={seller ? "Sells food" : "Plans meals"}
+                  >
+                    <Icon name={busy === u.userId ? "refresh" : seller ? "store" : "plate"} size={18} className={busy === u.userId ? "animate-spin motion-reduce:animate-none" : ""} />
+                    <span className="sr-only">{seller ? "sells food" : "plans meals"}</span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {error && (
+        <p role="alert" className="px-2 pt-2 text-sm font-medium text-danger">
+          {error}
+        </p>
+      )}
+    </Dialog>
+  );
+}

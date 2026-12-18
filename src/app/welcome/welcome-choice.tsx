@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import type { SessionUser } from "@/lib/contract";
 import { cx } from "@/components/cx";
 import { Icon, type IconName } from "@/components/icons";
@@ -12,7 +12,7 @@ import { chooseRole } from "@/mocks/api";
 const CHOICES: { role: "eater" | "vendor"; icon: IconName; title: string; detail: string }[] = [
   {
     role: "eater",
-    icon: "user",
+    icon: "plate",
     title: "I want to eat well on a budget",
     detail: "Get a daily meal plan from vendors near you, or a dish to cook at home.",
   },
@@ -41,6 +41,19 @@ function Choice({ user }: { user: SessionUser }) {
       setBusy(null);
     }
   }
+
+  // Coming from /signup with a choice already made: go straight on.
+  const params = useSearchParams();
+  const preset = params.get("as");
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    if (user.role !== null) router.replace(nextPathFor(user));
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    else if (preset === "eater" || preset === "vendor") void pick(preset);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const first = user.displayName.split(/\s+/)[0];
 

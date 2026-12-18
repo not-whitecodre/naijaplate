@@ -31,7 +31,7 @@ export default function ForVendorsPage() {
           intro="NaijaPlate's meal agent plans people's days from what vendors near them have today. Add your menu once, keep it true with a tap, and your food shows up in their plans."
           actions={
             <>
-              <Link href="/signin" className={buttonClass({ size: "lg" })}>
+              <Link href="/signup?as=vendor" className={buttonClass({ size: "lg" })}>
                 List my stall
                 <Icon name="arrow-right" />
               </Link>
