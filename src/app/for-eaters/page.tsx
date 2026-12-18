@@ -4,7 +4,7 @@ import type { FoodGroup } from "@/lib/contract";
 import { FoodGroupTags } from "@/components/food-groups";
 import { Icon, type IconName } from "@/components/icons";
 import { CtaBand } from "@/components/site/cta-band";
-import { PhonePlanIllustration } from "@/components/site/illustrations";
+import { PhonePlanIllustration, SwapIllustration } from "@/components/site/illustrations";
 import { PageHero, SectionHead, SitePage } from "@/components/site/section";
 import { SiteHeader } from "@/components/site/site-header";
 import { SampleDataTag } from "@/components/ui/badge";
@@ -107,6 +107,18 @@ export default function ForEatersPage() {
               <span className="text-muted">Day total</span>
               <span className="font-semibold tabular-nums">₦{total.toLocaleString("en-NG")} of ₦4,000</span>
             </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="swap-h" className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
+          <SectionHead
+            n="03"
+            label="When things change"
+            title={<span id="swap-h">A dish sells out. Only that meal changes.</span>}
+            intro="Vendors switch a dish off when it runs out. The meal agent re-plans just that meal from another vendor nearby, keeps the rest of your day, and tells you what it changed."
+          />
+          <div data-reveal className="rounded-[28px] bg-agent-tint/60 px-6 py-10">
+            <SwapIllustration />
           </div>
         </section>
 

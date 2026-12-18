@@ -127,3 +127,34 @@ export function PhonePlanIllustration({ className }: { className?: string }) {
     </div>
   );
 }
+
+/** A sold-out dish turning into a swapped meal (real sample vendors and prices). */
+export function SwapIllustration({ className }: { className?: string }) {
+  return (
+    <div aria-hidden className={cx("mx-auto flex w-full max-w-sm flex-col items-stretch gap-3", className)}>
+      <div className="relative flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4">
+        <div className="flex flex-col gap-0.5">
+          <span className="text-[11px] font-medium text-muted">Lunch · Mama Tola&apos;s Kitchen, Tanke</span>
+          <span className="font-medium text-muted line-through">Jollof rice</span>
+        </div>
+        <span className="np-pop rounded-full bg-danger-tint px-2.5 py-1 text-xs font-semibold text-danger">Sold out</span>
+      </div>
+      <div className="flex justify-center text-agent">
+        <span className="np-float grid size-9 place-items-center rounded-full bg-agent-tint">
+          <Icon name="refresh" size={18} />
+        </span>
+      </div>
+      <div className="flex flex-col gap-2 rounded-2xl border border-agent-line bg-surface p-4 shadow-[0_18px_40px_-28px_rgba(91,63,196,.6)]">
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-[11px] font-medium text-muted">Lunch · Iya Basira Amala Spot, Fate</span>
+          <span className="text-sm font-semibold tabular-nums">₦1,200</span>
+        </div>
+        <span className="font-medium">Amala with ewedu and gbegiri</span>
+        <span className="inline-flex items-center gap-1 self-start rounded-full bg-agent-tint px-2 py-0.5 text-[11px] font-medium text-agent">
+          <Icon name="spark" size={12} />
+          Changed: the jollof sold out
+        </span>
+      </div>
+    </div>
+  );
+}
