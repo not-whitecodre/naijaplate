@@ -91,6 +91,7 @@ export interface PlannedItem {
   groups: FoodGroup[];
   portion: string | null; // e.g. "2 pieces", "1 plate"; null for home recipes
   availableNow: boolean; // false if the vendor marked it sold out after the plan was made
+  imageUrl?: string | null; // photo of the dish, or null (home recipes have none)
 }
 
 export interface PlannedMeal {

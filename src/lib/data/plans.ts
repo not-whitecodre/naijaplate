@@ -209,7 +209,7 @@ export async function currentPlan(userId: string, date: string = lagosToday()): 
   const p = rows[0];
   if (!p) return null;
   const itemIds = p.planned_meals.flatMap((m) => m.planned_items.map((i) => i.menu_item_id)).filter((x): x is string => Boolean(x));
-  const live = new Map((itemIds.length ? await effectiveItems({ menuItemIds: itemIds }) : []).map((i) => [i.menuItemId, i.availableToday]));
+  const liveItems = new Map((itemIds.length ? await effectiveItems({ menuItemIds: itemIds }) : []).map((i) => [i.menuItemId, i]));
   const meals: PlannedMeal[] = [...p.planned_meals]
     .sort((a, b) => SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot) || a.position - b.position)
     .map((m) => ({
@@ -223,7 +223,8 @@ export async function currentPlan(userId: string, date: string = lagosToday()): 
         priceNgn: i.price_ngn,
         groups: i.groups,
         portion: i.menu_items?.portion ?? null,
-        availableNow: i.menu_item_id ? (live.get(i.menu_item_id) ?? false) : true,
+        availableNow: i.menu_item_id ? (liveItems.get(i.menu_item_id)?.availableToday ?? false) : true,
+        imageUrl: i.menu_item_id ? (liveItems.get(i.menu_item_id)?.imageUrl ?? null) : null,
       })),
       costNgn: m.cost_ngn,
       reason: m.reason_text ?? "",
