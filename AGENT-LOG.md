@@ -29,3 +29,14 @@ Planning only, 2026-12-17 evening and 2026-12-18 morning. Claude Code with web s
 - What failed or surprised me: Next 16's dev server generated an `AGENTS.md` file on first start.
 - What I fixed or decided myself afterwards: fixtures never contain made-up nutrition text: every place the agent would write is a marked placeholder.
 - Result: (fill in).
+
+## Entry 3, Friday 18 Dec, about 13:00 to 13:25 (Session A)
+
+- Agent or tool: Claude Code, Claude Opus 5.5.
+- What I asked: switch the in-app model to OpenRouter (the organisers announced credits), build the database and the first routes, then the facts gate with tests (prompts 3 and 4).
+- What I directed or decided myself: OpenRouter instead of Gemini; I ran the migration and seed myself in the Supabase SQL editor after reading them; the secret key stays in `.env.local`, never in chat or git; the two sessions now message each other directly, with me approving the plans.
+- What the agent produced: schema with every table locked (row level security on, no policies, server-only access), seed generated from the sample data CSVs, routes for health, demo users, session, areas, Around me and vendor detail, and the facts gate (`src/lib/gate.ts`) with 14 tests plus 6 for the model client.
+- How I tested or checked it: counts match the sample plan (6 areas, 6 links, 7 vendors, 28 dishes, 41 menu items, 7 recipes, 4 eaters). Called every route with curl: 401 without an account, 403 for a vendor on Around me, 404 for a bad id, Tunde sees 4 nearby vendors with the right open or closed state for Friday 13:20. Mutation check: turned off the avoided-food rule on purpose, one test failed, then restored it (20 of 20 pass).
+- What failed or surprised me: the test tool would not install at first because the scaffold pinned Node types 20; fixed by matching them to Node 24 rather than forcing the install. Supabase showed a destructive-query warning for the seed's reset line, which was expected.
+- What I fixed or decided myself afterwards: (fill in: meal time windows used for "open for this meal" are breakfast 6 to 11, lunch 11 to 16, dinner 16 to 22).
+- Result: accepted.
