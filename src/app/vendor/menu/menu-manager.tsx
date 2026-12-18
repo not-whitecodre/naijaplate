@@ -14,6 +14,8 @@ import { StateNotice } from "@/components/ui/notice";
 import { Price } from "@/components/ui/price";
 import { LoadingCard } from "@/components/ui/skeleton";
 import { SampleLocked, VendorPageHead } from "@/components/vendor-page";
+import { PhotoUpload } from "@/components/photo-upload";
+import { DishPhoto } from "@/components/vendor-photo";
 import { setAvailability } from "@/mocks/api";
 
 /*
@@ -28,14 +30,29 @@ function plansText(n: number) {
   return `${n} ${n === 1 ? "person's plan is" : "people's plans are"} being updated.`;
 }
 
-function EditRow({ dish, onSaved, onCancel }: { dish: Dish; onSaved: (d: Dish) => void; onCancel: () => void }) {
+function EditRow({
+  dish,
+  onSaved,
+  onCancel,
+  onPhoto,
+}: {
+  dish: Dish;
+  onSaved: (d: Dish) => void;
+  onCancel: () => void;
+  onPhoto: (url: string | null) => void;
+}) {
+  const [photo, setPhoto] = useState(dish.imageUrl ?? null);
   const [name, setName] = useState(dish.name);
   const [price, setPrice] = useState(String(dish.priceNgn));
   const [portion, setPortion] = useState(dish.portion ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const priceNum = Number(price || 0);
-  const problem = !name.trim() ? "Give the dish a name." : priceNum < 50 ? "The price must be at least ₦50." : null;
+  const problem = !name.trim()
+    ? "Give the dish a name."
+    : priceNum < 50
+      ? "The price must be at least ₦50."
+      : null;
 
   async function save() {
     if (problem || busy) return;
@@ -44,27 +61,57 @@ function EditRow({ dish, onSaved, onCancel }: { dish: Dish; onSaved: (d: Dish) =
     const patch = {
       ...(name.trim() !== dish.name ? { name: name.trim() } : {}),
       ...(priceNum !== dish.priceNgn ? { priceNgn: priceNum } : {}),
-      ...((portion.trim() || null) !== dish.portion ? { portion: portion.trim() || null } : {}),
+      ...((portion.trim() || null) !== dish.portion
+        ? { portion: portion.trim() || null }
+        : {}),
     };
     try {
-      if (Object.keys(patch).length) await sendJson(`/api/vendor/menu/${encodeURIComponent(dish.menuItemId)}`, "PATCH", patch);
-      onSaved({ ...dish, name: name.trim(), priceNgn: priceNum, portion: portion.trim() || null });
+      if (Object.keys(patch).length)
+        await sendJson(
+          `/api/vendor/menu/${encodeURIComponent(dish.menuItemId)}`,
+          "PATCH",
+          patch,
+        );
+      onSaved({
+        ...dish,
+        name: name.trim(),
+        priceNgn: priceNum,
+        portion: portion.trim() || null,
+        imageUrl: photo,
+      });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "That didn't save. Try again.");
+      setError(
+        err instanceof Error ? err.message : "That didn't save. Try again.",
+      );
       setBusy(false);
     }
   }
 
   return (
     <form
-      className="flex flex-col gap-4 bg-primary-tint/40 p-5"
+      className="flex flex-col gap-5 bg-primary-tint/40 p-5"
       onSubmit={(e) => {
         e.preventDefault();
         void save();
       }}
     >
+      <PhotoUpload
+        target="dish"
+        menuItemId={dish.menuItemId}
+        url={photo}
+        name={dish.name}
+        onChange={(u) => {
+          setPhoto(u);
+          onPhoto(u);
+        }}
+      />
       <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_160px_minmax(0,1fr)]">
-        <TextField label="Name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
+        <TextField
+          label="Name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          maxLength={80}
+        />
         <TextField
           label="Price"
           prefix="₦"
@@ -73,10 +120,19 @@ function EditRow({ dish, onSaved, onCancel }: { dish: Dish; onSaved: (d: Dish) =
           onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, ""))}
           error={price && problem?.includes("price") ? problem : undefined}
         />
-        <TextField label="Portion (optional)" placeholder="1 plate" value={portion} onChange={(e) => setPortion(e.target.value)} maxLength={40} />
+        <TextField
+          label="Portion (optional)"
+          placeholder="1 plate"
+          value={portion}
+          onChange={(e) => setPortion(e.target.value)}
+          maxLength={40}
+        />
       </div>
       {error && (
-        <p role="alert" className="flex items-start gap-2 text-sm font-medium text-danger">
+        <p
+          role="alert"
+          className="flex items-start gap-2 text-sm font-medium text-danger"
+        >
           <Icon name="alert" size={18} className="mt-px" />
           {error}
         </p>
@@ -107,7 +163,9 @@ function Menu({ user }: { user: SessionUser }) {
     setFailed(false);
     setDishes(null);
     try {
-      const v = await fetch(`/api/vendors/${encodeURIComponent(vendorId)}`, { cache: "no-store" }).then((r) => readJson<VendorDetail>(r));
+      const v = await fetch(`/api/vendors/${encodeURIComponent(vendorId)}`, {
+        cache: "no-store",
+      }).then((r) => readJson<VendorDetail>(r));
       setDishes(v.menu);
     } catch {
       setFailed(true);
@@ -119,7 +177,10 @@ function Menu({ user }: { user: SessionUser }) {
     void fetchMenu();
   }, [fetchMenu]);
 
-  const replace = (d: Dish) => setDishes((all) => all?.map((x) => (x.menuItemId === d.menuItemId ? d : x)) ?? null);
+  const replace = (d: Dish) =>
+    setDishes(
+      (all) => all?.map((x) => (x.menuItemId === d.menuItemId ? d : x)) ?? null,
+    );
 
   async function toggle(d: Dish) {
     if (busy) return;
@@ -135,7 +196,11 @@ function Menu({ user }: { user: SessionUser }) {
           : `${d.name} is available again.`,
       });
     } catch (err) {
-      setNote({ tone: "danger", text: err instanceof Error ? err.message : "That didn't save. Try again." });
+      setNote({
+        tone: "danger",
+        text:
+          err instanceof Error ? err.message : "That didn't save. Try again.",
+      });
     } finally {
       setBusy(null);
     }
@@ -146,12 +211,26 @@ function Menu({ user }: { user: SessionUser }) {
     setBusy(d.menuItemId);
     setNote(null);
     try {
-      const res = await sendJson<{ ok: true; eatersReplanned?: number }>(`/api/vendor/menu/${encodeURIComponent(d.menuItemId)}`, "DELETE");
-      setDishes((all) => all?.filter((x) => x.menuItemId !== d.menuItemId) ?? null);
-      setNote({ tone: "ok", text: `${d.name} is off your menu.${res.eatersReplanned ? ` ${plansText(res.eatersReplanned)}` : ""}` });
+      const res = await sendJson<{ ok: true; eatersReplanned?: number }>(
+        `/api/vendor/menu/${encodeURIComponent(d.menuItemId)}`,
+        "DELETE",
+      );
+      setDishes(
+        (all) => all?.filter((x) => x.menuItemId !== d.menuItemId) ?? null,
+      );
+      setNote({
+        tone: "ok",
+        text: `${d.name} is off your menu.${res.eatersReplanned ? ` ${plansText(res.eatersReplanned)}` : ""}`,
+      });
       setConfirming(null);
     } catch (err) {
-      setNote({ tone: "danger", text: err instanceof Error ? err.message : "That didn't go through. Try again." });
+      setNote({
+        tone: "danger",
+        text:
+          err instanceof Error
+            ? err.message
+            : "That didn't go through. Try again.",
+      });
     } finally {
       setBusy(null);
     }
@@ -168,7 +247,11 @@ function Menu({ user }: { user: SessionUser }) {
         intro="Switch a dish off when it sells out; it comes back on by itself tomorrow. Change a price any time."
         action={
           !locked && (
-            <ButtonLink href="/vendor/menu/add" icon="plus" className="self-start sm:self-auto">
+            <ButtonLink
+              href="/vendor/menu/add"
+              icon="plus"
+              className="self-start sm:self-auto"
+            >
               Add dishes
             </ButtonLink>
           )
@@ -181,10 +264,16 @@ function Menu({ user }: { user: SessionUser }) {
           <p
             className={cx(
               "flex items-start gap-2 rounded-control px-4 py-3 text-sm font-medium",
-              note.tone === "ok" ? "bg-ok-tint text-ok" : "bg-danger-tint text-danger",
+              note.tone === "ok"
+                ? "bg-ok-tint text-ok"
+                : "bg-danger-tint text-danger",
             )}
           >
-            <Icon name={note.tone === "ok" ? "check" : "alert"} size={18} className="mt-px" />
+            <Icon
+              name={note.tone === "ok" ? "check" : "alert"}
+              size={18}
+              className="mt-px"
+            />
             {note.text}
           </p>
         )}
@@ -196,7 +285,15 @@ function Menu({ user }: { user: SessionUser }) {
           icon="offline"
           title="Couldn't load your menu"
           live
-          action={<Button variant="secondary" icon="refresh" onClick={() => void fetchMenu()}>Try again</Button>}
+          action={
+            <Button
+              variant="secondary"
+              icon="refresh"
+              onClick={() => void fetchMenu()}
+            >
+              Try again
+            </Button>
+          }
         >
           Check your connection, then try again.
         </StateNotice>
@@ -208,16 +305,24 @@ function Menu({ user }: { user: SessionUser }) {
           tone="primary"
           icon="list"
           title="No dishes yet"
-          action={!locked && <ButtonLink href="/vendor/menu/add" icon="plus">Add dishes</ButtonLink>}
+          action={
+            !locked && (
+              <ButtonLink href="/vendor/menu/add" icon="plus">
+                Add dishes
+              </ButtonLink>
+            )
+          }
         >
-          Type your menu the way you&apos;d say it and I&apos;ll read it back to you.
+          Type your menu the way you&apos;d say it and I&apos;ll read it back to
+          you.
         </StateNotice>
       )}
 
       {dishes && dishes.length > 0 && (
         <section aria-labelledby="menu-h" className="flex flex-col gap-3">
           <h2 id="menu-h" className="text-sm text-muted">
-            {dishes.length} {dishes.length === 1 ? "dish" : "dishes"}, {available} available today
+            {dishes.length} {dishes.length === 1 ? "dish" : "dishes"},{" "}
+            {available} available today
           </h2>
           <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
             {dishes.map((d) => {
@@ -227,6 +332,7 @@ function Menu({ user }: { user: SessionUser }) {
                     <EditRow
                       dish={d}
                       onCancel={() => setEditing(null)}
+                      onPhoto={(u) => replace({ ...d, imageUrl: u })}
                       onSaved={(nd) => {
                         replace(nd);
                         setEditing(null);
@@ -238,14 +344,33 @@ function Menu({ user }: { user: SessionUser }) {
               }
               if (confirming === d.menuItemId) {
                 return (
-                  <li key={d.menuItemId} className="flex flex-col gap-4 bg-danger-tint/50 p-5" role="group" aria-label={`Remove ${d.name}`}>
-                    <p className="font-medium">Remove {d.name} from your menu?</p>
-                    <p className="text-sm text-ink/75">People whose plan uses it today get that meal planned again.</p>
+                  <li
+                    key={d.menuItemId}
+                    className="flex flex-col gap-4 bg-danger-tint/50 p-5"
+                    role="group"
+                    aria-label={`Remove ${d.name}`}
+                  >
+                    <p className="font-medium">
+                      Remove {d.name} from your menu?
+                    </p>
+                    <p className="text-sm text-ink/75">
+                      People whose plan uses it today get that meal planned
+                      again.
+                    </p>
                     <div className="flex flex-wrap gap-3">
-                      <Button variant="danger" icon="x" disabled={busy !== null} onClick={() => void remove(d)}>
+                      <Button
+                        variant="danger"
+                        icon="x"
+                        disabled={busy !== null}
+                        onClick={() => void remove(d)}
+                      >
                         {busy === d.menuItemId ? "Removing…" : "Yes, remove it"}
                       </Button>
-                      <Button variant="ghost" disabled={busy !== null} onClick={() => setConfirming(null)}>
+                      <Button
+                        variant="ghost"
+                        disabled={busy !== null}
+                        onClick={() => setConfirming(null)}
+                      >
                         Keep it
                       </Button>
                     </div>
@@ -253,18 +378,42 @@ function Menu({ user }: { user: SessionUser }) {
                 );
               }
               return (
-                <li key={d.menuItemId} className="flex flex-col gap-4 p-5 md:flex-row md:items-center md:gap-6">
-                  <div className="flex min-w-0 flex-1 flex-col gap-2">
-                    <div className="flex items-baseline justify-between gap-3 md:justify-start">
-                      <p className={cx("text-lg leading-tight font-medium", !d.availableToday && "text-muted")}>{d.name}</p>
-                      <Price amount={d.priceNgn} className="md:hidden" />
-                    </div>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                      {d.portion && <span className="text-sm text-muted">{d.portion}</span>}
-                      <FoodGroupTags groups={d.groups} />
+                <li
+                  key={d.menuItemId}
+                  className="flex flex-col gap-4 p-5 md:flex-row md:items-center md:gap-6"
+                >
+                  <div className="flex min-w-0 flex-1 gap-4">
+                    <DishPhoto
+                      url={d.imageUrl}
+                      name={d.name}
+                      className="size-14 shrink-0 sm:size-16"
+                    />
+                    <div className="flex min-w-0 flex-1 flex-col gap-2">
+                      <div className="flex items-baseline justify-between gap-3 md:justify-start">
+                        <p
+                          className={cx(
+                            "text-lg leading-tight font-medium",
+                            !d.availableToday && "text-muted",
+                          )}
+                        >
+                          {d.name}
+                        </p>
+                        <Price amount={d.priceNgn} className="md:hidden" />
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                        {d.portion && (
+                          <span className="text-sm text-muted">
+                            {d.portion}
+                          </span>
+                        )}
+                        <FoodGroupTags groups={d.groups} />
+                      </div>
                     </div>
                   </div>
-                  <Price amount={d.priceNgn} className="hidden w-24 text-right md:block" />
+                  <Price
+                    amount={d.priceNgn}
+                    className="hidden w-24 text-right md:block"
+                  />
                   <div className="flex flex-wrap items-center gap-2 md:flex-nowrap">
                     <AvailabilitySwitch
                       name={d.name}
@@ -311,5 +460,9 @@ function Menu({ user }: { user: SessionUser }) {
 }
 
 export function MenuManager() {
-  return <RequireSession allow={isReadyVendor}>{(user) => <Menu user={user} />}</RequireSession>;
+  return (
+    <RequireSession allow={isReadyVendor}>
+      {(user) => <Menu user={user} />}
+    </RequireSession>
+  );
 }

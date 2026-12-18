@@ -13,6 +13,7 @@ import { StateNotice } from "@/components/ui/notice";
 import { LoadingCard } from "@/components/ui/skeleton";
 import { DaysPicker, VENDOR_TYPES } from "@/components/vendor-flow";
 import { SampleLocked, VendorPageHead } from "@/components/vendor-page";
+import { PhotoUpload } from "@/components/photo-upload";
 
 function Section({ title, help, children }: { title: string; help?: string; children: ReactNode }) {
   return (
@@ -35,6 +36,7 @@ function Form({ shop, areas, locked }: { shop: ShopDetails; areas: Area[]; locke
   const [from, setFrom] = useState(shop.openFrom ?? "");
   const [to, setTo] = useState(shop.openTo ?? "");
   const [saved, setSaved] = useState(shop);
+  const [cover, setCover] = useState(shop.coverImageUrl);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -82,6 +84,9 @@ function Form({ shop, areas, locked }: { shop: ShopDetails; areas: Area[]; locke
       }}
     >
       <fieldset disabled={locked} className="flex flex-col gap-8 disabled:opacity-70">
+        <Section title="Cover photo" help="The first thing people see on the market and your shop page. Without one, we show a drawing.">
+          <PhotoUpload target="cover" url={cover} name={saved.businessName} type={saved.vendorType} locked={locked} onChange={setCover} />
+        </Section>
         <Section title="Name and kind">
           <TextField label="Business name" value={name} onChange={(e) => edit(setName)(e.target.value)} maxLength={80} large />
           <ChoiceGrid>
