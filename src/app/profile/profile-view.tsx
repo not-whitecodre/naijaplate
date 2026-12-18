@@ -17,6 +17,7 @@ import {
   parseBudget,
 } from "@/components/eater-fields";
 import { Icon } from "@/components/icons";
+import { PlanProgress } from "@/components/plan-progress";
 import { SLOTS } from "@/components/plan";
 import { RequireSession } from "@/components/require-session";
 import { postJson, readJson } from "@/components/session";
@@ -194,12 +195,7 @@ function Editor({ profile, areas }: { profile: EaterProfileView; areas: Area[] }
               Saved. Today&apos;s plan still uses your old settings.
             </p>
           )}
-          {replanning && (
-            <p role="status" className="flex items-center gap-2 text-sm font-medium text-agent">
-              <span className="size-2 animate-pulse rounded-full bg-agent motion-reduce:animate-none" />
-              Planning your day again… this takes about half a minute.
-            </p>
-          )}
+          {replanning && <PlanProgress compact title="Planning your day again" />}
         </div>
         {saved ? (
           <Button size="lg" block icon="refresh" onClick={() => void planAgain()} disabled={replanning}>
