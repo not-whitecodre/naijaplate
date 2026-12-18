@@ -304,3 +304,37 @@ input[type="checkbox"],
 input[type="radio"] {
   accent-color: var(--color-primary);
 }
+
+/* ---- App motion: everything here is off under reduced motion ---- */
+@keyframes np-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes np-step {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* One element rising in on mount. */
+  .np-in {
+    animation: np-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  /* Children rising in one after another: 40 ms apart, the first 8 only. */
+  .np-stagger > * {
+    animation: np-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .np-stagger > :nth-child(2) { animation-delay: 40ms; }
+  .np-stagger > :nth-child(3) { animation-delay: 80ms; }
+  .np-stagger > :nth-child(4) { animation-delay: 120ms; }
+  .np-stagger > :nth-child(5) { animation-delay: 160ms; }
+  .np-stagger > :nth-child(6) { animation-delay: 200ms; }
+  .np-stagger > :nth-child(7) { animation-delay: 240ms; }
+  .np-stagger > :nth-child(n + 8) { animation-delay: 280ms; }
+  /* A new step in a flow slides in from the right. */
+  .np-step {
+    animation: np-step 260ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .np-rise { animation: none; }
+}

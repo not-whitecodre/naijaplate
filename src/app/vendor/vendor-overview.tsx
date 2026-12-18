@@ -101,7 +101,7 @@ function Overview({ user }: { user: SessionUser }) {
   }, [fetchAll]);
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="np-stagger flex flex-col gap-8">
       <VendorPageHead
         title="Today at your shop"
         shop={user.vendorName ?? user.displayName}

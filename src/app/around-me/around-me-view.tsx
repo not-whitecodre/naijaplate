@@ -113,7 +113,7 @@ function List() {
       )}
 
       <h2 className="sr-only">Vendors near you</h2>
-      <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <ul className="np-stagger grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {shown.map((v) => (
           <li key={v.vendorId} className="flex [&>*]:flex-1">
             <VendorCard vendor={v} href={`/vendors/${encodeURIComponent(v.vendorId)}`} />

@@ -51,7 +51,9 @@ function EditRow({
   const [price, setPrice] = useState(String(dish.priceNgn));
   const [portion, setPortion] = useState(dish.portion ?? "");
   const [description, setDescription] = useState(dish.description ?? "");
-  const [ingredients, setIngredients] = useState<string[]>(dish.ingredients ?? []);
+  const [ingredients, setIngredients] = useState<string[]>(
+    dish.ingredients ?? [],
+  );
   const [slots, setSlots] = useState<MealSlot[]>(dish.mealSlots);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -106,7 +108,8 @@ function EditRow({
   }
 
   return (
-    <form noValidate
+    <form
+      noValidate
       className="flex flex-col gap-5 bg-primary-tint/40 p-5"
       onSubmit={(e) => {
         e.preventDefault();
@@ -171,8 +174,8 @@ function EditRow({
         </p>
       )}
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" icon="check" disabled={!!problem || busy}>
-          {busy ? "Saving…" : "Save"}
+        <Button loading={busy} type="submit" icon="check" disabled={!!problem}>
+          Save
         </Button>
         <Button variant="ghost" onClick={onCancel} disabled={busy}>
           Cancel
@@ -267,7 +270,9 @@ function Menu({ user }: { user: SessionUser }) {
     }
   }
 
-  const toRemove = confirming ? (dishes?.find((x) => x.menuItemId === confirming) ?? null) : null;
+  const toRemove = confirming
+    ? (dishes?.find((x) => x.menuItemId === confirming) ?? null)
+    : null;
   const available = dishes?.filter((d) => d.availableToday).length ?? 0;
 
   return (
@@ -356,7 +361,7 @@ function Menu({ user }: { user: SessionUser }) {
             {dishes.length} {dishes.length === 1 ? "dish" : "dishes"},{" "}
             {available} available today
           </h2>
-          <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
+          <ul className="np-stagger flex flex-col divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
             {dishes.map((d) => {
               if (editing === d.menuItemId) {
                 return (
@@ -453,19 +458,34 @@ function Menu({ user }: { user: SessionUser }) {
         </section>
       )}
       {toRemove && (
-        <Dialog title={`Remove ${toRemove.name}?`} onClose={() => busy === null && setConfirming(null)}>
+        <Dialog
+          title={`Remove ${toRemove.name}?`}
+          onClose={() => busy === null && setConfirming(null)}
+        >
           <div className="flex flex-col gap-4 px-2 pb-2">
-            <p className="text-[15px] text-ink/80">It comes off your menu and your shop page. People whose plan uses it today get that meal planned again.</p>
+            <p className="text-[15px] text-ink/80">
+              It comes off your menu and your shop page. People whose plan uses
+              it today get that meal planned again.
+            </p>
             {note?.tone === "danger" && (
               <p role="alert" className="text-sm font-medium text-danger">
                 {note.text}
               </p>
             )}
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <Button variant="ghost" disabled={busy !== null} onClick={() => setConfirming(null)}>
+              <Button
+                variant="ghost"
+                disabled={busy !== null}
+                onClick={() => setConfirming(null)}
+              >
                 Keep it
               </Button>
-              <Button variant="danger" icon="x" disabled={busy !== null} onClick={() => void remove(toRemove)}>
+              <Button
+                variant="danger"
+                icon="x"
+                disabled={busy !== null}
+                onClick={() => void remove(toRemove)}
+              >
                 {busy === toRemove.menuItemId ? "Removing…" : "Remove dish"}
               </Button>
             </div>

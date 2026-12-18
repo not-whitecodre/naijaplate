@@ -5,7 +5,12 @@ import { ShopLocation } from "@/components/location/shop-location";
 import { TimeSelect } from "@/components/ui/select";
 import { toast } from "@/components/toast";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import type { Area, SessionUser, ShopDetails, VendorType } from "@/lib/contract";
+import type {
+  Area,
+  SessionUser,
+  ShopDetails,
+  VendorType,
+} from "@/lib/contract";
 import { AreaPicker, LandmarkField } from "@/components/eater-fields";
 import { Icon } from "@/components/icons";
 import { RequireSession } from "@/components/require-session";
@@ -19,7 +24,15 @@ import { DaysPicker, VENDOR_TYPES } from "@/components/vendor-flow";
 import { SampleLocked, VendorPageHead } from "@/components/vendor-page";
 import { PhotoUpload } from "@/components/photo-upload";
 
-function Section({ title, help, children }: { title: string; help?: string; children: ReactNode }) {
+function Section({
+  title,
+  help,
+  children,
+}: {
+  title: string;
+  help?: string;
+  children: ReactNode;
+}) {
   return (
     <section className="flex flex-col gap-5 border-t border-line pt-8 first:border-0 first:pt-0">
       <div className="flex flex-col gap-1.5">
@@ -31,7 +44,15 @@ function Section({ title, help, children }: { title: string; help?: string; chil
   );
 }
 
-function Form({ shop, areas, locked }: { shop: ShopDetails; areas: Area[]; locked: boolean }) {
+function Form({
+  shop,
+  areas,
+  locked,
+}: {
+  shop: ShopDetails;
+  areas: Area[];
+  locked: boolean;
+}) {
   const [name, setName] = useState(shop.businessName);
   const [type, setType] = useState<VendorType>(shop.vendorType);
   const [areaId, setAreaId] = useState(shop.areaId);
@@ -54,72 +75,125 @@ function Form({ shop, areas, locked }: { shop: ShopDetails; areas: Area[]; locke
     };
 
   const patch = {
-    ...(name.trim() !== saved.businessName ? { businessName: name.trim() } : {}),
+    ...(name.trim() !== saved.businessName
+      ? { businessName: name.trim() }
+      : {}),
     ...(type !== saved.vendorType ? { vendorType: type } : {}),
     ...(areaId !== saved.areaId ? { areaId } : {}),
-    ...((landmark.trim() || null) !== saved.landmark ? { landmark: landmark.trim() || null } : {}),
+    ...((landmark.trim() || null) !== saved.landmark
+      ? { landmark: landmark.trim() || null }
+      : {}),
     ...(days.join() !== saved.openDays.join() ? { openDays: days } : {}),
     ...((from || null) !== saved.openFrom ? { openFrom: from || null } : {}),
     ...((to || null) !== saved.openTo ? { openTo: to || null } : {}),
   };
   const changed = Object.keys(patch).length > 0;
-  const problem = !name.trim() ? "Your shop needs a name." : days.length === 0 ? "Pick at least one day." : null;
+  const problem = !name.trim()
+    ? "Your shop needs a name."
+    : days.length === 0
+      ? "Pick at least one day."
+      : null;
 
   async function save() {
     if (!changed || problem || busy || locked) return;
     setBusy(true);
     setError(null);
     try {
-      const next = await sendJson<ShopDetails>("/api/vendor/shop", "PATCH", patch);
+      const next = await sendJson<ShopDetails>(
+        "/api/vendor/shop",
+        "PATCH",
+        patch,
+      );
       setSaved(next);
       setDone(true);
       toast("Shop details saved.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "That didn't save. Try again.");
+      setError(
+        err instanceof Error ? err.message : "That didn't save. Try again.",
+      );
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <form noValidate
+    <form
+      noValidate
       className="flex flex-col gap-8"
       onSubmit={(e) => {
         e.preventDefault();
         void save();
       }}
     >
-      <fieldset disabled={locked} className="flex flex-col gap-8 disabled:opacity-70">
-        <Section title="Cover photo" help="The first thing people see on the market and your shop page. Without one, we show a drawing.">
-          <PhotoUpload target="cover" url={cover} name={saved.businessName} type={saved.vendorType} locked={locked} onChange={setCover} />
+      <fieldset
+        disabled={locked}
+        className="flex flex-col gap-8 disabled:opacity-70"
+      >
+        <Section
+          title="Cover photo"
+          help="The first thing people see on the market and your shop page. Without one, we show a drawing."
+        >
+          <PhotoUpload
+            target="cover"
+            url={cover}
+            name={saved.businessName}
+            type={saved.vendorType}
+            locked={locked}
+            onChange={setCover}
+          />
         </Section>
         <Section title="Name and kind">
-          <TextField label="Business name" value={name} onChange={(e) => edit(setName)(e.target.value)} maxLength={80} large />
+          <TextField
+            label="Business name"
+            value={name}
+            onChange={(e) => edit(setName)(e.target.value)}
+            maxLength={80}
+            large
+          />
           <ChoiceGrid>
             {VENDOR_TYPES.map((t) => (
-              <ChoiceButton key={t.id} layout="row" icon={t.icon} tone="primary" selected={type === t.id} onClick={() => edit(setType)(t.id)}>
+              <ChoiceButton
+                key={t.id}
+                layout="row"
+                icon={t.icon}
+                tone="primary"
+                selected={type === t.id}
+                onClick={() => edit(setType)(t.id)}
+              >
                 {t.label}
               </ChoiceButton>
             ))}
           </ChoiceGrid>
         </Section>
-        <Section title="Where you are" help="People nearby find you by your pin, the area and a landmark.">
+        <Section
+          title="Where you are"
+          help="People nearby find you by your pin, the area and a landmark."
+        >
           {moving ? (
             <div className="flex flex-col gap-4 rounded-card border border-line bg-surface p-4 sm:p-5">
               <ShopLocation
                 startAt="map"
-                initial={{ lat: saved.lat, lng: saved.lng, landmark: saved.landmark, directions: saved.directions }}
+                initial={{
+                  lat: saved.lat,
+                  lng: saved.lng,
+                  landmark: saved.landmark,
+                  directions: saved.directions,
+                }}
                 onFirstBack={() => setMoving(false)}
                 saveLabel="Save location"
                 frame={({ title, help, onBack, children }) => (
-                  <div className="flex flex-col gap-4">
+                  <div key={title} className="np-step flex flex-col gap-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex flex-col gap-1">
                         <h3 className="text-lg font-medium">{title}</h3>
                         {help && <p className="text-sm text-muted">{help}</p>}
                       </div>
                       {onBack && (
-                        <button type="button" onClick={onBack} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-control px-2 text-sm font-medium text-primary hover:bg-primary-tint">
+                        <button
+                          type="button"
+                          onClick={onBack}
+                          className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-control px-2 text-sm font-medium text-primary hover:bg-primary-tint"
+                        >
                           <Icon name="arrow-left" size={16} />
                           Back
                         </button>
@@ -129,7 +203,11 @@ function Form({ shop, areas, locked }: { shop: ShopDetails; areas: Area[]; locke
                   </div>
                 )}
                 onSave={async ({ pin, landmark: lm, directions }) => {
-                  const next = await sendJson<ShopDetails>("/api/vendor/shop", "PATCH", { pin, landmark: lm, directions });
+                  const next = await sendJson<ShopDetails>(
+                    "/api/vendor/shop",
+                    "PATCH",
+                    { pin, landmark: lm, directions },
+                  );
                   setSaved(next);
                   setLandmark(next.landmark ?? "");
                   setAreaId(next.areaId);
@@ -137,7 +215,11 @@ function Form({ shop, areas, locked }: { shop: ShopDetails; areas: Area[]; locke
                   toast("Location saved.");
                 }}
               />
-              <button type="button" onClick={() => setMoving(false)} className="inline-flex min-h-11 items-center self-start rounded-control px-2 text-sm font-medium text-muted hover:text-ink">
+              <button
+                type="button"
+                onClick={() => setMoving(false)}
+                className="inline-flex min-h-11 items-center self-start rounded-control px-2 text-sm font-medium text-muted hover:text-ink"
+              >
                 Cancel
               </button>
             </div>
@@ -145,29 +227,57 @@ function Form({ shop, areas, locked }: { shop: ShopDetails; areas: Area[]; locke
             <div className="flex flex-col gap-4 overflow-hidden rounded-card border border-line bg-surface">
               {saved.lat != null && saved.lng != null && (
                 <div className="h-40 border-b border-line">
-                  <PinMap lat={saved.lat} lng={saved.lng} interactive={false} label="Your shop on the map" />
+                  <PinMap
+                    lat={saved.lat}
+                    lng={saved.lng}
+                    interactive={false}
+                    label="Your shop on the map"
+                  />
                 </div>
               )}
               <div className="flex flex-col gap-1.5 px-4 pb-4 text-[15px] sm:px-5 sm:pb-5">
-                {saved.lat == null && <p className="pt-4 font-medium sm:pt-5">Your shop isn&apos;t on the map yet.</p>}
+                {saved.lat == null && (
+                  <p className="pt-4 font-medium sm:pt-5">
+                    Your shop isn&apos;t on the map yet.
+                  </p>
+                )}
                 <p>
                   Area: <span className="font-medium">{saved.areaName}</span>
                 </p>
-                {saved.landmark && <p className="text-muted">Near {saved.landmark}</p>}
-                {saved.directions && <p className="text-muted">{saved.directions}</p>}
-                <Button variant="secondary" icon="pin" className="mt-2 self-start" onClick={() => setMoving(true)}>
-                  {saved.lat == null ? "Put my shop on the map" : "Move the pin"}
+                {saved.landmark && (
+                  <p className="text-muted">Near {saved.landmark}</p>
+                )}
+                {saved.directions && (
+                  <p className="text-muted">{saved.directions}</p>
+                )}
+                <Button
+                  variant="secondary"
+                  icon="pin"
+                  className="mt-2 self-start"
+                  onClick={() => setMoving(true)}
+                >
+                  {saved.lat == null
+                    ? "Put my shop on the map"
+                    : "Move the pin"}
                 </Button>
               </div>
             </div>
           )}
           <details className="group">
             <summary className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-sm font-medium text-muted hover:text-ink">
-              <Icon name="chevron-right" size={16} className="transition-transform group-open:rotate-90" />
+              <Icon
+                name="chevron-right"
+                size={16}
+                className="transition-transform group-open:rotate-90"
+              />
               Change the area without the map
             </summary>
             <div className="flex flex-col gap-4 pt-3">
-              <AreaPicker areas={areas} value={areaId} onChange={edit(setAreaId)} />
+              <AreaPicker
+                areas={areas}
+                value={areaId}
+                onChange={edit(setAreaId)}
+              />
               <LandmarkField value={landmark} onChange={edit(setLandmark)} />
             </div>
           </details>
@@ -175,8 +285,18 @@ function Form({ shop, areas, locked }: { shop: ShopDetails; areas: Area[]; locke
         <Section title="When you're open">
           <DaysPicker value={days} onChange={edit(setDays)} disabled={locked} />
           <div className="grid grid-cols-2 gap-4 sm:max-w-sm">
-            <TimeSelect label="Open" value={from} onChange={edit(setFrom)} disabled={locked} />
-            <TimeSelect label="Close" value={to} onChange={edit(setTo)} disabled={locked} />
+            <TimeSelect
+              label="Open"
+              value={from}
+              onChange={edit(setFrom)}
+              disabled={locked}
+            />
+            <TimeSelect
+              label="Close"
+              value={to}
+              onChange={edit(setTo)}
+              disabled={locked}
+            />
           </div>
         </Section>
       </fieldset>
@@ -184,9 +304,14 @@ function Form({ shop, areas, locked }: { shop: ShopDetails; areas: Area[]; locke
       {!locked && (
         <div className="sticky bottom-[var(--tabbar)] z-10 -mx-5 mt-4 flex flex-col gap-3 border-t border-line bg-surface px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-12px_24px_-20px_rgba(15,27,51,.35)] lg:-mx-10 lg:px-10">
           <div aria-live="polite" className="flex flex-col gap-3 empty:hidden">
-            {problem && <p className="text-sm font-medium text-warn">{problem}</p>}
+            {problem && (
+              <p className="text-sm font-medium text-warn">{problem}</p>
+            )}
             {error && (
-              <p role="alert" className="flex items-start gap-2 rounded-control bg-danger-tint px-4 py-3 text-sm font-medium text-danger">
+              <p
+                role="alert"
+                className="flex items-start gap-2 rounded-control bg-danger-tint px-4 py-3 text-sm font-medium text-danger"
+              >
                 <Icon name="alert" size={18} className="mt-px" />
                 {error}
               </p>
@@ -198,8 +323,16 @@ function Form({ shop, areas, locked }: { shop: ShopDetails; areas: Area[]; locke
               </p>
             )}
           </div>
-          <Button type="submit" size="lg" block icon="check" disabled={!changed || !!problem || busy} className="sm:max-w-xs">
-            {busy ? "Saving…" : "Save changes"}
+          <Button
+            loading={busy}
+            type="submit"
+            size="lg"
+            block
+            icon="check"
+            disabled={!changed || !!problem}
+            className="sm:max-w-xs"
+          >
+            Save changes
           </Button>
         </div>
       )}
@@ -207,7 +340,10 @@ function Form({ shop, areas, locked }: { shop: ShopDetails; areas: Area[]; locke
   );
 }
 
-type Load = { kind: "loading" } | { kind: "error" } | { kind: "ready"; shop: ShopDetails; areas: Area[] };
+type Load =
+  | { kind: "loading" }
+  | { kind: "error" }
+  | { kind: "ready"; shop: ShopDetails; areas: Area[] };
 
 function Shop({ user }: { user: SessionUser }) {
   const [load, setLoad] = useState<Load>({ kind: "loading" });
@@ -215,7 +351,9 @@ function Shop({ user }: { user: SessionUser }) {
     setLoad({ kind: "loading" });
     try {
       const [shop, areas] = await Promise.all([
-        fetch("/api/vendor/shop", { cache: "no-store" }).then((r) => readJson<ShopDetails>(r)),
+        fetch("/api/vendor/shop", { cache: "no-store" }).then((r) =>
+          readJson<ShopDetails>(r),
+        ),
         fetch("/api/areas").then((r) => readJson<Area[]>(r)),
       ]);
       setLoad({ kind: "ready", shop, areas });
@@ -230,7 +368,12 @@ function Shop({ user }: { user: SessionUser }) {
 
   return (
     <div className="flex flex-col gap-8">
-      <VendorPageHead title="Shop details" shop={user.vendorName ?? user.displayName} sample={user.isSample} intro="What people see about your shop." />
+      <VendorPageHead
+        title="Shop details"
+        shop={user.vendorName ?? user.displayName}
+        sample={user.isSample}
+        intro="What people see about your shop."
+      />
       {user.isSample && <SampleLocked />}
       {load.kind === "loading" && <LoadingCard label="Loading your shop" />}
       {load.kind === "error" && (
@@ -239,16 +382,30 @@ function Shop({ user }: { user: SessionUser }) {
           icon="offline"
           title="Couldn't load your shop"
           live
-          action={<Button variant="secondary" icon="refresh" onClick={() => void fetchAll()}>Try again</Button>}
+          action={
+            <Button
+              variant="secondary"
+              icon="refresh"
+              onClick={() => void fetchAll()}
+            >
+              Try again
+            </Button>
+          }
         >
           Check your connection, then try again.
         </StateNotice>
       )}
-      {load.kind === "ready" && <Form shop={load.shop} areas={load.areas} locked={user.isSample} />}
+      {load.kind === "ready" && (
+        <Form shop={load.shop} areas={load.areas} locked={user.isSample} />
+      )}
     </div>
   );
 }
 
 export function ShopForm() {
-  return <RequireSession allow={isReadyVendor}>{(user) => <Shop user={user} />}</RequireSession>;
+  return (
+    <RequireSession allow={isReadyVendor}>
+      {(user) => <Shop user={user} />}
+    </RequireSession>
+  );
 }

@@ -9,7 +9,6 @@ import { Icon } from "@/components/icons";
 import { MarketCard } from "@/components/market-card";
 import { PublicTopBar } from "@/components/public-top-bar";
 import { QuietFooter } from "@/components/quiet-footer";
-import { Reveals } from "@/components/site/reveals";
 import { readJson, useSession } from "@/components/session";
 import { Button } from "@/components/ui/button";
 import { StateNotice } from "@/components/ui/notice";
@@ -153,14 +152,13 @@ function Results({ m }: { m: Market }) {
             />
           )}
           <h2 className="sr-only">Vendors</h2>
-          <ul data-stagger className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <ul className="np-stagger grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {shown.map((v) => (
               <li key={v.vendorId}>
                 <MarketCard vendor={v} />
               </li>
             ))}
           </ul>
-          <Reveals />
         </>
       )}
     </>

@@ -19,7 +19,7 @@ import { SampleLocked } from "@/components/vendor-page";
 type AddResult = { added: number; skipped: number; menuItemIds?: (string | null)[] };
 
 const frame: Frame = ({ title, help, onBack, children }) => (
-  <section className="flex flex-col gap-6">
+  <section key={title} className="np-step flex flex-col gap-6">
     {onBack ? (
       <button
         type="button"

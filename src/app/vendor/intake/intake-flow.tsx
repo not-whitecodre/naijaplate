@@ -1,16 +1,36 @@
 "use client";
 
-import { MenuBuilder, StepHeading, type BuilderStage } from "@/components/menu-builder/menu-builder";
+import {
+  MenuBuilder,
+  StepHeading,
+  type BuilderStage,
+} from "@/components/menu-builder/menu-builder";
 import { AreaPicker } from "@/components/eater-fields";
 import { TimeSelect } from "@/components/ui/select";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useRouter } from "next/navigation";
-import type { Area, IntakeState, SessionUser, VendorType } from "@/lib/contract";
+import type {
+  Area,
+  IntakeState,
+  SessionUser,
+  VendorType,
+} from "@/lib/contract";
 import { Icon } from "@/components/icons";
 import { RequireSession } from "@/components/require-session";
 import { postJson, readJson } from "@/components/session";
 import { ShopLocation } from "@/components/location/shop-location";
-import { DAYS, DaysPicker, StepCount, VENDOR_TYPES as TYPES } from "@/components/vendor-flow";
+import {
+  DAYS,
+  DaysPicker,
+  StepCount,
+  VENDOR_TYPES as TYPES,
+} from "@/components/vendor-flow";
 import { ErrorLine, errorText } from "@/components/menu-readback";
 import { Button } from "@/components/ui/button";
 import { ChoiceButton, ChoiceGrid } from "@/components/ui/choice-button";
@@ -51,7 +71,15 @@ const STEP_OF: Partial<Record<Screen, Progress>> = {
 };
 
 /** Inside the menu step, the bar fills as the dishes go from cards to checked to saved. */
-const MENU_PART: Record<BuilderStage, number> = { cards: 0.25, paste: 0.25, reading: 0.45, offline: 0.45, review: 0.65, question: 0.85, saving: 1 };
+const MENU_PART: Record<BuilderStage, number> = {
+  cards: 0.25,
+  paste: 0.25,
+  reading: 0.45,
+  offline: 0.45,
+  review: 0.65,
+  question: 0.85,
+  saving: 1,
+};
 
 const RESUME: Record<IntakeState["step"], Screen> = {
   start: "name",
@@ -60,7 +88,6 @@ const RESUME: Record<IntakeState["step"], Screen> = {
   menu: "menu",
   done: "done",
 };
-
 
 /** One screen: the question as the page heading, then its answer area. */
 function Ask({
@@ -79,9 +106,21 @@ function Ask({
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-8">
+    <section
+      key={typeof question === "string" ? question : undefined}
+      className="np-step flex flex-col gap-8"
+    >
       <div className="flex min-h-11 items-center justify-between gap-3">
-        {step ? <StepCount step={step.n} total={4} label={step.label} part={step.part} /> : <span />}
+        {step ? (
+          <StepCount
+            step={step.n}
+            total={4}
+            label={step.label}
+            part={step.part}
+          />
+        ) : (
+          <span />
+        )}
         {onBack && (
           <button
             type="button"
@@ -94,10 +133,16 @@ function Ask({
         )}
       </div>
       <div className="flex flex-col gap-3">
-        <h1 ref={headingRef} tabIndex={-1} className="w-full text-[28px] leading-[1.15] font-medium lg:text-[34px] text-pretty focus:outline-none">
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className="w-full text-[28px] leading-[1.15] font-medium lg:text-[34px] text-pretty focus:outline-none"
+        >
           {question}
         </h1>
-        {help && <div className="text-base leading-relaxed text-muted">{help}</div>}
+        {help && (
+          <div className="text-base leading-relaxed text-muted">{help}</div>
+        )}
       </div>
       {children}
     </section>
@@ -189,7 +234,15 @@ function Flow({ user }: { user: SessionUser }) {
           icon="offline"
           title="Couldn't load your setup"
           live
-          action={<Button variant="secondary" icon="refresh" onClick={() => void resume()}>Try again</Button>}
+          action={
+            <Button
+              variant="secondary"
+              icon="refresh"
+              onClick={() => void resume()}
+            >
+              Try again
+            </Button>
+          }
         >
           Check your connection, then try again.
         </StateNotice>
@@ -197,8 +250,14 @@ function Flow({ user }: { user: SessionUser }) {
 
     case "name":
       return (
-        <Ask step={step} question="What is your business called?" help="The name people know you by." headingRef={headingRef}>
-          <form noValidate
+        <Ask
+          step={step}
+          question="What is your business called?"
+          help="The name people know you by."
+          headingRef={headingRef}
+        >
+          <form
+            noValidate
             className="flex flex-col gap-6"
             onSubmit={(e) => {
               e.preventDefault();
@@ -218,8 +277,15 @@ function Flow({ user }: { user: SessionUser }) {
               large
             />
             <ErrorLine text={error} />
-            <Button type="submit" size="lg" block iconAfter="arrow-right" disabled={!name.trim() || busy}>
-              {busy ? "Saving…" : "Next"}
+            <Button
+              loading={busy}
+              type="submit"
+              size="lg"
+              block
+              iconAfter="arrow-right"
+              disabled={!name.trim()}
+            >
+              Next
             </Button>
           </form>
         </Ask>
@@ -229,9 +295,18 @@ function Flow({ user }: { user: SessionUser }) {
       return (
         <ShopLocation
           frame={({ stage, title, help, onBack, children }) => (
-            <section className="flex flex-col gap-8" data-wide={stage !== "ask" || undefined}>
+            <section
+              key={title}
+              className="np-step flex flex-col gap-8"
+              data-wide={stage !== "ask" || undefined}
+            >
               <div className="flex min-h-11 items-center justify-between gap-3">
-                <StepCount step={2} total={4} label="Location" part={stage === "ask" ? 0.33 : stage === "map" ? 0.66 : 1} />
+                <StepCount
+                  step={2}
+                  total={4}
+                  label="Location"
+                  part={stage === "ask" ? 0.33 : stage === "map" ? 0.66 : 1}
+                />
                 {onBack && (
                   <button
                     type="button"
@@ -245,7 +320,11 @@ function Flow({ user }: { user: SessionUser }) {
               </div>
               <div className="flex flex-col gap-3">
                 <StepHeading title={title} />
-                {help && <div className="text-base leading-relaxed text-muted">{help}</div>}
+                {help && (
+                  <div className="text-base leading-relaxed text-muted">
+                    {help}
+                  </div>
+                )}
               </div>
               {children}
             </section>
@@ -254,7 +333,11 @@ function Flow({ user }: { user: SessionUser }) {
           onCantUseMap={() => go("area")}
           saveLabel="Next"
           onSave={async ({ pin, landmark: lm, directions }) => {
-            await postJson<IntakeState>("/api/intake/location", { pin, ...(lm ? { landmark: lm } : {}), ...(directions ? { directions } : {}) });
+            await postJson<IntakeState>("/api/intake/location", {
+              pin,
+              ...(lm ? { landmark: lm } : {}),
+              ...(directions ? { directions } : {}),
+            });
             setUsedMap(true);
             go("type");
           }}
@@ -263,7 +346,13 @@ function Flow({ user }: { user: SessionUser }) {
 
     case "area":
       return (
-        <Ask step={step} question="Which area is your shop in?" help="If you can, use the map instead: people find you more easily." headingRef={headingRef} onBack={() => go("where")}>
+        <Ask
+          step={step}
+          question="Which area is your shop in?"
+          help="If you can, use the map instead: people find you more easily."
+          headingRef={headingRef}
+          onBack={() => go("where")}
+        >
           <AreaPicker
             areas={areas ?? []}
             value={areaId}
@@ -291,7 +380,8 @@ function Flow({ user }: { user: SessionUser }) {
           headingRef={headingRef}
           onBack={() => go("area")}
         >
-          <form noValidate
+          <form
+            noValidate
             className="flex flex-col gap-6"
             onSubmit={(e) => {
               e.preventDefault();
@@ -309,10 +399,26 @@ function Flow({ user }: { user: SessionUser }) {
             />
             <ErrorLine text={error} />
             <div className="flex flex-col gap-3">
-              <Button type="submit" size="lg" block iconAfter="arrow-right" disabled={!landmark.trim() || busy}>
-                {busy ? "Saving…" : "Next"}
+              <Button
+                loading={busy}
+                type="submit"
+                size="lg"
+                block
+                iconAfter="arrow-right"
+                disabled={!landmark.trim()}
+              >
+                Next
               </Button>
-              <Button variant="ghost" size="lg" block disabled={busy} onClick={() => { setLandmark(""); send(null); }}>
+              <Button
+                variant="ghost"
+                size="lg"
+                block
+                disabled={busy}
+                onClick={() => {
+                  setLandmark("");
+                  send(null);
+                }}
+              >
                 Skip
               </Button>
             </div>
@@ -323,10 +429,25 @@ function Flow({ user }: { user: SessionUser }) {
 
     case "type":
       return (
-        <Ask step={step} question="What do you sell from?" headingRef={headingRef} onBack={() => go(usedMap ? "where" : "landmark")}>
+        <Ask
+          step={step}
+          question="What do you sell from?"
+          headingRef={headingRef}
+          onBack={() => go(usedMap ? "where" : "landmark")}
+        >
           <ChoiceGrid columns={1}>
             {TYPES.map((t) => (
-              <ChoiceButton key={t.id} layout="row" icon={t.icon} tone="primary" selected={vendorType === t.id} onClick={() => { setVendorType(t.id); go("days"); }}>
+              <ChoiceButton
+                key={t.id}
+                layout="row"
+                icon={t.icon}
+                tone="primary"
+                selected={vendorType === t.id}
+                onClick={() => {
+                  setVendorType(t.id);
+                  go("days");
+                }}
+              >
                 {t.label}
               </ChoiceButton>
             ))}
@@ -336,9 +457,21 @@ function Flow({ user }: { user: SessionUser }) {
 
     case "days":
       return (
-        <Ask step={step} question="Which days are you open?" help="Tap a day to change it." headingRef={headingRef} onBack={() => go("type")}>
+        <Ask
+          step={step}
+          question="Which days are you open?"
+          help="Tap a day to change it."
+          headingRef={headingRef}
+          onBack={() => go("type")}
+        >
           <DaysPicker value={days} onChange={setDays} />
-          <Button size="lg" block iconAfter="arrow-right" disabled={days.length === 0} onClick={() => go("hours")}>
+          <Button
+            size="lg"
+            block
+            iconAfter="arrow-right"
+            disabled={days.length === 0}
+            onClick={() => go("hours")}
+          >
             Next
           </Button>
         </Ask>
@@ -346,25 +479,47 @@ function Flow({ user }: { user: SessionUser }) {
 
     case "hours":
       return (
-        <Ask step={step} question="What time do you open and close?" headingRef={headingRef} onBack={() => go("days")}>
-          <form noValidate
+        <Ask
+          step={step}
+          question="What time do you open and close?"
+          headingRef={headingRef}
+          onBack={() => go("days")}
+        >
+          <form
+            noValidate
             className="flex flex-col gap-6"
             onSubmit={(e) => {
               e.preventDefault();
               void run(async () => {
                 if (!vendorType) return;
-                await intakeApi.details({ vendorType, openDays: days, openFrom, openTo });
+                await intakeApi.details({
+                  vendorType,
+                  openDays: days,
+                  openFrom,
+                  openTo,
+                });
                 go("menu");
               });
             }}
           >
             <div className="grid grid-cols-2 gap-4">
-              <TimeSelect label="Open" value={openFrom} onChange={setOpenFrom} />
+              <TimeSelect
+                label="Open"
+                value={openFrom}
+                onChange={setOpenFrom}
+              />
               <TimeSelect label="Close" value={openTo} onChange={setOpenTo} />
             </div>
             <ErrorLine text={error} />
-            <Button type="submit" size="lg" block iconAfter="arrow-right" disabled={!openFrom || !openTo || busy}>
-              {busy ? "Saving…" : "Next"}
+            <Button
+              loading={busy}
+              type="submit"
+              size="lg"
+              block
+              iconAfter="arrow-right"
+              disabled={!openFrom || !openTo}
+            >
+              Next
             </Button>
           </form>
         </Ask>
@@ -374,9 +529,14 @@ function Flow({ user }: { user: SessionUser }) {
       return (
         <MenuBuilder
           frame={({ stage, title, help, onBack, children }) => (
-            <section className="flex flex-col gap-8">
+            <section key={title} className="np-step flex flex-col gap-8">
               <div className="flex min-h-11 items-center justify-between gap-3">
-                <StepCount step={4} total={4} label="Menu" part={MENU_PART[stage]} />
+                <StepCount
+                  step={4}
+                  total={4}
+                  label="Menu"
+                  part={MENU_PART[stage]}
+                />
                 {onBack && (
                   <button
                     type="button"
@@ -390,7 +550,11 @@ function Flow({ user }: { user: SessionUser }) {
               </div>
               <div className="flex flex-col gap-3">
                 <StepHeading title={title} />
-                {help && <div className="text-base leading-relaxed text-muted">{help}</div>}
+                {help && (
+                  <div className="text-base leading-relaxed text-muted">
+                    {help}
+                  </div>
+                )}
               </div>
               {children}
             </section>
@@ -401,11 +565,17 @@ function Flow({ user }: { user: SessionUser }) {
           saveVerb="Save my menu"
           save={async (body) => {
             try {
-              const state = (await intakeApi.confirm(body)) as IntakeState & { menuItemIds?: (string | null)[] };
+              const state = (await intakeApi.confirm(body)) as IntakeState & {
+                menuItemIds?: (string | null)[];
+              };
               return state.menuItemIds;
             } catch (err) {
               // Saved already (for example a double tap that both reached the server).
-              if ((err as { status?: number }).status === 409 && /already saved/i.test(errorText(err))) return undefined;
+              if (
+                (err as { status?: number }).status === 409 &&
+                /already saved/i.test(errorText(err))
+              )
+                return undefined;
               throw err;
             }
           }}
@@ -423,20 +593,38 @@ function Flow({ user }: { user: SessionUser }) {
             <Icon name="check" size={32} />
           </span>
           <div className="flex flex-col gap-2">
-            <h1 ref={headingRef} tabIndex={-1} className="w-full text-[28px] leading-tight font-medium lg:text-[34px] text-pretty focus:outline-none">
+            <h1
+              ref={headingRef}
+              tabIndex={-1}
+              className="w-full text-[28px] leading-tight font-medium lg:text-[34px] text-pretty focus:outline-none"
+            >
               Your menu is live
             </h1>
-            <p className="text-base text-muted">People near you can see it now.</p>
+            <p className="text-base text-muted">
+              People near you can see it now.
+            </p>
             {photoFailures > 0 && (
               <p className="text-base font-medium text-warn">
-                {photoFailures === 1 ? "One photo" : `${photoFailures} photos`} didn&apos;t upload. Add {photoFailures === 1 ? "it" : "them"} from Menu, under Change.
+                {photoFailures === 1 ? "One photo" : `${photoFailures} photos`}{" "}
+                didn&apos;t upload. Add {photoFailures === 1 ? "it" : "them"}{" "}
+                from Menu, under Change.
               </p>
             )}
           </div>
-          <Button size="lg" block iconAfter="arrow-right" onClick={() => router.push("/vendor")}>
+          <Button
+            size="lg"
+            block
+            iconAfter="arrow-right"
+            onClick={() => router.push("/vendor")}
+          >
             Go to my shop
           </Button>
-          {!user.isSample && <p className="text-sm text-muted">Each day I&apos;ll ask you quick questions, like whether a dish is still available.</p>}
+          {!user.isSample && (
+            <p className="text-sm text-muted">
+              Each day I&apos;ll ask you quick questions, like whether a dish is
+              still available.
+            </p>
+          )}
         </section>
       );
   }

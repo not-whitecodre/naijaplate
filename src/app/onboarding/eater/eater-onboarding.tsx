@@ -142,7 +142,7 @@ function Flow({ user }: { user: SessionUser }) {
         )}
       </div>
 
-      <div className="flex flex-col gap-3">
+      <div key={step} className="np-step flex flex-col gap-3">
         <h1 ref={headingRef} tabIndex={-1} className="text-[28px] leading-[1.15] font-medium lg:text-[34px] focus:outline-none">
           {step === 1 && user.displayName && !user.isSample ? `Hi ${user.displayName.split(/\s+/)[0]}. ` : ""}
           {questions[step].q}
@@ -152,7 +152,7 @@ function Flow({ user }: { user: SessionUser }) {
 
       {/* Step 1: area and an optional private landmark */}
       {step === 1 && (
-        <div className="flex flex-col gap-8">
+        <div className="np-step flex flex-col gap-8">
           {areas.kind === "loading" && <LoadingCard label="Loading areas" />}
           {areas.kind === "error" && (
             <StateNotice

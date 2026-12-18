@@ -185,7 +185,7 @@ function Detail({ id, aside }: { id: string; aside?: React.ReactNode }) {
           {v.menu.length === 0 && (
             <p className="text-muted">No dishes listed yet.</p>
           )}
-          <ul className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface">
+          <ul className="np-stagger flex flex-col divide-y divide-line rounded-card border border-line bg-surface">
             {[...available, ...soldOut].map((m) => (
               <li key={m.menuItemId} className="flex gap-4 p-5">
                 <DishPhoto

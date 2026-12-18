@@ -65,7 +65,7 @@ function PlanBody({
         {plan.generatedBy === "replayed" && <ReplayBanner />}
         {plan.summary && <AgentNote title="Your day">{plan.summary}</AgentNote>}
 
-        <section aria-labelledby="meals-h" className="flex flex-col gap-4">
+        <section aria-labelledby="meals-h" className="np-stagger flex flex-col gap-4">
           <h2 id="meals-h" className="sr-only">
             Meals
           </h2>
