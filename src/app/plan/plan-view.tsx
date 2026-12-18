@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import type { ChatLine, ChatReply, MealPlan, PlanResponse, SessionUser } from "@/lib/contract";
 import { AgentAsk } from "@/components/agent-ask";
 import { cx } from "@/components/cx";
@@ -57,47 +56,50 @@ function PlanBody({
   replanError?: string;
   ask?: React.ReactNode;
 }) {
+  const dim = cx("transition-opacity duration-300", replanning && "pointer-events-none opacity-45 select-none");
   return (
-    <div className="flex flex-col gap-6">
-      <div
-        aria-busy={replanning || undefined}
-        className={cx("flex flex-col gap-6 transition-opacity duration-300", replanning && "pointer-events-none opacity-45 select-none")}
-      >
-      {plan.generatedBy === "replayed" && <ReplayBanner />}
-      {plan.summary && <AgentNote title="Your day">{plan.summary}</AgentNote>}
+    // Phones: one column. Laptops: meals on the left, the day and the agent on the right.
+    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] lg:items-start lg:gap-10">
+      <div aria-busy={replanning || undefined} className={cx("flex flex-col gap-6", dim)}>
+        {plan.generatedBy === "replayed" && <ReplayBanner />}
+        {plan.summary && <AgentNote title="Your day">{plan.summary}</AgentNote>}
 
-      <section aria-labelledby="meals-h" className="flex flex-col gap-4">
-        <h2 id="meals-h" className="sr-only">
-          Meals
-        </h2>
-        {plan.meals.map((m) => (
-          <MealCard key={`${m.slot}-${m.items.map((i) => i.name).join()}`} meal={m} />
-        ))}
-      </section>
-
-      <DaySummary plan={plan} />
+        <section aria-labelledby="meals-h" className="flex flex-col gap-4">
+          <h2 id="meals-h" className="sr-only">
+            Meals
+          </h2>
+          {plan.meals.map((m) => (
+            <MealCard key={`${m.slot}-${m.items.map((i) => i.name).join()}`} meal={m} />
+          ))}
+        </section>
       </div>
 
-      {!replanning && ask}
+      <aside aria-label="Your day" className="flex flex-col gap-6 lg:sticky lg:top-10">
+        <div className={dim}>
+          <DaySummary plan={plan} />
+        </div>
 
-      <div className="flex flex-col gap-3">
-        <Disclaimer />
-        <AllergenNote />
-        <p className="text-[13px] text-muted">Planned by the agent today at {timeOf(plan.createdAt)}.</p>
-      </div>
+        {!replanning && ask}
 
-      {replanning && <PlanProgress compact title="Making a new plan. Your current plan stays until it's ready." />}
-      {replanError && (
-        <p role="alert" className="flex items-start gap-2 rounded-control bg-danger-tint px-4 py-3 text-sm font-medium text-danger">
-          <Icon name="alert" size={18} className="mt-px" />
-          {replanError}
-        </p>
-      )}
-      {onReplan && (
-        <Button variant="secondary" icon="refresh" block onClick={onReplan} disabled={replanning}>
-          {replanning ? "Planning…" : "Plan today again"}
-        </Button>
-      )}
+        {replanning && <PlanProgress compact title="Making a new plan. Your current plan stays until it's ready." />}
+        {replanError && (
+          <p role="alert" className="flex items-start gap-2 rounded-control bg-danger-tint px-4 py-3 text-sm font-medium text-danger">
+            <Icon name="alert" size={18} className="mt-px" />
+            {replanError}
+          </p>
+        )}
+        {onReplan && (
+          <Button variant="secondary" icon="refresh" block onClick={onReplan} disabled={replanning}>
+            {replanning ? "Planning…" : "Plan today again"}
+          </Button>
+        )}
+
+        <div className="flex flex-col gap-3">
+          <Disclaimer />
+          <AllergenNote />
+          <p className="text-[13px] text-muted">Planned by the agent today at {timeOf(plan.createdAt)}.</p>
+        </div>
+      </aside>
     </div>
   );
 }
@@ -168,7 +170,11 @@ function PlanScreen({ user }: { user: SessionUser }) {
         <h1 className="text-[30px] leading-tight font-semibold">Today&apos;s plan</h1>
       </div>
 
-      {state.kind === "planning" && <Planning />}
+      {state.kind === "planning" && (
+        <div className="w-full max-w-xl">
+          <Planning />
+        </div>
+      )}
 
       {state.kind === "error" && (
         <StateNotice
@@ -233,37 +239,6 @@ function PlanScreen({ user }: { user: SessionUser }) {
         />
       )}
 
-      <Link
-        href="/profile"
-        className="flex items-center justify-between gap-3 rounded-card border border-line bg-surface p-5 hover:border-primary"
-      >
-        <span className="flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-full bg-primary-tint text-primary">
-            <Icon name="user" size={20} />
-          </span>
-          <span className="flex flex-col">
-            <span className="font-medium">Your settings</span>
-            <span className="text-sm text-muted">Budget, meals, cooking and foods you avoid</span>
-          </span>
-        </span>
-        <Icon name="chevron-right" className="text-muted" />
-      </Link>
-
-      <Link
-        href="/around-me"
-        className="flex items-center justify-between gap-3 rounded-card border border-line bg-surface p-5 hover:border-primary"
-      >
-        <span className="flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-full bg-primary-tint text-primary">
-            <Icon name="store" size={20} />
-          </span>
-          <span className="flex flex-col">
-            <span className="font-medium">Vendors around you</span>
-            <span className="text-sm text-muted">See who is open and what they have today</span>
-          </span>
-        </span>
-        <Icon name="chevron-right" className="text-muted" />
-      </Link>
     </div>
   );
 }

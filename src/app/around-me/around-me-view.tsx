@@ -7,7 +7,7 @@ import { Icon } from "@/components/icons";
 import { RequireSession } from "@/components/require-session";
 import { readJson } from "@/components/session";
 import { VendorCard } from "@/components/vendor-card";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { StateNotice } from "@/components/ui/notice";
 import { SampleDataTag } from "@/components/ui/badge";
 import { LoadingCard } from "@/components/ui/skeleton";
@@ -126,9 +126,9 @@ function List() {
       )}
 
       <h2 className="sr-only">Vendors near you</h2>
-      <ul className="flex flex-col gap-4">
+      <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {shown.map((v) => (
-          <li key={v.vendorId}>
+          <li key={v.vendorId} className="flex [&>*]:flex-1">
             <VendorCard vendor={v} href={`/vendors/${encodeURIComponent(v.vendorId)}`} />
           </li>
         ))}
@@ -148,9 +148,6 @@ export function AroundMeView() {
       {() => (
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-2">
-            <ButtonLink href="/plan" variant="ghost" icon="arrow-left" className="-ml-3 self-start">
-              Today&apos;s plan
-            </ButtonLink>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-[30px] leading-tight font-semibold">Around me</h1>
               <SampleDataTag />

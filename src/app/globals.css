@@ -104,3 +104,17 @@ p {
     scroll-behavior: auto !important;
   }
 }
+
+/* Room for the phone tab bar, so it never covers the footer or sticky bars. */
+:root {
+  --tabbar: 0px;
+}
+body:has([data-tabbar]) {
+  --tabbar: calc(4rem + 1px + env(safe-area-inset-bottom));
+  padding-bottom: var(--tabbar);
+}
+@media (min-width: 64rem) {
+  body:has([data-tabbar]) {
+    --tabbar: 0px;
+  }
+}

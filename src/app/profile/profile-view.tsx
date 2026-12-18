@@ -180,7 +180,7 @@ function Editor({ profile, areas }: { profile: EaterProfileView; areas: Area[] }
         />
       </Section>
 
-      <div className="sticky bottom-0 -mx-5 flex flex-col gap-3 border-t border-line bg-canvas/95 px-5 pt-4 pb-5 backdrop-blur">
+      <div className="sticky bottom-[var(--tabbar)] -mx-5 flex flex-col gap-3 border-t border-line bg-canvas/95 px-5 lg:-mx-10 lg:px-10 pt-4 pb-5 backdrop-blur">
         <div aria-live="polite" className="flex flex-col gap-3 empty:hidden">
           {problems.length > 0 && <p className="text-sm font-medium text-warn">{problems[0]}</p>}
           {error && (
@@ -235,9 +235,6 @@ function Profile({ user }: { user: SessionUser }) {
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
-        <ButtonLink href="/plan" variant="ghost" icon="arrow-left" className="-ml-3 self-start">
-          Today&apos;s plan
-        </ButtonLink>
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-[30px] leading-tight font-semibold">Your settings</h1>
           {user.isSample && <SampleBadge />}

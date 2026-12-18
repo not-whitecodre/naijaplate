@@ -31,7 +31,7 @@ export function StateNotice({
   return (
     <div
       role={live ? (tone === "danger" ? "alert" : "status") : undefined}
-      className={cx("flex flex-col gap-5 rounded-card border p-6", noticeTones[tone].box)}
+      className={cx("flex w-full max-w-xl flex-col gap-5 rounded-card border p-6", noticeTones[tone].box)}
     >
       <div className="flex items-start gap-4">
         <span

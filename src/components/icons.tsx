@@ -30,7 +30,16 @@ export type IconName =
   | "landmark"
   | "list"
   | "plus"
-  | "switch";
+  | "switch"
+  | "plate"
+  | "pin"
+  | "sliders"
+  | "grid"
+  | "bag"
+  | "chat"
+  | "share"
+  | "download"
+  | "logout";
 
 const paths: Record<IconName, React.ReactNode> = {
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
@@ -141,6 +150,32 @@ const paths: Record<IconName, React.ReactNode> = {
   list: <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />,
   plus: <path d="M12 5v14M5 12h14" />,
   switch: <path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5" />,
+  plate: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="4.5" />
+    </>
+  ),
+  pin: (
+    <>
+      <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z" />
+      <circle cx="12" cy="10" r="2.3" />
+    </>
+  ),
+  sliders: <path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5" />,
+  grid: (
+    <>
+      <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
+      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
+      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
+      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
+    </>
+  ),
+  bag: <path d="M5 8h14l-1 12H6zM9 8V6.5a3 3 0 016 0V8" />,
+  chat: <path d="M5 5.5h14v10H10l-4 3.5v-3.5H5z" />,
+  share: <path d="M12 15V4M8 7.5L12 4l4 3.5M6 11v8.5h12V11" />,
+  download: <path d="M12 4v11M8 11.5l4 3.5 4-3.5M5 19.5h14" />,
+  logout: <path d="M14 5H6v14h8M10.5 12H20M17 8.5l3 3.5-3 3.5" />,
 };
 
 type IconProps = Omit<SVGProps<SVGSVGElement>, "children"> & {
