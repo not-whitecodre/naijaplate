@@ -2,25 +2,28 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Area, MarketVendor } from "@/lib/contract";
+import { AppShell } from "@/components/app-shell";
 import { FilterChip } from "@/components/filter-chip";
 import { Icon } from "@/components/icons";
+import { MarketCard } from "@/components/market-card";
+import { PublicTopBar } from "@/components/public-top-bar";
+import { QuietFooter } from "@/components/quiet-footer";
+import { Reveals } from "@/components/site/reveals";
 import { readJson, useSession } from "@/components/session";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { StateNotice } from "@/components/ui/notice";
 import { Skeleton } from "@/components/ui/skeleton";
-import { VendorCard } from "@/components/vendor-card";
-import { Reveals } from "@/components/site/reveals";
 
 /*
-  The public market: every food vendor and what they have today.
-  No sign-in, no ratings or reviews. Seeded vendors carry "Sample data".
+  The market. Signed-out visitors (and vendors) get the public storefront:
+  a clean top bar with search and area, then an image-led card grid.
+  Signed-in eaters get the same grid inside the app shell.
+  No ratings or reviews. Seeded vendors carry "Sample data".
 */
 
 type Load = { kind: "loading" } | { kind: "error" } | { kind: "ready"; vendors: MarketVendor[] };
 
-export function MarketView() {
-  const { state } = useSession();
-  const signedOut = state.kind === "ready" && !state.user;
+function useMarket() {
   const [areas, setAreas] = useState<Area[]>([]);
   const [areaId, setAreaId] = useState<string | null>(null);
   const [openOnly, setOpenOnly] = useState(false);
@@ -38,8 +41,7 @@ export function MarketView() {
     setLoad({ kind: "loading" });
     try {
       const qs = areaId ? `?areaId=${encodeURIComponent(areaId)}` : "";
-      const vendors = await fetch(`/api/market${qs}`, { cache: "no-store" }).then((r) => readJson<MarketVendor[]>(r));
-      setLoad({ kind: "ready", vendors });
+      setLoad({ kind: "ready", vendors: await fetch(`/api/market${qs}`, { cache: "no-store" }).then((r) => readJson<MarketVendor[]>(r)) });
     } catch {
       setLoad({ kind: "error" });
     }
@@ -60,53 +62,51 @@ export function MarketView() {
     );
   }, [load, openOnly, q]);
 
+  return { areas, areaId, setAreaId, openOnly, setOpenOnly, query, setQuery, load, shown, fetchVendors };
+}
+type Market = ReturnType<typeof useMarket>;
+
+function SearchBox({ m, big }: { m: Market; big?: boolean }) {
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-[30px] leading-tight font-semibold">Market</h1>
-          <p className="max-w-prose text-[15px] leading-relaxed text-muted">
-            Food vendors around Ilorin and what they have today. Open any of them to see the full menu and prices.
-          </p>
-        </div>
-        {signedOut && (
-          <ButtonLink href="/signin" iconAfter="arrow-right" className="self-start lg:self-auto">
-            Plan my meals from these
-          </ButtonLink>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-4">
-        <label className="relative block">
-          <span className="sr-only">Search vendors or dishes</span>
-          <Icon name="search" size={18} className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search a dish or vendor, like amala"
-            className="min-h-13 w-full rounded-control border border-line-strong bg-surface pr-4 pl-11 text-base placeholder:text-muted/70 focus:border-primary focus:outline-none focus-visible:outline-3 focus-visible:outline-offset-0 focus-visible:outline-primary/30 lg:max-w-md"
-          />
-        </label>
-        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label="Filters">
-          <FilterChip on={openOnly} onClick={() => setOpenOnly(!openOnly)}>
-            Open now
-          </FilterChip>
-          <FilterChip on={areaId === null} onClick={() => setAreaId(null)}>
-            All areas
-          </FilterChip>
-          {areas.map((a) => (
-            <FilterChip key={a.areaId} on={areaId === a.areaId} onClick={() => setAreaId(areaId === a.areaId ? null : a.areaId)}>
+    <form role="search" onSubmit={(e) => e.preventDefault()} className="flex w-full items-stretch overflow-hidden rounded-control border border-line-strong bg-surface focus-within:border-primary focus-within:ring-3 focus-within:ring-primary/20">
+      <label className="relative flex min-w-0 flex-1 items-center">
+        <span className="sr-only">Search a dish or vendor</span>
+        <Icon name="search" size={18} className="pointer-events-none absolute left-4 text-muted" />
+        <input
+          type="search"
+          value={m.query}
+          onChange={(e) => m.setQuery(e.target.value)}
+          placeholder="Search a dish or vendor, like amala"
+          className={`w-full min-w-0 bg-transparent pr-3 pl-11 text-base placeholder:text-muted/70 focus:outline-none ${big ? "min-h-13" : "min-h-12"}`}
+        />
+      </label>
+      <label className="flex shrink-0 items-center border-l border-line">
+        <span className="sr-only">Area</span>
+        <select
+          value={m.areaId ?? ""}
+          onChange={(e) => m.setAreaId(e.target.value || null)}
+          className="h-full min-h-12 max-w-[9.5rem] cursor-pointer bg-transparent px-3 text-sm font-medium focus:outline-none"
+        >
+          <option value="">All areas</option>
+          {m.areas.map((a) => (
+            <option key={a.areaId} value={a.areaId}>
               {a.name}
-            </FilterChip>
+            </option>
           ))}
-        </div>
-      </div>
+        </select>
+      </label>
+    </form>
+  );
+}
 
+function Results({ m }: { m: Market }) {
+  const { load, shown } = m;
+  return (
+    <>
       {load.kind === "loading" && (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-hidden>
-          {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-64 rounded-card" />
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-hidden>
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-80 rounded-card" />
           ))}
         </div>
       )}
@@ -116,19 +116,23 @@ export function MarketView() {
           icon="offline"
           title="Couldn't load the market"
           live
-          action={<Button variant="secondary" icon="refresh" onClick={() => void fetchVendors()}>Try again</Button>}
+          action={<Button variant="secondary" icon="refresh" onClick={() => void m.fetchVendors()}>Try again</Button>}
         >
           Check your connection, then try again.
         </StateNotice>
       )}
-
       {load.kind === "ready" && (
         <>
-          <p className="text-sm text-muted" aria-live="polite">
-            {shown.length === load.vendors.length
-              ? `${shown.length} ${shown.length === 1 ? "vendor" : "vendors"}, open ones first`
-              : `Showing ${shown.length} of ${load.vendors.length} vendors`}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted" aria-live="polite">
+              {shown.length === load.vendors.length
+                ? `${shown.length} ${shown.length === 1 ? "vendor" : "vendors"}, open ones first`
+                : `Showing ${shown.length} of ${load.vendors.length} vendors`}
+            </p>
+            <FilterChip on={m.openOnly} onClick={() => m.setOpenOnly(!m.openOnly)}>
+              Open now
+            </FilterChip>
+          </div>
           {load.vendors.length === 0 && (
             <StateNotice tone="neutral" icon="store" title="No vendors here yet">
               As vendors in this area join, they will show up here.
@@ -143,8 +147,8 @@ export function MarketView() {
                 <Button
                   variant="secondary"
                   onClick={() => {
-                    setQuery("");
-                    setOpenOnly(false);
+                    m.setQuery("");
+                    m.setOpenOnly(false);
                   }}
                 >
                   Clear search
@@ -153,16 +157,58 @@ export function MarketView() {
             />
           )}
           <h2 className="sr-only">Vendors</h2>
-          <ul data-stagger className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <ul data-stagger className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {shown.map((v) => (
-              <li key={v.vendorId} className="flex [&>*]:flex-1">
-                <VendorCard vendor={v} href={`/vendors/${encodeURIComponent(v.vendorId)}`} />
+              <li key={v.vendorId}>
+                <MarketCard vendor={v} />
               </li>
             ))}
           </ul>
           <Reveals />
         </>
       )}
-    </div>
+    </>
   );
+}
+
+function PublicMarket() {
+  const m = useMarket();
+  return (
+    <>
+      <PublicTopBar search={<SearchBox m={m} />} />
+      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-5 pt-8 pb-16 lg:px-10 lg:pt-12">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-[30px] leading-tight font-semibold lg:text-[40px]">Food near you, today</h1>
+          <p className="max-w-2xl text-[16px] leading-relaxed text-muted">Food vendors around Ilorin, their menus and today&apos;s prices. No sign-in needed.</p>
+        </div>
+        <Results m={m} />
+      </main>
+      <QuietFooter className="max-w-7xl" />
+    </>
+  );
+}
+
+function AppMarket() {
+  const m = useMarket();
+  return (
+    <AppShell width="wide">
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-[30px] leading-tight font-semibold">Market</h1>
+          <p className="max-w-prose text-[15px] leading-relaxed text-muted">Every vendor around Ilorin and what they have today.</p>
+        </div>
+        <div className="lg:max-w-2xl">
+          <SearchBox m={m} big />
+        </div>
+        <Results m={m} />
+      </div>
+    </AppShell>
+  );
+}
+
+/** Signed-in eaters see the market inside the app; everyone else gets the public storefront. */
+export function MarketFrame() {
+  const { state } = useSession();
+  const inApp = state.kind === "ready" && state.user?.role === "eater" && !state.user.needsOnboarding;
+  return inApp ? <AppMarket /> : <PublicMarket />;
 }

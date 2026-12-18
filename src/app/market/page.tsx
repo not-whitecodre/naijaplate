@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { AppShell } from "@/components/app-shell";
-import { MarketView } from "./market-view";
+import { MarketFrame } from "./market-view";
 
 export const metadata: Metadata = {
   title: "Market",
@@ -8,9 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function MarketPage() {
-  return (
-    <AppShell width="wide">
-      <MarketView />
-    </AppShell>
-  );
+  return <MarketFrame />;
 }
