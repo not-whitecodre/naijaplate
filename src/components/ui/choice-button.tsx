@@ -36,7 +36,7 @@ export function ChoiceButton({
       aria-pressed={selected}
       className={cx(
         "flex w-full items-center rounded-card border bg-surface text-[17px] font-medium text-ink transition-colors duration-150",
-        layout === "stack" ? "min-h-26 flex-col justify-center gap-3 px-3 py-5" : "min-h-16 flex-row justify-start gap-4 px-5 py-3",
+        layout === "stack" ? "min-h-26 flex-col justify-center gap-3 px-3 py-5" : "min-h-16 flex-row justify-start gap-3.5 px-4 py-3",
         selected
           ? "border-primary bg-primary-tint ring-1 ring-primary"
           : "border-line hover:border-primary active:border-primary",
@@ -53,7 +53,7 @@ export function ChoiceButton({
       >
         <Icon name={selected ? "check" : icon} size={22} />
       </span>
-      <span className="leading-tight whitespace-nowrap">{children}</span>
+      <span className={layout === "stack" ? "leading-tight whitespace-nowrap" : "min-w-0 text-left leading-snug"}>{children}</span>
     </button>
   );
 }
