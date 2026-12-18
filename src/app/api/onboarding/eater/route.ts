@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db, must } from "@/lib/db";
 import { fail, handle } from "@/lib/http";
 import { getSessionUser, sessionUserById } from "@/lib/session";
+import type { AvoidTag, EaterProfileView, MealSlot } from "@/lib/contract";
 
 const Slot = z.enum(["breakfast", "lunch", "dinner", "snack"]);
 const Body = z
@@ -47,4 +48,29 @@ export const POST = handle(async (req: Request) => {
       }),
   );
   return NextResponse.json(await sessionUserById(user.userId));
+});
+
+/** The eater's own profile, for the profile screen. Sample accounts can read theirs. */
+export const GET = handle(async () => {
+  const user = await getSessionUser();
+  if (!user) return fail(401, "Sign in first.");
+  if (user.role !== "eater") return fail(403, "This is for eaters.");
+  const rows = must(
+    await db()
+      .from("eater_profiles")
+      .select("area_id, landmark_text, daily_budget_ngn, meal_slots, home_cooking, home_cook_slots, avoid_tags, activity_level, areas(name)")
+      .eq("user_id", user.userId)
+      .limit(1),
+  ) as unknown as {
+    area_id: string; landmark_text: string | null; daily_budget_ngn: number; meal_slots: MealSlot[]; home_cooking: EaterProfileView["homeCooking"];
+    home_cook_slots: MealSlot[]; avoid_tags: AvoidTag[]; activity_level: EaterProfileView["activityLevel"]; areas: { name: string } | { name: string }[] | null;
+  }[];
+  const p = rows[0];
+  if (!p) return fail(404, "No profile yet.");
+  const area = Array.isArray(p.areas) ? p.areas[0] : p.areas;
+  const view: EaterProfileView = {
+    areaId: p.area_id, areaName: area?.name ?? "", landmark: p.landmark_text, budgetNgn: p.daily_budget_ngn, mealSlots: p.meal_slots,
+    homeCooking: p.home_cooking, homeCookSlots: p.home_cook_slots, avoidTags: p.avoid_tags, activityLevel: p.activity_level,
+  };
+  return NextResponse.json(view);
 });
