@@ -9,6 +9,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { StateNotice } from "@/components/ui/notice";
 import { Skeleton } from "@/components/ui/skeleton";
 import { VendorCard } from "@/components/vendor-card";
+import { Reveals } from "@/components/site/reveals";
 
 /*
   The public market: every food vendor and what they have today.
@@ -152,13 +153,14 @@ export function MarketView() {
             />
           )}
           <h2 className="sr-only">Vendors</h2>
-          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <ul data-stagger className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {shown.map((v) => (
               <li key={v.vendorId} className="flex [&>*]:flex-1">
                 <VendorCard vendor={v} href={`/vendors/${encodeURIComponent(v.vendorId)}`} />
               </li>
             ))}
           </ul>
+          <Reveals />
         </>
       )}
     </div>

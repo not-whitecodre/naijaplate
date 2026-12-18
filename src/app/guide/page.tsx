@@ -47,7 +47,7 @@ function Pyramid() {
         const bottom = top + 62;
         const half = (y: number) => 18 + (y - 20) * (162 / (rows * 66));
         return (
-          <g key={t.name}>
+          <g key={t.name} className="np-rise" style={{ animationDelay: `${150 + (rows - 1 - i) * 140}ms` }}>
             <path
               d={`M${180 - half(top)} ${top} L${180 + half(top)} ${top} L${180 + half(bottom)} ${bottom} L${180 - half(bottom)} ${bottom} Z`}
               fill={t.color}
@@ -86,7 +86,7 @@ export default function GuidePage() {
             title={<span id="tiers-h">Nigerian foods, part by part</span>}
             intro="From the base of the pyramid to the top. The foods are our examples of what belongs where."
           />
-          <ol className="grid gap-4 md:grid-cols-2">
+          <ol data-stagger className="grid gap-4 md:grid-cols-2">
             {[...TIERS].reverse().map((t) => (
               <li key={t.name} className="flex flex-col gap-4 rounded-card border border-line bg-surface p-6">
                 <div className="flex items-center gap-3">
@@ -104,7 +104,7 @@ export default function GuidePage() {
               </li>
             ))}
           </ol>
-          <div className="flex flex-col gap-4 rounded-card border border-primary/20 bg-primary-tint p-6 md:flex-row md:items-center md:gap-6">
+          <div data-reveal className="flex flex-col gap-4 rounded-card border border-primary/20 bg-primary-tint p-6 md:flex-row md:items-center md:gap-6">
             <Icon name="info" size={24} className="text-primary" />
             <p className="text-[16px] leading-relaxed">
               <span className="font-semibold">Jollof is not a vegetable. Efo riro is.</span> Tomato and pepper give jollof its colour, but it is still a rice dish. A plate
@@ -115,7 +115,7 @@ export default function GuidePage() {
 
         <section aria-labelledby="msg-h" className="grid gap-10 lg:grid-cols-2 lg:gap-16">
           <SectionHead n="02" label="Key messages" title={<span id="msg-h">Two habits the guide asks for</span>} />
-          <ul className="flex flex-col gap-4">
+          <ul data-stagger className="flex flex-col gap-4">
             <li className="flex gap-4 rounded-card border border-line bg-surface p-6">
               <Icon name="plate" size={24} className="text-primary" />
               <div className="flex flex-col gap-1">
@@ -141,7 +141,7 @@ export default function GuidePage() {
             title={<span id="tags-h">How NaijaPlate tags food</span>}
             intro="Inside the app, every dish carries simple tags so a day can be checked for balance. These are our own labels, built on the guide."
           />
-          <ul className="flex flex-wrap gap-3">
+          <ul data-stagger className="flex flex-wrap gap-3">
             {FOOD_GROUPS.map((g) => (
               <li key={g.id} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-[15px] font-medium">
                 <span className={`size-3 rounded-full ${g.swatch}`} aria-hidden />

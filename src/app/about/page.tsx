@@ -45,7 +45,7 @@ export default function AboutPage() {
 
         <section aria-labelledby="built-h" className="grid gap-10 lg:grid-cols-2 lg:gap-16">
           <SectionHead n="02" label="What we built" title={<span id="built-h">Two AI agents and a lot of plain checks</span>} />
-          <ul className="flex flex-col gap-5 text-[17px] leading-relaxed">
+          <ul data-stagger className="flex flex-col gap-5 text-[17px] leading-relaxed">
             <li>
               <span className="font-semibold">A meal agent</span> that plans an eater&apos;s day from nearby vendors and home cooking, within budget, balanced with
               the national food guide, and explains each choice.
@@ -66,7 +66,7 @@ export default function AboutPage() {
 
         <section aria-labelledby="ai-h" className="grid gap-10 lg:grid-cols-2 lg:gap-16">
           <SectionHead n="03" label="How AI is used" title={<span id="ai-h">AI where it helps, plain code where it must be right</span>} />
-          <ul className="flex flex-col gap-5 text-[17px] leading-relaxed">
+          <ul data-stagger className="flex flex-col gap-5 text-[17px] leading-relaxed">
             <li>
               The meal agent and the menu reader are AI agents. Today they run on Claude Haiku 5.5 through OpenRouter, behind one model client that can be
               swapped.

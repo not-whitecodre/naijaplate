@@ -74,7 +74,7 @@ function Sidebar({ nav, role }: { nav: NavItem[]; role?: Role }) {
   const { state } = useSession();
   const user = state.kind === "ready" ? state.user : null;
   return (
-    <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 border-r border-line bg-surface px-4 py-6 lg:flex">
+    <aside style={{ viewTransitionName: "app-sidebar" }} className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 border-r border-line bg-surface px-4 py-6 lg:flex">
       <div className="flex flex-col gap-3 px-2">
         <Link href="/" className="inline-flex min-h-11 items-center self-start rounded-lg" aria-label="NaijaPlate home">
           <Wordmark />
@@ -132,6 +132,7 @@ function TabBar({ nav }: { nav: NavItem[] }) {
     <nav
       aria-label="Main"
       data-tabbar
+      style={{ viewTransitionName: "app-tabbar" }}
       className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     >
       <ul className="mx-auto grid max-w-xl" style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }}>
@@ -185,7 +186,7 @@ export function AppShell({
     <div className="flex flex-1 lg:min-h-dvh">
       <Sidebar nav={nav} role={r} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="lg:hidden">
+        <div className="lg:hidden" style={{ viewTransitionName: "app-topbar" }}>
           <AppHeader
             role={r}
             right={

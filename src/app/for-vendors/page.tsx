@@ -49,7 +49,7 @@ export default function ForVendorsPage() {
 
         <section aria-labelledby="steps-h" className="flex flex-col gap-10">
           <SectionHead n="01" label="Getting started" title={<span id="steps-h">From hello to live in a few minutes</span>} />
-          <ol className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <ol data-stagger className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((s, i) => (
               <li key={s.title} className="flex flex-col gap-4 rounded-card border border-line bg-surface p-6">
                 <div className="flex items-center justify-between">
@@ -72,7 +72,9 @@ export default function ForVendorsPage() {
             title={<span id="read-h">Type it the way you say it</span>}
             intro="The vendor agent turns a line of text into a clean menu with prices and food groups, then reads it back to you. Where a dish could hide a food some people avoid, it asks a Yes or No question."
           />
-          <ReadBackDemo />
+          <div data-reveal>
+            <ReadBackDemo />
+          </div>
         </section>
 
         <section aria-labelledby="sold-h" className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
@@ -84,12 +86,12 @@ export default function ForVendorsPage() {
               intro="Switch a dish off and the plans that used it change by themselves, only for the meal that needed it. The switch resets at midnight."
             />
           </div>
-          <div className="lg:order-1">
+          <div data-reveal className="lg:order-1">
             <SoldOutDemo />
           </div>
         </section>
 
-        <section aria-labelledby="shop-h" className="grid gap-6 rounded-[28px] bg-ink px-6 py-12 text-white md:grid-cols-3 lg:px-12 lg:py-16">
+        <section aria-labelledby="shop-h" data-stagger className="grid gap-6 rounded-[28px] bg-ink px-6 py-12 text-white md:grid-cols-3 lg:px-12 lg:py-16">
           <div className="md:col-span-3">
             <SectionHead n="04" label="Your dashboard" dark title={<span id="shop-h">Everything about your shop in one place</span>} />
           </div>

@@ -8,6 +8,8 @@ import { PhonePlanIllustration, StallIllustration } from "@/components/site/illu
 import { SOURCES, SectionHead, Source } from "@/components/site/section";
 import { SiteHeader } from "@/components/site/site-header";
 import { CtaBand } from "@/components/site/cta-band";
+import { Reveals } from "@/components/site/reveals";
+import { CountUp } from "@/components/site/count-up";
 import { buttonClass } from "@/components/ui/button";
 
 export const metadata: Metadata = {
@@ -126,19 +128,25 @@ export default function HomePage() {
             title={<span id="facts-h">Eating well is a money problem for many households</span>}
             intro="Food is everywhere in Ilorin. Knowing what makes a balanced day, and fitting it into what you can spend today, is the hard part."
           />
-          <div className="grid gap-4 md:grid-cols-3">
+          <div data-stagger className="grid gap-4 md:grid-cols-3">
             <div className="flex flex-col gap-4 rounded-card border border-line bg-surface p-6">
-              <p className="font-display text-[44px] leading-none font-semibold text-primary lg:text-[52px]">1 in 3</p>
+              <p className="font-display text-[44px] leading-none font-semibold text-primary lg:text-[52px]">
+                1 in 3
+              </p>
               <p className="text-[15px] leading-relaxed">households in Nigeria could not afford the lowest-cost nutritious diet in 2022.</p>
               <p className="mt-auto text-[13px] text-muted">It varied hugely by state: from 9% to 76% of households.</p>
             </div>
             <div className="flex flex-col gap-4 rounded-card border border-line bg-surface p-6">
-              <p className="font-display text-[44px] leading-none font-semibold text-primary lg:text-[52px]">₦1,687</p>
+              <p className="font-display text-[44px] leading-none font-semibold text-primary lg:text-[52px]">
+                <CountUp to={1687} prefix="₦" grouped />
+              </p>
               <p className="text-[15px] leading-relaxed">a day was the average cost of a nutritious diet for a five-person household in 2022.</p>
               <p className="mt-auto text-[13px] text-muted">From ₦1,035 to ₦3,219, depending on location.</p>
             </div>
             <div className="flex flex-col gap-4 rounded-card border border-line bg-surface p-6">
-              <p className="font-display text-[44px] leading-none font-semibold text-primary lg:text-[52px]">2001</p>
+              <p className="font-display text-[44px] leading-none font-semibold text-primary lg:text-[52px]">
+                <CountUp to={2001} from={1961} />
+              </p>
               <p className="text-[15px] leading-relaxed">
                 is when Nigeria published its food guide: a pyramid from grains, tubers and bread at the base to oils, fats and sweets at the top.
               </p>
@@ -154,7 +162,7 @@ export default function HomePage() {
         {/* How it works */}
         <section aria-labelledby="how-h" className="flex flex-col gap-10">
           <SectionHead n="02" label="How it works" title={<span id="how-h">Two AI agents do the work. People just tap.</span>} />
-          <div className="grid gap-4 md:grid-cols-2">
+          <div data-stagger className="grid gap-4 md:grid-cols-2">
             {[
               {
                 icon: "plate" as IconName,
@@ -186,7 +194,7 @@ export default function HomePage() {
         <section aria-labelledby="eaters-h" className="grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-20">
           <div className="flex flex-col gap-8">
             <SectionHead n="03" label="For eaters" title={<span id="eaters-h">Today&apos;s meals, planned in under half a minute</span>} />
-            <ul className="flex flex-col gap-6">
+            <ul data-stagger className="flex flex-col gap-6">
               <Bullet icon="wallet" title="Within your budget">
                 Set a daily amount once. Every plan adds up to it or less, with the prices vendors gave today.
               </Bullet>
@@ -202,19 +210,19 @@ export default function HomePage() {
               <Icon name="arrow-right" size={18} />
             </Link>
           </div>
-          <div className="rounded-[28px] bg-primary-tint px-6 py-10 lg:py-14">
+          <div data-reveal className="rounded-[28px] bg-primary-tint px-6 py-10 lg:py-14">
             <PhonePlanIllustration />
           </div>
         </section>
 
         {/* For vendors */}
         <section aria-labelledby="vendors-h" className="grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-20">
-          <div className="order-2 rounded-[28px] bg-surface px-6 py-10 ring-1 ring-line lg:order-1 lg:py-14">
+          <div data-reveal className="order-2 rounded-[28px] bg-surface px-6 py-10 ring-1 ring-line lg:order-1 lg:py-14">
             <StallIllustration className="mx-auto max-w-sm" />
           </div>
           <div className="order-1 flex flex-col gap-8 lg:order-2">
             <SectionHead n="04" label="For vendors" title={<span id="vendors-h">Put your stall in front of people nearby</span>} />
-            <ul className="flex flex-col gap-6">
+            <ul data-stagger className="flex flex-col gap-6">
               <Bullet icon="pencil" title="Type your menu the way you say it">
                 &ldquo;Jollof 1000, beans 700, dodo 400.&rdquo; English or Pidgin. The agent reads it back and nothing is saved until you say Yes.
               </Bullet>
@@ -235,7 +243,7 @@ export default function HomePage() {
         {/* Trust */}
         <section aria-labelledby="trust-h" className="flex flex-col gap-10 rounded-[28px] bg-ink px-6 py-12 text-white lg:px-12 lg:py-16">
           <SectionHead n="05" label="Trust" dark title={<span id="trust-h">Why you can trust the plan</span>} />
-          <ul className="grid gap-8 md:grid-cols-2">
+          <ul data-stagger className="grid gap-8 md:grid-cols-2">
             {[
               { icon: "plate" as IconName, t: "Balance from Nigeria's food guide", d: "The agent balances each day across the groups in Nigeria's national food-based dietary guidelines." },
               { icon: "check" as IconName, t: "Plain code checks the numbers", d: "Prices, your budget, sold-out dishes and the foods you avoid are checked by ordinary code, not left to the AI." },
@@ -259,7 +267,7 @@ export default function HomePage() {
         {/* FAQ */}
         <section aria-labelledby="faq-h" className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
           <SectionHead n="06" label="Questions" title={<span id="faq-h">Good to know</span>} />
-          <div className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface">
+          <div data-reveal className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface">
             {FAQ.map((f) => (
               <details key={f.q} className="group">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-medium [&::-webkit-details-marker]:hidden">
@@ -273,6 +281,7 @@ export default function HomePage() {
         </section>
 
         <CtaBand />
+        <Reveals />
       </main>
     </>
   );

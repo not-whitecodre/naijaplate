@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Wordmark } from "@/components/brand";
 import { cx } from "@/components/cx";
 import { Icon } from "@/components/icons";
@@ -22,6 +22,14 @@ export function SiteHeader({ dark }: { dark?: boolean }) {
   const { state } = useSession();
   const user = state.kind === "ready" ? state.user : null;
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    if (dark) return;
+    const on = () => setScrolled(window.scrollY > 8);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, [dark]);
 
   const link = (active: boolean) =>
     cx(
@@ -33,7 +41,16 @@ export function SiteHeader({ dark }: { dark?: boolean }) {
     : { href: "/signin", label: "Get started" };
 
   return (
-    <header className={cx("relative z-30", dark ? "text-white" : "border-b border-line bg-canvas")}>
+    <header
+      style={{ viewTransitionName: "site-header" }}
+      className={cx(
+        "z-30",
+        dark
+          ? "relative text-white"
+          : "sticky top-0 border-b bg-canvas/90 backdrop-blur transition-shadow duration-300 supports-[backdrop-filter]:bg-canvas/80",
+        !dark && (scrolled ? "border-line shadow-[0_8px_24px_-16px_rgba(15,27,51,.35)]" : "border-line"),
+      )}
+    >
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-5 lg:h-20 lg:px-10">
         <Link href="/" className="inline-flex min-h-11 items-center rounded-lg" aria-label="NaijaPlate home">
           <span className={cx(dark && "[&_span.text-primary]:text-[#9db4ff]")}>

@@ -1,14 +1,13 @@
 import type { ReactNode } from "react";
 import { cx } from "@/components/cx";
+import { Reveals } from "@/components/site/reveals";
 
 /** "01 / How it works" style label. */
 export function SectionLabel({ n, children, dark }: { n: string; children: ReactNode; dark?: boolean }) {
   return (
     <p className={cx("flex items-center gap-2 font-display text-[13px] font-semibold tracking-[0.14em] uppercase", dark ? "text-[#9db4ff]" : "text-primary")}>
       <span className="tabular-nums">{n}</span>
-      <span aria-hidden className={dark ? "text-white/30" : "text-line-strong"}>
-        /
-      </span>
+      <span aria-hidden className={cx("np-rule h-px w-6", dark ? "bg-white/40" : "bg-primary/40")} />
       <span>{children}</span>
     </p>
   );
@@ -16,7 +15,7 @@ export function SectionLabel({ n, children, dark }: { n: string; children: React
 
 export function SectionHead({ n, label, title, intro, dark, center }: { n: string; label: string; title: ReactNode; intro?: ReactNode; dark?: boolean; center?: boolean }) {
   return (
-    <div className={cx("flex max-w-2xl flex-col gap-3", center && "mx-auto items-center text-center")}>
+    <div data-reveal className={cx("flex max-w-2xl flex-col gap-3", center && "mx-auto items-center text-center")}>
       <SectionLabel n={n} dark={dark}>
         {label}
       </SectionLabel>
@@ -40,7 +39,12 @@ export function Source({ children, href, dark }: { children: ReactNode; href: st
 
 /** Page wrapper for the public pages. */
 export function SitePage({ children, className }: { children: ReactNode; className?: string }) {
-  return <main className={cx("mx-auto flex w-full max-w-6xl flex-1 flex-col gap-20 px-5 pt-10 pb-20 lg:gap-28 lg:px-10 lg:pt-16", className)}>{children}</main>;
+  return (
+    <main className={cx("mx-auto flex w-full max-w-6xl flex-1 flex-col gap-20 px-5 pt-10 pb-20 lg:gap-28 lg:px-10 lg:pt-16", className)}>
+      {children}
+      <Reveals />
+    </main>
+  );
 }
 
 export const SOURCES = {

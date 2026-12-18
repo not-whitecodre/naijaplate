@@ -137,3 +137,93 @@ body:has([data-tabbar]) {
 .np-steam { animation: np-steam 3.2s ease-out infinite; transform-box: fill-box; transform-origin: center bottom; }
 .np-float { animation: np-float 5s ease-in-out infinite; }
 .np-pop { animation: np-pop 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+/* ---------- Route transitions (View Transitions API via React) ---------- */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-old(.page-out) {
+  animation: 140ms ease-in both np-vt-fade reverse;
+}
+::view-transition-new(.page-in) {
+  animation:
+    260ms ease-out 80ms both np-vt-fade,
+    320ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms both np-vt-rise;
+}
+@keyframes np-vt-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes np-vt-rise {
+  from { transform: translateY(10px); }
+  to { transform: translateY(0); }
+}
+/* Steady chrome: headers, the app shell and the footer don't animate. */
+::view-transition-group(site-header),
+::view-transition-group(app-sidebar),
+::view-transition-group(app-tabbar),
+::view-transition-group(app-topbar) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header),
+::view-transition-old(app-sidebar),
+::view-transition-old(app-tabbar),
+::view-transition-old(app-topbar) {
+  display: none;
+}
+::view-transition-new(site-header),
+::view-transition-new(app-sidebar),
+::view-transition-new(app-tabbar),
+::view-transition-new(app-topbar) {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* Smooth anchor scrolling below the sticky header (Next 16 leaves route scrolls alone). */
+html {
+  scroll-padding-top: 5.5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ---------- Scroll reveals (hidden state is added by JS only) ---------- */
+.np-hide {
+  opacity: 0;
+  transform: translateY(18px);
+}
+.np-show {
+  transition:
+    opacity 560ms ease-out,
+    transform 640ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.np-rule {
+  transform-origin: left center;
+  transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1) 120ms;
+}
+.np-hide .np-rule {
+  transform: scaleX(0);
+}
+/* Load-time rise (CSS only, ends visible even if scripts are slow). */
+@keyframes np-rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.np-rise {
+  animation: np-rise-in 600ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  transform-box: fill-box;
+}

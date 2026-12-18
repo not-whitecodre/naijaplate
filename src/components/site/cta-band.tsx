@@ -4,7 +4,7 @@ import { Icon } from "@/components/icons";
 /** The closing call to action used on every public page. */
 export function CtaBand({ title = "Ready when you are", text = "Sign in with Google to set up in about a minute, or look around with a sample account first." }: { title?: string; text?: string }) {
   return (
-    <section className="relative isolate overflow-hidden rounded-[28px] bg-primary px-6 py-12 text-white lg:px-12 lg:py-16">
+    <section data-reveal className="relative isolate overflow-hidden rounded-[28px] bg-primary px-6 py-12 text-white lg:px-12 lg:py-16">
       <div aria-hidden className="absolute -top-24 -right-24 -z-10 size-72 rounded-full bg-white/10" />
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex max-w-xl flex-col gap-3">

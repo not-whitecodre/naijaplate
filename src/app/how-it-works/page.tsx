@@ -166,7 +166,7 @@ const VENDOR = [
 
 function Journey({ steps }: { steps: typeof EATER }) {
   return (
-    <ol className="-mx-5 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
+    <ol data-stagger className="-mx-5 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
       {steps.map((s, i) => (
         <li key={s.title} className="flex w-[260px] shrink-0 snap-start flex-col gap-5 lg:w-auto">
           <div className="flex justify-center rounded-[28px] bg-primary-tint/60 px-4 py-6">

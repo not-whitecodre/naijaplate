@@ -62,7 +62,7 @@ export default function ForEatersPage() {
 
         <section aria-labelledby="feat-h" className="flex flex-col gap-10">
           <SectionHead n="01" label="What you get" title={<span id="feat-h">Planning food, done for you</span>} />
-          <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <ul data-stagger className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f) => (
               <li key={f.title} className="flex flex-col gap-3 rounded-card border border-line bg-surface p-6">
                 <span className="grid size-11 place-items-center rounded-full bg-primary-tint text-primary">
@@ -87,7 +87,7 @@ export default function ForEatersPage() {
               <p className="font-display text-lg font-semibold">Today&apos;s plan</p>
               <SampleDataTag />
             </div>
-            <ul className="flex flex-col gap-3">
+            <ul data-stagger className="flex flex-col gap-3">
               {SAMPLE.map((m) => (
                 <li key={m.slot} className="flex flex-col gap-2 rounded-card border border-line p-4">
                   <div className="flex items-baseline justify-between gap-3">
