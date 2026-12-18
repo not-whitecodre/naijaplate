@@ -40,7 +40,12 @@ Database: run `supabase/migrations/*.sql` in order, then `supabase/seed.sql` (sa
 
 ## How this was built (disclosure)
 
-Built with AI coding agents: two Claude Code sessions (Claude Opus 5.5) in two terminals, one for backend and database, one for frontend and design, with the work split in `WORKSPLIT.md`. The full record of what I asked, what the agents produced, how I checked it, what failed and what I decided or fixed myself is in [`AGENT-LOG.md`](./AGENT-LOG.md). Planning documents were also written with Claude Code before the event (entry 0 in the log).
+Two AI tools were involved, and they are separate:
+
+- **The app's AI** (meal agent and menu reader) runs on `anthropic/claude-haiku-5.5` through OpenRouter, using the API key the hackathon organisers provided.
+- **The coding agents**: I built the app with Claude Code, my own tool and subscription. It was not provided by the hackathon. Two Claude Code sessions ran in two terminals, one for backend and database, one for frontend and design, with the work split in `WORKSPLIT.md`. They used Claude Opus 5.5 and Claude Sonnet 5.5.
+
+The full record of what I asked, what the agents produced, how I checked it, what failed and what I decided or fixed myself is in [`AGENT-LOG.md`](./AGENT-LOG.md). Planning documents were also written with Claude Code before the event (entry 0 in the log).
 
 Checks: unit tests run against a fake model (including the facts gate, which was mutation-checked); the agents were also run against the real model on the planning pack's test inputs, and the results are in the log, including the failures.
 

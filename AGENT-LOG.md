@@ -2,7 +2,7 @@
 
 Required by the Kwara AI Summit 2.0 hackathon: which agents and tools were used, what I asked, how I checked and tested the work, and what I fixed or decided myself. One entry per prompt. No secrets or real personal data.
 
-Building agents used at the venue: two Claude Code sessions (Claude Opus 5.5) in two terminals. Session A owns the backend, database and setup. Session B owns the frontend and design. The split is in `WORKSPLIT.md`.
+Building agents used at the venue: two Claude Code sessions (Claude Opus 5.5 and Claude Sonnet 5.5) in two terminals. Claude Code is my own tool and subscription, not something the hackathon provided. The app itself runs on the OpenRouter key the organisers provided (model: anthropic/claude-haiku-5.5). Session A owns the backend, database and setup. Session B owns the frontend and design. The split is in `WORKSPLIT.md`.
 
 ## Entry 0 (before the event)
 
