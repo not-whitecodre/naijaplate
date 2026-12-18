@@ -11,7 +11,7 @@ import { DemoUserCard } from "@/components/demo-user-card";
 import { demoUsers, intakeReadBack, mockChat } from "@/mocks/fixtures";
 
 export function AskDemo() {
-  return <AgentAsk onAsk={mockChat} suggestions={["Why no fruit?", "Swap the egg", "What is missing today?"]} />;
+  return <AgentAsk ask={mockChat} />;
 }
 
 export function YesNoDemo() {

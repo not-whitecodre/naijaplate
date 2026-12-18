@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import type { MealPlan, PlanResponse, SessionUser } from "@/lib/contract";
+import type { ChatLine, ChatReply, MealPlan, PlanResponse, SessionUser } from "@/lib/contract";
+import { AgentAsk } from "@/components/agent-ask";
 import { AgentNote } from "@/components/agent-note";
 import { Icon } from "@/components/icons";
 import { DaySummary, MealCard } from "@/components/plan";
 import { RequireSession } from "@/components/require-session";
-import { readJson } from "@/components/session";
+import { postJson, readJson } from "@/components/session";
 import { SampleBadge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { AllergenNote, Disclaimer, ReplayBanner, StateNotice } from "@/components/ui/notice";
@@ -61,7 +62,17 @@ function Planning({ fresh }: { fresh: boolean }) {
   );
 }
 
-function PlanBody({ plan, onReplan, replanning }: { plan: MealPlan; onReplan?: () => void; replanning?: boolean }) {
+function PlanBody({
+  plan,
+  onReplan,
+  replanning,
+  ask,
+}: {
+  plan: MealPlan;
+  onReplan?: () => void;
+  replanning?: boolean;
+  ask?: React.ReactNode;
+}) {
   return (
     <div className="flex flex-col gap-6">
       {plan.generatedBy === "replayed" && <ReplayBanner />}
@@ -74,6 +85,8 @@ function PlanBody({ plan, onReplan, replanning }: { plan: MealPlan; onReplan?: (
       </section>
 
       <DaySummary plan={plan} />
+
+      {ask}
 
       <div className="flex flex-col gap-3">
         <Disclaimer />
@@ -117,6 +130,17 @@ function PlanScreen({ user }: { user: SessionUser }) {
   }, [load]);
 
   const planDate = state.kind === "done" && state.res.status === "ok" ? state.res.plan.planDate : null;
+
+  // Today's earlier questions, for the "Earlier today" list. Cheap read, no model call.
+  const [history, setHistory] = useState<ChatLine[]>([]);
+  const hasPlan = planDate !== null;
+  useEffect(() => {
+    if (!hasPlan) return;
+    fetch("/api/chat", { cache: "no-store" })
+      .then((r) => readJson<{ messages: ChatLine[] }>(r))
+      .then((d) => setHistory(d.messages))
+      .catch(() => setHistory([]));
+  }, [hasPlan]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -177,7 +201,18 @@ function PlanScreen({ user }: { user: SessionUser }) {
       )}
 
       {state.kind === "done" && state.res.status === "ok" && (
-        <PlanBody plan={state.res.plan} onReplan={() => void load("POST")} />
+        <PlanBody
+          plan={state.res.plan}
+          onReplan={() => void load("POST")}
+          ask={
+            <AgentAsk
+              key={state.res.plan.planDate}
+              ask={(text) => postJson<ChatReply>("/api/chat", { text })}
+              history={history}
+              onPlan={(plan) => setState({ kind: "done", res: { status: "ok", plan } })}
+            />
+          }
+        />
       )}
 
       <Link

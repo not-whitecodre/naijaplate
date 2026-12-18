@@ -347,9 +347,7 @@ export default function DesignSystemPage() {
               </Specimen>
             </div>
             <Specimen label="Ask the agent (try it, sample answer)">
-              <Card>
-                <AskDemo />
-              </Card>
+              <AskDemo />
             </Specimen>
           </div>
         </Section>
