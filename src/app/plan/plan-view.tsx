@@ -123,6 +123,7 @@ function PlanScreen({ user }: { user: SessionUser }) {
         (r) => readJson<PlanResponse>(r),
       );
       if (method === "POST" && res.status === "ok") toast("Your new plan is ready.");
+      if (res.status === "ok") rememberPlan(res.plan);
       setState((prev) => {
         // A finished "Plan again": bring the new plan into view from the top.
         if (prev.kind === "done" && prev.replanning) {
@@ -254,6 +255,20 @@ function PlanScreen({ user }: { user: SessionUser }) {
 
     </div>
   );
+}
+
+
+/** A tiny summary for the offline page (meal names only), kept on this phone. */
+const SLOT_NAMES: Record<string, string> = { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner", snack: "Snack" };
+function rememberPlan(plan: MealPlan) {
+  try {
+    const when = new Date(plan.createdAt).toLocaleString("en-NG", { weekday: "short", hour: "numeric", minute: "2-digit" });
+    const meals = plan.meals.map((m) => ({
+      slot: SLOT_NAMES[m.slot] ?? m.slot,
+      text: m.items.map((it) => it.name).join(", ") + (m.vendorName ? ` · ${m.vendorName}` : " · cook at home"),
+    }));
+    localStorage.setItem("np-last-plan", JSON.stringify({ when: `from ${when}`, meals }));
+  } catch {}
 }
 
 export function PlanView() {

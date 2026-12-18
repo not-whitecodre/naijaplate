@@ -18,6 +18,9 @@ function useSignOut() {
     setBusy(true);
     try {
       await fetch("/api/auth/signout", { method: "POST" }); // clears Google and sample sessions
+      try {
+        localStorage.removeItem("np-last-plan"); // the offline copy of the plan belongs to this account
+      } catch {}
       toast("Signed out.");
     } finally {
       router.push("/");
