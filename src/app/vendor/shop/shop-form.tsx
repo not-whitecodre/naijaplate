@@ -162,7 +162,7 @@ function Shop({ user }: { user: SessionUser }) {
 
   return (
     <div className="flex flex-col gap-8">
-      <VendorPageHead title="Shop details" shop={user.displayName} sample={user.isSample} intro="What people see about your shop." />
+      <VendorPageHead title="Shop details" shop={user.vendorName ?? user.displayName} sample={user.isSample} intro="What people see about your shop." />
       {user.isSample && <SampleLocked />}
       {load.kind === "loading" && <LoadingCard label="Loading your shop" />}
       {load.kind === "error" && (

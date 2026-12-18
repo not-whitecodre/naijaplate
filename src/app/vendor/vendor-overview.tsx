@@ -104,7 +104,7 @@ function Overview({ user }: { user: SessionUser }) {
     <div className="flex flex-col gap-8">
       <VendorPageHead
         title="Today at your shop"
-        shop={user.displayName}
+        shop={user.vendorName ?? user.displayName}
         sample={user.isSample}
         action={
           <ButtonLink href="/vendor/menu/add" icon="plus" className="self-start sm:self-auto">

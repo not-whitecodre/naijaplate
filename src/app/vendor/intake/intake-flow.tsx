@@ -40,19 +40,21 @@ type Screen =
   | "check"
   | "done";
 
-const STEP_OF: Partial<Record<Screen, number>> = {
-  name: 1,
-  area: 2,
-  landmark: 2,
-  type: 3,
-  days: 3,
-  hours: 3,
-  menu: 4,
-  reading: 4,
-  offline: 4,
-  readback: 4,
-  question: 4,
-  check: 4,
+/** Four named sections; within one, the bar fills a little more on every Next. */
+type Progress = { n: number; label: string; part: number };
+const STEP_OF: Partial<Record<Screen, Progress>> = {
+  name: { n: 1, label: "Name", part: 1 },
+  area: { n: 2, label: "Location", part: 0.5 },
+  landmark: { n: 2, label: "Location", part: 1 },
+  type: { n: 3, label: "Opening", part: 1 / 3 },
+  days: { n: 3, label: "Opening", part: 2 / 3 },
+  hours: { n: 3, label: "Opening", part: 1 },
+  menu: { n: 4, label: "Menu", part: 0.25 },
+  reading: { n: 4, label: "Menu", part: 0.4 },
+  offline: { n: 4, label: "Menu", part: 0.4 },
+  readback: { n: 4, label: "Menu", part: 0.6 },
+  question: { n: 4, label: "Menu", part: 0.8 },
+  check: { n: 4, label: "Menu", part: 1 },
 };
 
 const RESUME: Record<IntakeState["step"], Screen> = {
@@ -73,7 +75,7 @@ function Ask({
   onBack,
   children,
 }: {
-  step?: number;
+  step?: Progress;
   question: ReactNode;
   help?: ReactNode;
   headingRef: React.RefObject<HTMLHeadingElement | null>;
@@ -83,7 +85,7 @@ function Ask({
   return (
     <section className="flex flex-col gap-8">
       <div className="flex min-h-11 items-center justify-between gap-3">
-        {step ? <StepCount step={step} total={4} /> : <span />}
+        {step ? <StepCount step={step.n} total={4} label={step.label} part={step.part} /> : <span />}
         {onBack && (
           <button
             type="button"

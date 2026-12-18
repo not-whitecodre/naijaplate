@@ -10,24 +10,23 @@ import { Price } from "@/components/ui/price";
   the step count in words. No map, no pin, no long forms.
 */
 
-export function StepCount({ step, total }: { step: number; total: number }) {
+/** "Step 2 of 4 · Location": the current section's bar fills by how far into it you are. */
+export function StepCount({ step, total, label, part = 1 }: { step: number; total: number; label?: string; part?: number }) {
   return (
     <div className="flex items-center gap-3">
       <ol className="flex gap-1.5" aria-hidden>
         {Array.from({ length: total }, (_, i) => (
-          <li
-            key={i}
-            className={cx(
-              "h-1.5 rounded-full transition-all duration-300",
-              i + 1 < step && "w-4 bg-primary",
-              i + 1 === step && "w-8 bg-primary",
-              i + 1 > step && "w-4 bg-line-strong",
-            )}
-          />
+          <li key={i} className={cx("h-1.5 overflow-hidden rounded-full bg-line-strong transition-all duration-300", i + 1 === step ? "w-10" : "w-4")}>
+            <span
+              className="block h-full rounded-full bg-primary transition-[width] duration-300 motion-reduce:transition-none"
+              style={{ width: i + 1 < step ? "100%" : i + 1 === step ? `${Math.round(Math.max(0.15, Math.min(1, part)) * 100)}%` : "0%" }}
+            />
+          </li>
         ))}
       </ol>
-      <p className="text-sm font-medium text-muted">
+      <p className="text-sm font-medium whitespace-nowrap text-muted">
         Step {step} of {total}
+        {label && ` · ${label}`}
       </p>
     </div>
   );

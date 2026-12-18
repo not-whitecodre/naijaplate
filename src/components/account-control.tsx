@@ -105,15 +105,16 @@ export function AccountCard() {
     "group relative inline-flex min-h-11 min-w-[7.5rem] flex-1 items-center justify-center gap-1.5 rounded-control border border-line px-3 text-sm font-medium whitespace-nowrap rail:size-11 rail:min-w-0 rail:flex-none rail:px-0";
   return (
     <div className="flex flex-col gap-3 rounded-control border border-line p-3 rail:items-center rail:border-0 rail:p-0">
-      <div className="flex items-start gap-2.5">
+      <div className="flex items-center gap-2.5">
         <span
           className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-tint text-sm font-semibold text-primary"
         >
           <span aria-hidden>{initial(user.displayName)}</span>
           <span className="sr-only">Signed in as {user.displayName}</span>
         </span>
-        <div className="flex min-w-0 flex-col gap-1 rail:hidden">
+        <div className="flex min-w-0 flex-col gap-0.5 rail:hidden">
           <p className="text-sm leading-snug font-medium break-words">{user.displayName}</p>
+          {user.vendorName && <p className="text-[13px] leading-snug break-words text-muted">{user.vendorName}</p>}
           {user.isSample && <SampleBadge />}
         </div>
       </div>

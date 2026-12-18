@@ -110,7 +110,7 @@ function Sidebar({ nav, role }: { nav: NavItem[]; role?: Role }) {
   return (
     <aside
       style={{ viewTransitionName: "app-sidebar" }}
-      className="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col gap-6 border-r border-line bg-surface px-4 pt-5 pb-6 transition-[width,padding] duration-200 motion-reduce:transition-none lg:flex rail:w-[72px] rail:px-3"
+      className="sticky top-0 hidden h-svh w-72 shrink-0 flex-col gap-5 border-r border-line bg-surface px-4 pt-5 pb-6 transition-[width,padding] duration-200 motion-reduce:transition-none lg:flex rail:w-[72px] rail:px-3"
     >
       <div className="flex items-center justify-between gap-2 rail:flex-col">
         <Link href="/" className="inline-flex min-h-11 items-center rounded-lg px-1 rail:px-0" aria-label="NaijaPlate home">
@@ -124,7 +124,7 @@ function Sidebar({ nav, role }: { nav: NavItem[]; role?: Role }) {
         <RailToggle />
       </div>
       {nav.length > 0 && (
-        <nav aria-label="Main" className="flex flex-col gap-1">
+        <nav aria-label="Main" className="-mx-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-1">
           {group && (
             <p className="mb-1 flex items-center gap-2.5 px-3 text-[12px] font-semibold tracking-wide text-muted uppercase rail:justify-center rail:px-0">
               <span className={cx("grid size-7 shrink-0 place-items-center rounded-full", group.tone)}>
@@ -152,7 +152,8 @@ function Sidebar({ nav, role }: { nav: NavItem[]; role?: Role }) {
           })}
         </nav>
       )}
-      <div className="mt-auto flex flex-col gap-2">
+      {nav.length === 0 && <div className="flex-1" />}
+      <div className="flex shrink-0 flex-col gap-2">
         <InstallButton />
         {state.kind === "ready" && !user && (
           <Link
@@ -247,7 +248,7 @@ export function AppShell({
         <main className={cx("mx-auto flex w-full flex-1 flex-col px-5 pt-6 pb-12 lg:px-10 lg:pt-10", WIDTHS[width])}>
           {children}
         </main>
-        <QuietFooter className={WIDTHS[width]} />
+        <QuietFooter sample={state.kind === "ready" && !!state.user?.isSample} className={WIDTHS[width]} />
       </div>
       <TabBar nav={nav} />
     </div>

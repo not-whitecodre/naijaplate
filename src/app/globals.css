@@ -89,10 +89,16 @@ p {
   text-wrap: pretty;
 }
 
-/* One focus ring everywhere, keyboard only. */
-:focus-visible {
-  outline: 3px solid var(--color-primary);
-  outline-offset: 2px;
+/* One focus ring everywhere, keyboard only. In the base layer, so a
+   utility (outline-none on headings we focus by script) can override it. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
 }
 
 /* Hatched fill for a food group the day does not cover. */

@@ -243,7 +243,7 @@ function Menu({ user }: { user: SessionUser }) {
     <div className="flex flex-col gap-8">
       <VendorPageHead
         title="Your menu"
-        shop={user.displayName}
+        shop={user.vendorName ?? user.displayName}
         sample={user.isSample}
         intro="Switch a dish off when it sells out; it comes back on by itself tomorrow. Change a price any time."
         action={
