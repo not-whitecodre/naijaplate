@@ -3,10 +3,7 @@ import { db, must } from "../db";
 import { isOpenAt, lagosToday } from "../time";
 import type { AvoidTag, FoodGroup, Flag, MealSlot } from "../contract";
 
-// Stale-price rule from 04-agent-design.md: a price confirmed more than 7 days
-// ago is "stale", and the budget check adds a 10% cushion to it.
-export const STALE_AFTER_DAYS = 7;
-export const STALE_CUSHION = 0.1;
+import { STALE_AFTER_DAYS } from "../rules";
 
 export interface VendorRow {
   vendor_id: string;
