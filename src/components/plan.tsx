@@ -19,14 +19,14 @@ export function MealCard({ meal }: { meal: PlannedMeal }) {
   const slot = SLOTS[meal.slot];
   const fromHome = meal.source === "home";
   return (
-    <Card as="article" className={cx("flex flex-col gap-4", meal.changeNote && "border-warn/40")}>
+    <Card as="article" className={cx("flex flex-col gap-5", meal.changeNote && "border-warn/40")}>
       <header className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-tint text-primary">
-            <Icon name={slot.icon} size={22} />
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-tint text-primary">
+            <Icon name={slot.icon} size={20} />
           </span>
           <div className="min-w-0">
-            <h3 className="text-lg leading-tight font-semibold">{slot.label}</h3>
+            <h3 className="text-lg leading-tight font-medium">{slot.label}</h3>
             <p className="flex items-center gap-1 truncate text-sm text-muted">
               <Icon name={fromHome ? "home" : "store"} size={15} />
               <span className="truncate">{fromHome ? "Cook at home" : meal.vendorName}</span>
@@ -37,7 +37,7 @@ export function MealCard({ meal }: { meal: PlannedMeal }) {
       </header>
 
       {meal.changeNote && (
-        <p className="flex items-start gap-2 rounded-control bg-warn-tint px-3 py-2 text-sm font-medium text-warn">
+        <p className="flex items-start gap-2 rounded-control bg-warn-tint px-4 py-3 text-sm font-medium text-warn">
           <Icon name="refresh" size={17} className="mt-px" />
           <span>Changed: {meal.changeNote}</span>
         </p>
@@ -45,7 +45,7 @@ export function MealCard({ meal }: { meal: PlannedMeal }) {
 
       <ul className="flex flex-col divide-y divide-line">
         {meal.items.map((item) => (
-          <li key={item.name} className="flex flex-col gap-1.5 py-2.5 first:pt-0 last:pb-0">
+          <li key={item.name} className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0">
             <div className="flex items-baseline justify-between gap-3">
               <span className="font-medium">{item.name}</span>
               <Price amount={item.priceNgn} className="text-sm font-medium text-muted" />
@@ -71,16 +71,16 @@ export function BudgetMeter({ total, budget }: { total: number; budget: number }
   const over = total > budget;
   const pct = Math.min(100, Math.round((total / Math.max(budget, 1)) * 100));
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex flex-col gap-3">
       <div className="flex items-end justify-between gap-3">
         <div>
           <p className="text-sm text-muted">Today&apos;s total</p>
-          <p className="font-display text-3xl leading-none font-semibold tabular-nums">
+          <p className="font-display text-3xl leading-none font-medium tabular-nums">
             {formatNaira(total)}
           </p>
         </div>
         <p className="text-right text-sm text-muted">
-          of <span className="font-semibold text-ink tabular-nums">{formatNaira(budget)}</span> budget
+          of <span className="font-medium text-ink tabular-nums">{formatNaira(budget)}</span> budget
         </p>
       </div>
       <div
@@ -90,7 +90,7 @@ export function BudgetMeter({ total, budget }: { total: number; budget: number }
         aria-valuemax={budget}
         aria-valuenow={total}
         aria-valuetext={`${formatNaira(total)} of ${formatNaira(budget)}`}
-        className="h-2.5 overflow-hidden rounded-full bg-canvas ring-1 ring-line ring-inset"
+        className="h-2 overflow-hidden rounded-full bg-canvas ring-1 ring-line ring-inset"
       >
         <div
           className={cx("h-full rounded-full", over ? "bg-danger" : "bg-primary")}
@@ -110,7 +110,7 @@ export function BudgetMeter({ total, budget }: { total: number; budget: number }
 /** The day at a glance: budget, groups, and the agent's own report. */
 export function DaySummary({ plan }: { plan: MealPlan }) {
   return (
-    <Card as="section" aria-label="Today at a glance" className="flex flex-col gap-5">
+    <Card as="section" aria-label="Today at a glance" className="flex flex-col gap-7">
       <BudgetMeter total={plan.totalCostNgn} budget={plan.budgetNgn} />
       <FoodGroupBar covered={plan.groupsCovered} />
       <AgentNote title="How balanced is today">{plan.balanceReport}</AgentNote>

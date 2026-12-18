@@ -51,7 +51,7 @@ export function AppHeader({ role, right }: { role?: Role; right?: React.ReactNod
 export function Screen({ className, ...rest }: React.ComponentProps<"main">) {
   return (
     <main
-      className={cx("mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-5 pt-6 pb-10", className)}
+      className={cx("mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-5 pt-8 pb-12", className)}
       {...rest}
     />
   );

@@ -19,7 +19,7 @@ export function Price({
   return (
     <span
       className={cx(
-        "font-semibold tabular-nums whitespace-nowrap",
+        "font-medium tabular-nums whitespace-nowrap",
         strike && "text-muted line-through",
         className,
       )}

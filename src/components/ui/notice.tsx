@@ -31,16 +31,16 @@ export function StateNotice({
   return (
     <div
       role={live ? (tone === "danger" ? "alert" : "status") : undefined}
-      className={cx("flex flex-col gap-4 rounded-card border p-5", noticeTones[tone].box)}
+      className={cx("flex flex-col gap-5 rounded-card border p-6", noticeTones[tone].box)}
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-4">
         <span
-          className={cx("grid size-11 shrink-0 place-items-center rounded-full", noticeTones[tone].icon)}
+          className={cx("grid size-10 shrink-0 place-items-center rounded-full", noticeTones[tone].icon)}
         >
-          <Icon name={icon} size={22} />
+          <Icon name={icon} size={20} />
         </span>
-        <div className="flex min-w-0 flex-col gap-1 pt-1">
-          <h3 className="text-lg leading-snug font-semibold">{title}</h3>
+        <div className="flex min-w-0 flex-col gap-1.5 pt-1.5">
+          <h3 className="text-lg leading-snug font-medium">{title}</h3>
           {children && <div className="text-[15px] leading-relaxed text-ink/80">{children}</div>}
         </div>
       </div>
@@ -78,7 +78,7 @@ export function ReplayBanner() {
   return (
     <div
       role="note"
-      className="flex items-center gap-2 rounded-control border border-warn/25 bg-warn-tint px-3 py-2.5 text-sm font-semibold text-warn"
+      className="flex items-center gap-2 rounded-control bg-warn-tint px-4 py-3 text-sm font-medium text-warn"
     >
       <Icon name="refresh" size={18} />
       Replayed from a saved agent run

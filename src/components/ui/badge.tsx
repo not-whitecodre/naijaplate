@@ -6,12 +6,12 @@ import { Icon, type IconName } from "@/components/icons";
 export type Tone = "neutral" | "primary" | "ok" | "warn" | "danger" | "agent";
 
 const tones: Record<Tone, string> = {
-  neutral: "bg-canvas text-muted border-line",
-  primary: "bg-primary-tint text-primary border-primary/15",
-  ok: "bg-ok-tint text-ok border-ok/15",
-  warn: "bg-warn-tint text-warn border-warn/20",
-  danger: "bg-danger-tint text-danger border-danger/15",
-  agent: "bg-agent-tint text-agent border-agent-line",
+  neutral: "bg-canvas text-muted",
+  primary: "bg-primary-tint text-primary",
+  ok: "bg-ok-tint text-ok",
+  warn: "bg-warn-tint text-warn",
+  danger: "bg-danger-tint text-danger",
+  agent: "bg-agent-tint text-agent",
 };
 
 export function Badge({
@@ -28,7 +28,7 @@ export function Badge({
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold whitespace-nowrap",
+        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap",
         tones[tone],
         className,
       )}

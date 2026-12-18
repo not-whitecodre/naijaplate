@@ -42,9 +42,9 @@ export function AgentAsk({
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <form onSubmit={submit} className="flex flex-col gap-2">
-        <label htmlFor={id} className="text-sm font-semibold">
+    <div className="flex flex-col gap-4">
+      <form onSubmit={submit} className="flex flex-col gap-2.5">
+        <label htmlFor={id} className="text-sm font-medium">
           Ask the agent about today
         </label>
         <div className="flex gap-2">
@@ -83,7 +83,7 @@ export function AgentAsk({
         </div>
       )}
 
-      <div aria-live="polite" className="flex flex-col gap-2 empty:hidden">
+      <div aria-live="polite" className="flex flex-col gap-3 empty:hidden">
         {asked && state.kind !== "idle" && (
           <p className="self-end rounded-control bg-canvas px-3 py-2 text-sm text-muted">
             You asked: <span className="font-medium text-ink">{asked}</span>

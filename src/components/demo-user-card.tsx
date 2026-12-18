@@ -33,8 +33,8 @@ export function DemoUserCard({
       aria-current={current ? "true" : undefined}
       aria-busy={busy || undefined}
       className={cx(
-        "flex w-full items-center gap-3 rounded-card border-2 bg-surface p-4 text-left transition-colors duration-150",
-        current ? "border-primary bg-primary-tint" : "border-line hover:border-primary active:border-primary",
+        "flex w-full items-center gap-4 rounded-card border bg-surface p-5 text-left transition-colors duration-150",
+        current ? "border-primary bg-primary-tint ring-1 ring-primary" : "border-line hover:border-primary active:border-primary",
         "disabled:opacity-60",
       )}
       {...rest}
@@ -42,15 +42,15 @@ export function DemoUserCard({
       <span
         aria-hidden
         className={cx(
-          "grid size-12 shrink-0 place-items-center rounded-full font-display text-base font-semibold",
+          "grid size-11 shrink-0 place-items-center rounded-full font-display text-base font-medium",
           user.role === "vendor" ? "bg-ink text-white" : "bg-primary text-white",
         )}
       >
         {user.role === "vendor" ? <Icon name="store" size={22} /> : initials}
       </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
+      <span className="flex min-w-0 flex-1 flex-col gap-1.5">
         <span className="flex flex-wrap items-center gap-2">
-          <span className="font-semibold">{user.displayName}</span>
+          <span className="font-medium">{user.displayName}</span>
           <RoleLabel role={user.role} />
         </span>
         <span className="text-sm leading-snug text-muted">{user.blurb}</span>

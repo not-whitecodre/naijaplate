@@ -32,9 +32,9 @@ export function ChoiceButton({
       type={type}
       aria-pressed={selected}
       className={cx(
-        "flex min-h-28 w-full flex-col items-center justify-center gap-2.5 rounded-card border-2 bg-surface px-3 py-4 text-lg font-semibold text-ink transition-colors duration-150",
+        "flex min-h-26 w-full flex-col items-center justify-center gap-3 rounded-card border bg-surface px-3 py-5 text-[17px] font-medium text-ink transition-colors duration-150",
         selected
-          ? "border-primary bg-primary-tint"
+          ? "border-primary bg-primary-tint ring-1 ring-primary"
           : "border-line hover:border-primary active:border-primary",
         "disabled:cursor-not-allowed disabled:opacity-50",
         className,
@@ -43,13 +43,13 @@ export function ChoiceButton({
     >
       <span
         className={cx(
-          "grid size-12 place-items-center rounded-full",
+          "grid size-10 place-items-center rounded-full",
           selected ? "bg-primary text-white" : iconTone[tone],
         )}
       >
-        <Icon name={selected ? "check" : icon} size={26} />
+        <Icon name={selected ? "check" : icon} size={22} />
       </span>
-      <span className="leading-tight">{children}</span>
+      <span className="leading-tight whitespace-nowrap">{children}</span>
     </button>
   );
 }
@@ -61,7 +61,7 @@ export function ChoiceGrid({
 }: { columns?: 1 | 2 } & ComponentProps<"div">) {
   return (
     <div
-      className={cx("grid gap-3", columns === 2 ? "grid-cols-2" : "grid-cols-1", className)}
+      className={cx("grid gap-4", columns === 2 ? "grid-cols-2" : "grid-cols-1", className)}
       {...rest}
     />
   );

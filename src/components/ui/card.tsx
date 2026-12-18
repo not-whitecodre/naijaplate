@@ -11,7 +11,7 @@ export function Card({
     <Tag
       className={cx(
         "rounded-card border border-line bg-surface",
-        padded && "p-4 sm:p-5",
+        padded && "p-5 sm:p-6",
         className,
       )}
       {...(rest as object)}
@@ -23,7 +23,7 @@ export function Card({
 export function Eyebrow({ className, ...rest }: ComponentProps<"p">) {
   return (
     <p
-      className={cx("text-xs font-semibold tracking-[0.08em] text-muted uppercase", className)}
+      className={cx("text-xs font-medium tracking-[0.08em] text-muted uppercase", className)}
       {...rest}
     />
   );

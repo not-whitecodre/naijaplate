@@ -23,14 +23,14 @@ export function foodGroupLabel(id: FoodGroup) {
 export function FoodGroupBar({ covered }: { covered: FoodGroup[] }) {
   const count = FOOD_GROUPS.filter((g) => covered.includes(g.id)).length;
   return (
-    <figure className="flex flex-col gap-3">
+    <figure className="flex flex-col gap-4">
       <figcaption className="flex items-baseline justify-between gap-2">
-        <span className="text-sm font-semibold">Food groups today</span>
+        <span className="text-sm font-medium">Food groups today</span>
         <span className="text-sm text-muted tabular-nums">
           {count} of {FOOD_GROUPS.length} covered
         </span>
       </figcaption>
-      <div className="flex h-3 gap-1" aria-hidden>
+      <div className="flex h-2 gap-1" aria-hidden>
         {FOOD_GROUPS.map((g) => (
           <span
             key={g.id}
@@ -41,14 +41,14 @@ export function FoodGroupBar({ covered }: { covered: FoodGroup[] }) {
           />
         ))}
       </div>
-      <ul className="grid grid-cols-1 gap-x-4 gap-y-1.5 min-[360px]:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-x-5 gap-y-2.5 min-[360px]:grid-cols-2">
         {FOOD_GROUPS.map((g) => {
           const on = covered.includes(g.id);
           return (
             <li key={g.id} className="flex items-center gap-2 text-sm">
               <span className={cx("size-2.5 rounded-full", on ? g.swatch : "fg-missing ring-1 ring-line-strong")} />
               <span className={on ? "text-ink" : "text-muted"}>{g.label}</span>
-              <span className="ml-auto flex items-center gap-1 text-xs font-semibold min-[360px]:ml-0">
+              <span className="ml-auto flex items-center gap-1 text-xs font-medium min-[360px]:ml-0">
                 {on ? (
                   <span className="flex items-center gap-0.5 text-ok">
                     <Icon name="check" size={14} />

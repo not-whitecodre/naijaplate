@@ -12,7 +12,7 @@ import { Price } from "@/components/ui/price";
 export function VendorCard({ vendor, href }: { vendor: AroundMeVendor; href?: string }) {
   const approximate = !vendor.landmark;
   const title = (
-    <h3 className="text-lg leading-tight font-semibold">
+    <h3 className="text-lg leading-tight font-medium">
       {href ? (
         <Link href={href} className="after:absolute after:inset-0 after:rounded-card">
           {vendor.businessName}
@@ -24,7 +24,7 @@ export function VendorCard({ vendor, href }: { vendor: AroundMeVendor; href?: st
   );
 
   return (
-    <article className="relative flex flex-col gap-3 rounded-card border border-line bg-surface p-4 transition-colors has-[a:hover]:border-primary sm:p-5">
+    <article className="relative flex flex-col gap-4 rounded-card border border-line bg-surface p-5 transition-colors has-[a:hover]:border-primary sm:p-6">
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           {title}
@@ -35,7 +35,7 @@ export function VendorCard({ vendor, href }: { vendor: AroundMeVendor; href?: st
         <OpenBadge open={vendor.openNow} />
       </header>
 
-      <dl className="flex flex-col gap-1.5 text-sm">
+      <dl className="flex flex-col gap-2 text-sm">
         <div className="flex items-start gap-2">
           <dt className="sr-only">Landmark</dt>
           <Icon name="landmark" size={17} className="mt-px text-muted" />
@@ -50,7 +50,7 @@ export function VendorCard({ vendor, href }: { vendor: AroundMeVendor; href?: st
       </dl>
 
       {vendor.dishes.length > 0 && (
-        <ul className="flex flex-col gap-1.5 border-t border-line pt-3">
+        <ul className="flex flex-col gap-2.5 border-t border-line pt-4">
           {vendor.dishes.map((d) => (
             <li key={d.menuItemId} className="flex items-baseline justify-between gap-3 text-sm">
               <span className={d.availableToday ? "" : "text-muted line-through"}>{d.name}</span>
@@ -67,7 +67,7 @@ export function VendorCard({ vendor, href }: { vendor: AroundMeVendor; href?: st
       )}
 
       {href && (
-        <span className="flex items-center gap-1 self-end text-sm font-semibold text-primary" aria-hidden>
+        <span className="flex items-center gap-1 self-end text-sm font-medium text-primary" aria-hidden>
           See menu
           <Icon name="chevron-right" size={16} />
         </span>

@@ -22,11 +22,11 @@ function FieldShell({
   children,
 }: FieldBits & { id: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2.5">
       <label
         htmlFor={id}
         className={cx(
-          "font-semibold text-ink",
+          "font-medium text-ink",
           big ? "font-display text-2xl leading-tight" : "text-sm",
         )}
       >

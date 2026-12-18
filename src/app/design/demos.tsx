@@ -44,19 +44,19 @@ export function AreaDemo() {
 
 export function ReadBackDemo() {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <ReadBackList
         items={intakeReadBack.items}
         onFix={(item) => (
           <button
             type="button"
-            className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-control px-2 text-sm font-semibold text-primary hover:bg-primary-tint"
+            className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-control px-2 text-sm font-medium text-primary hover:bg-primary-tint"
           >
             Fix this line<span className="sr-only">: {item.displayName}</span>
           </button>
         )}
       />
-      <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2">
+      <div className="flex flex-col gap-3">
         <Button size="lg" icon="check" block>
           Yes, that&apos;s right
         </Button>
@@ -77,7 +77,7 @@ export function SwitcherDemo() {
         const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
         if (submitter?.value) setCurrent(submitter.value);
       }}
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-4"
     >
       {demoUsers.map((u) => (
         <DemoUserCard key={u.userId} user={u} current={current === u.userId} />

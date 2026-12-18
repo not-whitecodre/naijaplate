@@ -56,11 +56,11 @@ export function QuestionScreen({
 }) {
   const Heading = headingAs;
   return (
-    <section className="flex flex-col gap-6">
+    <section className="flex flex-col gap-8">
       {step && total && <StepCount step={step} total={total} />}
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-3">
         {eyebrow}
-        <Heading className="text-[28px] leading-[1.15] font-semibold">{question}</Heading>
+        <Heading className="text-[28px] leading-[1.15] font-medium">{question}</Heading>
         {help && <p className="text-base text-muted">{help}</p>}
       </div>
       {children}
@@ -81,10 +81,10 @@ export function ReadBackList({
   return (
     <ul className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface">
       {items.map((item, i) => (
-        <li key={`${item.displayName}-${i}`} className="flex flex-col gap-2 p-4">
+        <li key={`${item.displayName}-${i}`} className="flex flex-col gap-3 p-5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-lg leading-tight font-semibold">{item.displayName}</p>
+              <p className="text-lg leading-tight font-medium">{item.displayName}</p>
               {item.portion && <p className="text-sm text-muted">{item.portion}</p>}
             </div>
             <Price amount={item.priceNgn} className="text-lg" />

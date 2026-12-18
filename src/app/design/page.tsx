@@ -96,7 +96,7 @@ const COLOURS: { group: string; items: { name: string; hex: string; job: string;
 
 function Section({ id, title, intro, children }: { id: string; title: string; intro?: ReactNode; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-28 flex flex-col gap-5 border-t border-line pt-10">
+    <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-28 flex flex-col gap-8 border-t border-line pt-14">
       <div className="flex max-w-2xl flex-col gap-1.5">
         <h2 id={`${id}-h`} className="text-2xl font-semibold">
           {title}
@@ -111,7 +111,7 @@ function Section({ id, title, intro, children }: { id: string; title: string; in
 function Specimen({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
     <div className={className}>
-      <Eyebrow className="mb-2">{label}</Eyebrow>
+      <Eyebrow className="mb-3">{label}</Eyebrow>
       {children}
     </div>
   );
@@ -120,9 +120,9 @@ function Specimen({ label, children, className }: { label: string; children: Rea
 /** A 320px phone column, so every screen-sized part is judged at the smallest width. */
 function Phone({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <figure className="flex w-full max-w-[320px] flex-col gap-2">
+    <figure className="flex w-full max-w-[320px] flex-col gap-3">
       <figcaption className="text-xs font-semibold tracking-[0.08em] text-muted uppercase">{label}</figcaption>
-      <div className="flex min-h-[520px] flex-col gap-5 rounded-[28px] border border-line-strong bg-canvas p-5 shadow-[0_1px_0_#E3E8F2,0_24px_48px_-28px_rgba(15,27,51,.35)]">
+      <div className="flex min-h-[520px] flex-col gap-6 rounded-[28px] border border-line bg-canvas p-5 shadow-[0_20px_40px_-30px_rgba(15,27,51,.25)]">
         {children}
       </div>
     </figure>
@@ -160,10 +160,10 @@ export default function DesignSystemPage() {
         </nav>
       </header>
 
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-5 pt-8 pb-16">
+      <main className="mx-auto flex w-full max-w-6xl flex-col gap-14 px-5 pt-10 pb-20">
         {/* ---------------- Colour ---------------- */}
         <Section id="colour" title="Colour" intro="A cool off-white base and near-navy ink. Colour always means the same thing on the eater side and the vendor side, and it is never the only signal: every status also has a word and an icon.">
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-10">
             {COLOURS.map((g) => (
               <div key={g.group}>
                 <Eyebrow className="mb-3">{g.group}</Eyebrow>
@@ -197,7 +197,7 @@ export default function DesignSystemPage() {
               ["Display · Space Grotesk 600 · 40", "font-display text-[40px] leading-tight font-semibold", "Eat well around you"],
               ["Screen title · Space Grotesk 600 · 28", "font-display text-[28px] leading-tight font-semibold", "Is the jollof still available today?"],
               ["Section · Space Grotesk 600 · 20", "font-display text-xl font-semibold", "Today's plan"],
-              ["Card title · Space Grotesk 600 · 18", "font-display text-lg font-semibold", "Mama Tola's Kitchen"],
+              ["Card title · Space Grotesk 500 · 18", "font-display text-lg font-medium", "Mama Tola's Kitchen"],
               ["Body · Inter 400 · 16", "text-base", "Vendors near you, today's dishes and what they cost."],
               ["Small · Inter 400 · 14", "text-sm text-muted", "Next to a bank near the junction"],
               ["Label · Inter 600 · 12 caps", "text-xs font-semibold tracking-[0.08em] uppercase text-muted", "Food groups today"],
@@ -220,7 +220,7 @@ export default function DesignSystemPage() {
 
         {/* ---------------- Shape ---------------- */}
         <Section id="shape" title="Shape and spacing" intro="Clean cards with soft corners, generous padding, and tap targets that suit a busy vendor's thumb.">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             <Specimen label="Card · 18px corners">
               <div className="h-24 rounded-card border border-line bg-surface" />
             </Specimen>
@@ -268,7 +268,7 @@ export default function DesignSystemPage() {
 
         {/* ---------------- Buttons ---------------- */}
         <Section id="buttons" title="Buttons" intro="52px tall for ordinary actions, 56px for the main action on a screen. Icon plus word wherever a vendor will tap.">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
             <Specimen label="Variants">
               <div className="flex flex-wrap gap-3">
                 <Button>Primary</Button>
@@ -319,13 +319,13 @@ export default function DesignSystemPage() {
 
         {/* ---------------- Forms ---------------- */}
         <Section id="forms" title="Forms" intro="Labels always visible, hints and errors tied to the field for screen readers. On vendor screens the label is the question, in big type.">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <Card className="flex flex-col gap-5">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+            <Card className="flex flex-col gap-6">
               <TextField label="Daily budget" hint="Whole naira, for example 4000" inputMode="numeric" defaultValue="4000" />
               <TextField label="Business name" error="Please type the name people know you by." defaultValue="" />
               <TextArea label="Anything else?" rows={3} />
             </Card>
-            <Card className="flex flex-col gap-5">
+            <Card className="flex flex-col gap-6">
               <TextField big label="What is the nearest place people know?" hint="A bank, school, junction, mosque, church or market." placeholder="Next to a bank" />
             </Card>
           </div>
@@ -337,8 +337,8 @@ export default function DesignSystemPage() {
           title="Agent voice"
           intro="Violet means the agent is talking, nothing else uses it. The agent is a quiet layer of short notes on normal screens, not a chatbot. The app never writes nutrition text itself, so the notes below show placeholders where the agent's real words go."
         >
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div className="flex flex-col gap-4">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+            <div className="flex flex-col gap-6">
               <Specimen label="Compact note (under a meal)">
                 <AgentNote compact>{tundePlan.meals[0].reason}</AgentNote>
               </Specimen>
@@ -356,7 +356,7 @@ export default function DesignSystemPage() {
 
         {/* ---------------- Food groups ---------------- */}
         <Section id="food-groups" title="Food groups" intro="Five groups from the FAO and WHO guidance the agent follows. Covered groups fill with colour, missing ones are hatched, and every one is named and marked Covered or Missing.">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
             <Card><FoodGroupBar covered={tundePlan.groupsCovered} /></Card>
             <Card><FoodGroupBar covered={ibrahimPlan.groupsCovered} /></Card>
             <Specimen label="Tags on a dish" className="md:col-span-2">
@@ -367,14 +367,14 @@ export default function DesignSystemPage() {
 
         {/* ---------------- Plan ---------------- */}
         <Section id="plan" title="Today's plan" intro="Facts are plain: vendor, items, prices from the database. The reason under each meal is the agent's. A swapped meal says what changed.">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <Card className="flex flex-col gap-6">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+            <Card className="flex flex-col gap-8">
               <BudgetMeter total={3600} budget={4000} />
               <BudgetMeter total={1850} budget={1500} />
             </Card>
             <DaySummary plan={ibrahimPlan} />
           </div>
-          <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
             {tundePlan.meals.map((m) => (
               <MealCard key={m.slot} meal={m} />
             ))}
@@ -387,7 +387,7 @@ export default function DesignSystemPage() {
 
         {/* ---------------- Plan states ---------------- */}
         <Section id="plan-states" title="Plan states" intro="When no model is reachable the app says so and makes no plan of its own. Nothing is invented to fill the gap.">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <StateNotice
               tone="danger"
               icon="offline"
@@ -416,7 +416,7 @@ export default function DesignSystemPage() {
 
         {/* ---------------- Around me ---------------- */}
         <Section id="around-me" title="Around me" intro="A list, nearest first. A landmark in words, an approximate walk, open or closed, and a few of today's dishes. A vendor with only an area is marked Approximate.">
-          <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
             {aroundMe.map((v) => (
               <VendorCard key={v.vendorId} vendor={v} href={`/design#around-me`} />
             ))}
@@ -432,7 +432,7 @@ export default function DesignSystemPage() {
 
         {/* ---------------- Vendor ---------------- */}
         <Section id="vendor" title="Vendor screens" intro="Shown at 320px. One question per screen, big buttons with an icon and a word, the step count in words. No map, no pin.">
-          <div className="flex flex-wrap gap-8">
+          <div className="flex flex-wrap gap-10">
             <Phone label="One-tap question">
               <QuestionScreen headingAs="h3" eyebrow={<Eyebrow>Quick question</Eyebrow>} question={nudges[0].question} help="Tap one. Eaters see it straight away.">
                 <YesNoDemo />
