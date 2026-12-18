@@ -1,0 +1,70 @@
+"use client";
+
+// Client-side session helpers. The session is an httpOnly cookie, so the
+// browser only learns who is signed in from GET /api/session.
+
+import { useCallback, useEffect, useState } from "react";
+import type { ApiError, SessionUser } from "@/lib/contract";
+
+export async function readJson<T>(res: Response): Promise<T> {
+  const body = (await res.json().catch(() => null)) as T | ApiError | null;
+  if (!res.ok) {
+    const message =
+      body && typeof body === "object" && "error" in body ? body.error : `Request failed (${res.status})`;
+    throw Object.assign(new Error(message), { status: res.status });
+  }
+  return body as T;
+}
+
+export function postJson<T>(url: string, data: unknown) {
+  return fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  }).then((r) => readJson<T>(r));
+}
+
+/** Where a signed-in person belongs right now. */
+export function nextPathFor(user: SessionUser): string {
+  if (user.role === null) return "/welcome";
+  if (user.needsOnboarding) {
+    if (user.role === "eater") return "/onboarding/eater";
+    if (user.role === "vendor") return "/vendor/intake";
+  }
+  if (user.role === "eater") return "/plan";
+  if (user.role === "vendor") return "/vendor";
+  return "/";
+}
+
+export function nextLabelFor(user: SessionUser): string {
+  const path = nextPathFor(user);
+  if (path === "/plan") return "Go to today's plan";
+  if (path === "/vendor") return "Go to my questions";
+  if (path === "/") return "Continue";
+  return "Finish setting up";
+}
+
+export type SessionState =
+  | { kind: "loading" }
+  | { kind: "error" }
+  | { kind: "ready"; user: SessionUser | null };
+
+export function useSession() {
+  const [state, setState] = useState<SessionState>({ kind: "loading" });
+
+  const refresh = useCallback(async () => {
+    try {
+      const user = await fetch("/api/session", { cache: "no-store" }).then((r) => readJson<SessionUser | null>(r));
+      setState({ kind: "ready", user });
+    } catch {
+      setState({ kind: "error" });
+    }
+  }, []);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void refresh();
+  }, [refresh]);
+
+  return { state, refresh, setState };
+}

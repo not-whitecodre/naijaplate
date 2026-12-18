@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import type { ApiError, DemoUser, SessionUser } from "@/lib/contract";
+import type { DemoUser, SessionUser } from "@/lib/contract";
+import { nextLabelFor, nextPathFor, postJson, readJson } from "@/components/session";
 import { DemoUserCard } from "@/components/demo-user-card";
 import { ButtonLink, Button } from "@/components/ui/button";
 import { StateNotice } from "@/components/ui/notice";
@@ -13,21 +14,6 @@ import { Icon } from "@/components/icons";
   switches with POST /api/session { userId }, signs out with DELETE.
   The session is an httpOnly cookie, so plain same-origin fetch is enough.
 */
-
-const NEXT_STEP = {
-  eater: { href: "/plan", label: "Go to today's plan" },
-  vendor: { href: "/vendor", label: "Go to my questions" },
-  admin: { href: "/", label: "Continue" },
-} as const;
-
-async function readJson<T>(res: Response): Promise<T> {
-  const body = (await res.json().catch(() => null)) as T | ApiError | null;
-  if (!res.ok) {
-    const message = body && typeof body === "object" && "error" in body ? body.error : `Request failed (${res.status})`;
-    throw new Error(message);
-  }
-  return body as T;
-}
 
 type Load = { kind: "loading" } | { kind: "error" } | { kind: "ready"; users: DemoUser[] };
 
@@ -64,11 +50,7 @@ export function DemoSwitcher() {
     setBusyId(userId);
     setSwitchError(null);
     try {
-      const user = await fetch("/api/session", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId }),
-      }).then((r) => readJson<SessionUser>(r));
+      const user = await postJson<SessionUser>("/api/session", { userId });
       setCurrent(user);
     } catch (err) {
       setSwitchError(err instanceof Error ? err.message : "That didn't work. Try again.");
@@ -118,7 +100,7 @@ export function DemoSwitcher() {
 
   const eaters = load.users.filter((u) => u.role === "eater");
   const vendors = load.users.filter((u) => u.role === "vendor");
-  const next = current ? NEXT_STEP[current.role] : null;
+  const next = current ? { href: nextPathFor(current), label: nextLabelFor(current) } : null;
 
   return (
     <div className="flex flex-col gap-8">
