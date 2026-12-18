@@ -93,7 +93,7 @@ export interface MealPlan {
 
 export type PlanResponse =
   | { status: "ok"; plan: MealPlan }
-  | { status: "offline"; message: string }
+  | { status: "offline"; message: string; lastPlan?: MealPlan | null } // lastPlan: today's saved plan, if any, shown as-is with its time
   | { status: "no_profile" };
 
 export interface ChatReply {
