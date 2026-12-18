@@ -3,7 +3,7 @@ import { cx } from "@/components/cx";
 import { Icon } from "@/components/icons";
 
 const control =
-  "w-full rounded-control border bg-surface px-4 text-base text-ink placeholder:text-muted/70 transition-colors duration-150 focus:border-primary focus:outline-none focus-visible:outline-3 focus-visible:outline-primary/30 focus-visible:outline-offset-0";
+  "w-full rounded-control border bg-surface text-base text-ink placeholder:text-muted/70 transition-colors duration-150 focus:border-primary focus:outline-none focus-visible:outline-3 focus-visible:outline-primary/30 focus-visible:outline-offset-0";
 
 type FieldBits = {
   label: ReactNode;
@@ -57,26 +57,35 @@ export function TextField({
   hint,
   error,
   big,
+  prefix,
   id: idProp,
   className,
   ...rest
-}: FieldBits & ComponentProps<"input">) {
+}: FieldBits & { prefix?: string } & Omit<ComponentProps<"input">, "prefix">) {
   const auto = useId();
   const id = idProp ?? auto;
   return (
     <FieldShell id={id} label={label} hint={hint} error={error} big={big}>
-      <input
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy(id, hint, error)}
-        className={cx(
-          control,
-          big ? "min-h-14 text-lg" : "min-h-13",
-          error ? "border-danger" : "border-line-strong",
-          className,
+      <div className="relative">
+        {prefix && (
+          <span aria-hidden className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-lg text-muted">
+            {prefix}
+          </span>
         )}
-        {...rest}
-      />
+        <input
+          id={id}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy(id, hint, error)}
+          className={cx(
+            control,
+            prefix ? "pr-4 pl-9" : "px-4",
+            big ? "min-h-14 text-lg" : "min-h-13",
+            error ? "border-danger" : "border-line-strong",
+            className,
+          )}
+          {...rest}
+        />
+      </div>
     </FieldShell>
   );
 }
@@ -102,7 +111,7 @@ export function TextArea({
         aria-describedby={describedBy(id, hint, error)}
         className={cx(
           control,
-          "py-3 leading-relaxed",
+          "px-4 py-3 leading-relaxed",
           big && "text-lg",
           error ? "border-danger" : "border-line-strong",
           className,

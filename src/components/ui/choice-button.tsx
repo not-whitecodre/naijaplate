@@ -18,6 +18,7 @@ export function ChoiceButton({
   icon,
   tone = "neutral",
   selected,
+  layout = "stack",
   className,
   children,
   type = "button",
@@ -26,13 +27,16 @@ export function ChoiceButton({
   icon: IconName;
   tone?: Tone;
   selected?: boolean;
+  /** stack: icon over word (grids). row: icon beside word (one-column lists). */
+  layout?: "stack" | "row";
 } & ComponentProps<"button">) {
   return (
     <button
       type={type}
       aria-pressed={selected}
       className={cx(
-        "flex min-h-26 w-full flex-col items-center justify-center gap-3 rounded-card border bg-surface px-3 py-5 text-[17px] font-medium text-ink transition-colors duration-150",
+        "flex w-full items-center rounded-card border bg-surface text-[17px] font-medium text-ink transition-colors duration-150",
+        layout === "stack" ? "min-h-26 flex-col justify-center gap-3 px-3 py-5" : "min-h-16 flex-row justify-start gap-4 px-5 py-3",
         selected
           ? "border-primary bg-primary-tint ring-1 ring-primary"
           : "border-line hover:border-primary active:border-primary",
