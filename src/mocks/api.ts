@@ -12,7 +12,7 @@ import { intakeReadBack } from "@/mocks/fixtures";
 export const LIVE = {
   onboardingRole: true,
   onboardingEater: true,
-  intake: false,
+  intake: true,
 };
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));

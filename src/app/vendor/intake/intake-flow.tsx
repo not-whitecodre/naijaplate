@@ -364,7 +364,10 @@ function Flow({ user }: { user: SessionUser }) {
   }
 
   async function save() {
-    await run(async () => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
       // Re-index answers onto the kept lines only.
       const newIndex = new Map<number, number>();
       items.forEach((it, i) => {
@@ -377,7 +380,13 @@ function Flow({ user }: { user: SessionUser }) {
           .map((q) => ({ itemIndex: newIndex.get(q.itemIndex)!, tag: q.tag, yes: answers[key(q.itemIndex, q.tag)] })),
       });
       if (state.step === "done") go("done");
-    });
+    } catch (err) {
+      // Saved already (for example a double tap that both reached the server).
+      if ((err as { status?: number }).status === 409 && /already saved/i.test(errorText(err))) go("done");
+      else setError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
   }
 
   const step = STEP_OF[screen];
