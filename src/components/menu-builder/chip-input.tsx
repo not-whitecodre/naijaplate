@@ -12,7 +12,10 @@ export function ChipInput({
   onChange,
   max = 20,
   placeholder,
+  check,
 }: {
+  /** Optional rule per chip: returns the cleaned value or a message shown under the box. */
+  check?: (raw: string) => { ok: true; value: string } | { ok: false; error: string };
   label: string;
   hint?: string;
   values: string[];
@@ -22,6 +25,7 @@ export function ChipInput({
 }) {
   const id = useId();
   const [text, setText] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const full = values.length >= max;
 
   function add(raw: string) {
@@ -31,7 +35,19 @@ export function ChipInput({
       .filter(Boolean);
     if (!parts.length) return;
     const next = [...values];
-    for (const p of parts) if (next.length < max && !next.some((v) => v.toLowerCase() === p.toLowerCase())) next.push(p);
+    let bad: string | null = null;
+    const kept: string[] = [];
+    for (const raw of parts) {
+      const c = check ? check(raw) : ({ ok: true, value: raw } as const);
+      if (c.ok) kept.push(c.value);
+      else {
+        bad = c.error;
+        if (kept.length === 0) setText(raw);
+      }
+    }
+    setError(bad);
+    if (bad && !kept.length) return;
+    for (const p of kept) if (next.length < max && !next.some((v) => v.toLowerCase() === p.toLowerCase())) next.push(p);
     onChange(next);
     setText("");
   }
@@ -46,7 +62,12 @@ export function ChipInput({
           {hint}
         </p>
       )}
-      <div className="flex min-h-12 flex-wrap items-center gap-1.5 rounded-control border border-line-strong bg-surface p-1.5 focus-within:border-primary">
+      <div
+        className={cx(
+          "flex min-h-12 flex-wrap items-center gap-1.5 rounded-control border bg-surface p-1.5",
+          error ? "border-danger" : "border-line-strong focus-within:border-primary",
+        )}
+      >
         {values.map((v) => (
           <span key={v} className="inline-flex h-9 items-center gap-0.5 rounded-full bg-canvas pr-0.5 pl-3 text-sm">
             {v}
@@ -64,9 +85,11 @@ export function ChipInput({
           id={id}
           value={text}
           disabled={full}
-          aria-describedby={hint ? `${id}-hint` : undefined}
+          aria-describedby={[hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined}
+          aria-invalid={error ? true : undefined}
           onChange={(e) => {
             const v = e.target.value;
+            if (error) setError(null);
             if (v.includes(",")) add(v);
             else setText(v);
           }}
@@ -83,6 +106,11 @@ export function ChipInput({
           className={cx("h-9 min-w-[8rem] flex-1 bg-transparent px-2 text-base placeholder:text-muted/70 focus:outline-none")}
         />
       </div>
+      {error && (
+        <p id={`${id}-error`} role="alert" className="text-sm font-medium text-danger">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

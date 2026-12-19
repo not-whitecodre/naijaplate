@@ -40,6 +40,7 @@ function Flow({ user }: { user: SessionUser }) {
   const [cooking, setCooking] = useState<EaterOnboarding["homeCooking"] | null>(null);
   const [cookSlots, setCookSlots] = useState<MealSlot[]>([]);
   const [avoids, setAvoids] = useState<AvoidTag[]>([]);
+  const [avoidOther, setAvoidOther] = useState<string[]>([]);
   const [avoidNothing, setAvoidNothing] = useState(false);
 
   const [saving, setSaving] = useState(false);
@@ -80,7 +81,7 @@ function Flow({ user }: { user: SessionUser }) {
     budget >= BUDGET_MIN && budget <= BUDGET_MAX,
     meals.length > 0,
     cooking !== null && (cooking === "never" || validCookSlots.length > 0),
-    avoidNothing || avoids.length > 0,
+    avoidNothing || avoids.length > 0 || avoidOther.length > 0,
   ][step];
 
   async function finish() {
@@ -95,6 +96,7 @@ function Flow({ user }: { user: SessionUser }) {
       homeCooking: cooking,
       homeCookSlots: cooking === "never" ? [] : validCookSlots,
       avoidTags: avoidNothing ? [] : avoids,
+      avoidOther: avoidNothing ? [] : avoidOther,
     };
     try {
       await saveEaterOnboarding(data);
@@ -189,9 +191,11 @@ function Flow({ user }: { user: SessionUser }) {
       {step === 5 && (
         <AvoidsPicker
           avoids={avoids}
+          other={avoidOther}
           nothing={avoidNothing}
-          onChange={(a, n) => {
+          onChange={(a, o, n) => {
             setAvoids(a);
+            setAvoidOther(o);
             setAvoidNothing(n);
           }}
         />
@@ -208,10 +212,11 @@ function Flow({ user }: { user: SessionUser }) {
         type="submit"
         size="lg"
         block
-        disabled={!canContinue || saving}
-        iconAfter={step === TOTAL ? (saving ? undefined : "check") : "arrow-right"}
+        loading={saving}
+        disabled={!canContinue}
+        iconAfter={step === TOTAL ? "check" : "arrow-right"}
       >
-        {step === TOTAL ? (saving ? "Saving…" : "Make my plan") : "Next"}
+        {step === TOTAL ? "Make my plan" : "Next"}
       </Button>
     </form>
   );

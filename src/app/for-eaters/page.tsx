@@ -26,7 +26,7 @@ const SAMPLE: { slot: string; dish: string; where: string; price: number; groups
 const FEATURES: { icon: IconName; title: string; text: string }[] = [
   { icon: "wallet", title: "Your budget, every day", text: "Set a daily amount. Plans add up to it or less, using the prices vendors gave today." },
   { icon: "plate", title: "Balanced across the day", text: "Grains, vegetables, fruit, beans and protein spread across your meals, following Nigeria's food guide." },
-  { icon: "x", title: "Leaves out what you avoid", text: "Fish, egg, meat, milk or groundnut. Plain code checks every dish against your list." },
+  { icon: "x", title: "Leaves out what you avoid", text: "Fish, crayfish, egg, meat, pork, milk, groundnut, beans or wheat, plus your own words like okra. Plain code checks every dish against your list." },
   { icon: "home", title: "Home cooking counts", text: "Tell it which meals you could cook, and it suggests a simple dish for those." },
   { icon: "chat", title: "Ask about your plan", text: "“Swap the dinner” or “Why beans?” The agent answers in plain words." },
   { icon: "refresh", title: "Keeps up with the day", text: "When a vendor sells out, only that meal changes, and the plan says what it swapped." },

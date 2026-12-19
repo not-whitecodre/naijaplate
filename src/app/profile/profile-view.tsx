@@ -13,7 +13,7 @@ import type {
   SessionUser,
 } from "@/lib/contract";
 import {
-  AVOIDS,
+  avoidText,
   AreaPicker,
   AvoidsPicker,
   BUDGET_MAX,
@@ -73,11 +73,7 @@ function ReadOnly({ profile }: { profile: EaterProfileView }) {
     ],
     [
       "Avoids",
-      profile.avoidTags.length
-        ? profile.avoidTags
-            .map((t) => AVOIDS.find((a) => a.id === t)?.label ?? t)
-            .join(", ")
-        : "Nothing",
+      avoidText(profile.avoidTags, profile.avoidOther ?? []),
     ],
   ];
   return (
@@ -128,8 +124,9 @@ function Editor({
   );
   const [cookSlots, setCookSlots] = useState<MealSlot[]>(profile.homeCookSlots);
   const [avoids, setAvoids] = useState<AvoidTag[]>(profile.avoidTags);
+  const [avoidOther, setAvoidOther] = useState<string[]>(profile.avoidOther ?? []);
   const [avoidNothing, setAvoidNothing] = useState(
-    profile.avoidTags.length === 0,
+    profile.avoidTags.length === 0 && (profile.avoidOther ?? []).length === 0,
   );
 
   const [saving, setSaving] = useState(false);
@@ -149,6 +146,7 @@ function Editor({
       "Pick which meals you could cook.",
     !avoidNothing &&
       avoids.length === 0 &&
+      avoidOther.length === 0 &&
       "Pick the foods you avoid, or Nothing.",
   ].filter(Boolean) as string[];
 
@@ -173,6 +171,7 @@ function Editor({
         homeCooking: cooking,
         homeCookSlots: cooking === "never" ? [] : validCookSlots,
         avoidTags: avoidNothing ? [] : avoids,
+        avoidOther: avoidNothing ? [] : avoidOther,
         activityLevel: profile.activityLevel,
       } satisfies EaterOnboarding);
       setSaved(true);
@@ -239,9 +238,11 @@ function Editor({
       <Section title="Foods you avoid" help="The plan leaves these out.">
         <AvoidsPicker
           avoids={avoids}
+          other={avoidOther}
           nothing={avoidNothing}
-          onChange={(a, n) => {
+          onChange={(a, o, n) => {
             setAvoids(a);
+            setAvoidOther(o);
             setAvoidNothing(n);
             setSaved(false);
           }}

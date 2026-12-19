@@ -6,7 +6,10 @@
 */
 
 import { Icon } from "@/components/icons";
-import type { Area, AvoidTag, EaterOnboarding, MealSlot } from "@/lib/contract";
+import { AVOID_TAGS, type Area, type AvoidTag, type EaterOnboarding, type MealSlot } from "@/lib/contract";
+import { AVOID_SHORT, AvoidWord } from "@/lib/avoid";
+import { ChipInput } from "@/components/menu-builder/chip-input";
+import { useId, useMemo, useState } from "react";
 import { cx } from "@/components/cx";
 import { SLOTS } from "@/components/plan";
 import { ChoiceButton, ChoiceGrid } from "@/components/ui/choice-button";
@@ -17,13 +20,14 @@ export const BUDGET_MIN = 300;
 export const BUDGET_MAX = 100_000;
 export const QUICK_BUDGETS = [1500, 2500, 4000];
 export const MEALS: MealSlot[] = ["breakfast", "lunch", "dinner", "snack"];
-export const AVOIDS: { id: AvoidTag; label: string }[] = [
-  { id: "fish", label: "Fish" },
-  { id: "egg", label: "Egg" },
-  { id: "meat", label: "Meat" },
-  { id: "milk", label: "Milk" },
-  { id: "groundnut", label: "Groundnut" },
-];
+export const AVOIDS: { id: AvoidTag; label: string }[] = AVOID_TAGS.map((id) => ({ id, label: AVOID_SHORT[id] }));
+export const AVOID_OTHER_MAX = 8;
+
+/** "Fish, Egg, okra": the chosen tags, then the eater's own words. */
+export function avoidText(tags: AvoidTag[], other: string[] = []) {
+  const all = [...tags.map((t) => AVOID_SHORT[t] ?? t), ...other];
+  return all.length ? all.join(", ") : "Nothing";
+}
 export const COOKING: { id: EaterOnboarding["homeCooking"]; label: string }[] = [
   { id: "never", label: "Never" },
   { id: "sometimes", label: "Sometimes" },
@@ -46,7 +50,15 @@ export function budgetError(text: string) {
     : undefined;
 }
 
-/** Compact area tiles: name, and a quiet second line when we know how many vendors are there. */
+// Shown first, in this order, when they exist in the list.
+const POPULAR = ["Tanke", "Fate", "GRA", "Sango", "Adewole", "Oja-Oba", "UNILORIN"];
+const fold = (t: string) => t.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/**
+  Pick an area from a growing list: type to filter, popular areas first, then
+  everything A to Z in a short scrolling list. No native select, so it reads
+  the same on every phone.
+*/
 export function AreaPicker({
   areas,
   value,
@@ -58,34 +70,119 @@ export function AreaPicker({
   onChange: (id: string) => void;
   counts?: Record<string, number>;
 }) {
+  const id = useId();
+  const [q, setQ] = useState("");
+  const sorted = useMemo(() => [...areas].sort((a, b) => a.name.localeCompare(b.name)), [areas]);
+  const popular = useMemo(
+    () => POPULAR.map((n) => areas.find((a) => fold(a.name) === fold(n))).filter((a): a is Area => !!a),
+    [areas],
+  );
+  const query = fold(q);
+  const matches = query ? sorted.filter((a) => fold(a.name).includes(query)) : sorted;
+  const chosen = areas.find((a) => a.areaId === value);
+  const few = areas.length <= 8; // a short list needs no search or popular row
+
+  const note = (a: Area, on: boolean) => {
+    const n = counts?.[a.areaId];
+    if (n === undefined) return null;
+    return (
+      <span className={cx("shrink-0 text-[13px]", on ? "text-primary/80" : "text-muted")}>
+        {n === 0 ? "No vendors yet" : `${n} ${n === 1 ? "vendor" : "vendors"}`}
+      </span>
+    );
+  };
+
   return (
-    <fieldset>
+    <fieldset className="flex flex-col gap-4">
       <legend className="sr-only">Area</legend>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {areas.map((a) => {
-          const on = value === a.areaId;
-          const n = counts?.[a.areaId];
-          return (
-            <button
-              key={a.areaId}
-              type="button"
-              aria-pressed={on}
-              onClick={() => onChange(a.areaId)}
-              className={cx(
-                "relative flex min-h-14 flex-col items-start justify-center rounded-control border px-3.5 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60",
-                on ? "border-primary bg-primary-tint text-primary ring-1 ring-primary" : "border-line bg-surface text-ink hover:border-primary",
-              )}
-            >
-              <span className="w-full truncate pr-5 text-[15px] font-medium">{a.name}</span>
-              {n !== undefined && (
-                <span className={cx("text-[13px]", on ? "text-primary/80" : "text-muted")}>
-                  {n === 0 ? "No vendors yet" : `${n} ${n === 1 ? "vendor" : "vendors"}`}
-                </span>
-              )}
-              {on && <Icon name="check" size={16} className="absolute top-1/2 right-3 -translate-y-1/2" />}
-            </button>
-          );
-        })}
+      {chosen && !few && (
+        <p className="flex items-center gap-2 text-[15px]" aria-live="polite">
+          <Icon name="check" size={16} className="text-primary" />
+          <span>
+            Your area: <span className="font-medium">{chosen.name}</span>
+          </span>
+        </p>
+      )}
+      {!few && (
+        <div className="relative">
+          <label htmlFor={id} className="sr-only">
+            Search areas
+          </label>
+          <Icon name="search" size={18} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted" />
+          <input
+            id={id}
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={`Search ${areas.length} areas`}
+            autoComplete="off"
+            enterKeyHint="search"
+            className="h-12 w-full rounded-control border border-line-strong bg-surface pr-3 pl-10 text-base placeholder:text-muted/70 focus:border-primary focus:outline-none"
+          />
+        </div>
+      )}
+
+      {!few && !query && popular.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <p className="text-sm font-medium text-muted">Popular</p>
+          <div className="flex flex-wrap gap-2">
+            {popular.map((a) => {
+              const on = value === a.areaId;
+              return (
+                <button
+                  key={a.areaId}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => onChange(a.areaId)}
+                  className={cx(
+                    "inline-flex h-11 items-center gap-1.5 rounded-full border px-4 text-[15px] font-medium transition-colors lg:h-10",
+                    on ? "border-primary bg-primary-tint text-primary ring-1 ring-primary" : "border-line bg-surface text-ink hover:border-primary",
+                  )}
+                >
+                  {on && <Icon name="check" size={14} />}
+                  {a.name}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <div className="flex flex-col gap-2">
+        {!few && <p className="text-sm font-medium text-muted">{query ? `Matching “${q.trim()}”` : "All areas, A to Z"}</p>}
+        {matches.length === 0 ? (
+          <p className="rounded-control border border-dashed border-line-strong px-4 py-4 text-[15px] text-muted">
+            No area called “{q.trim()}” yet. Pick the nearest one you know.
+          </p>
+        ) : (
+          <ul
+            className={cx(
+              "overflow-y-auto overscroll-contain rounded-control border border-line bg-surface",
+              !few && "max-h-[18.5rem]",
+            )}
+          >
+            {matches.map((a) => {
+              const on = value === a.areaId;
+              return (
+                <li key={a.areaId} className="border-b border-line last:border-0">
+                  <button
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => onChange(a.areaId)}
+                    className={cx(
+                      "flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left text-[15px] transition-colors",
+                      on ? "bg-primary-tint font-medium text-primary" : "text-ink hover:bg-canvas",
+                    )}
+                  >
+                    <span className="min-w-0 flex-1 truncate">{a.name}</span>
+                    {note(a, on)}
+                    <span className="grid size-5 shrink-0 place-items-center">{on && <Icon name="check" size={16} />}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
     </fieldset>
   );
@@ -213,28 +310,65 @@ export function CookingPicker({
   );
 }
 
+/** One avoid word typed by the eater, checked by the same rule as the server. */
+function checkWord(raw: string): { ok: true; value: string } | { ok: false; error: string } {
+  const r = AvoidWord.safeParse(raw);
+  return r.success ? { ok: true, value: r.data } : { ok: false, error: r.error.issues[0]?.message ?? "Use short words, like okra or pork rind." };
+}
+
+/**
+  Foods to avoid: compact pills (they size to their words, so long names like
+  "Crayfish and shrimp" never wrap at 320 px), "Nothing", and the eater's own words.
+*/
 export function AvoidsPicker({
   avoids,
+  other,
   nothing,
   onChange,
 }: {
   avoids: AvoidTag[];
+  other: string[];
   nothing: boolean;
-  onChange: (avoids: AvoidTag[], nothing: boolean) => void;
+  onChange: (avoids: AvoidTag[], other: string[], nothing: boolean) => void;
 }) {
+  const pill = (on: boolean) =>
+    cx(
+      "inline-flex h-11 items-center gap-1.5 rounded-full border px-3.5 text-[15px] font-medium whitespace-nowrap transition-colors lg:h-10",
+      on ? "border-primary bg-primary-tint text-primary ring-1 ring-primary" : "border-line bg-surface text-ink hover:border-primary",
+    );
   return (
-    <fieldset>
-      <legend className="sr-only">Foods you avoid</legend>
-      <ChoiceGrid>
-        {AVOIDS.map((a) => (
-          <ChoiceButton key={a.id} icon="x" tone="danger" selected={avoids.includes(a.id)} onClick={() => onChange(toggle(avoids, a.id), false)}>
-            {a.label}
-          </ChoiceButton>
-        ))}
-        <ChoiceButton icon="check" tone="ok" selected={nothing} onClick={() => onChange([], !nothing)}>
-          Nothing
-        </ChoiceButton>
-      </ChoiceGrid>
-    </fieldset>
+    <div className="flex flex-col gap-6">
+      <fieldset>
+        <legend className="sr-only">Foods you avoid</legend>
+        <div className="flex flex-wrap gap-2">
+          {AVOIDS.map((a) => {
+            const on = avoids.includes(a.id);
+            return (
+              <button key={a.id} type="button" aria-pressed={on} className={pill(on)} onClick={() => onChange(toggle(avoids, a.id), other, false)}>
+                <span aria-hidden className={cx("grid size-4 place-items-center", on ? "text-primary" : "text-danger")}>
+                  <Icon name={on ? "check" : "x"} size={14} />
+                </span>
+                {a.label}
+              </button>
+            );
+          })}
+          <button type="button" aria-pressed={nothing} className={pill(nothing)} onClick={() => onChange([], [], !nothing)}>
+            <span aria-hidden className={cx("grid size-4 place-items-center", nothing ? "text-primary" : "text-ok")}>
+              <Icon name="check" size={14} />
+            </span>
+            Nothing
+          </button>
+        </div>
+      </fieldset>
+      <ChipInput
+        label="Anything else?"
+        hint="Short words only, for example okra or pork rind. Press Enter after each one."
+        values={other}
+        onChange={(v) => onChange(avoids, v, false)}
+        max={AVOID_OTHER_MAX}
+        check={checkWord}
+        placeholder="Type a food"
+      />
+    </div>
   );
 }
