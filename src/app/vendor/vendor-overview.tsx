@@ -1,5 +1,6 @@
 "use client";
 
+import { DayAtAGlance } from "@/components/vendor/day-glance";
 import { useSupplierAnswerDot } from "@/components/supplier/answer-dot";
 import { toast } from "@/components/toast";
 import Link from "next/link";
@@ -134,6 +135,8 @@ function Overview({ user }: { user: SessionUser }) {
           </ButtonLink>
         }
       />
+
+      {user.vendorId && <DayAtAGlance vendorId={user.vendorId} />}
 
       {load.kind === "loading" && (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

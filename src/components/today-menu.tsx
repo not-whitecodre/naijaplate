@@ -1,5 +1,6 @@
 "use client";
 
+import { PhotoNudge } from "@/components/vendor/day-glance";
 import { useCallback, useEffect, useState } from "react";
 import type { VendorDetail } from "@/lib/contract";
 import { toast } from "@/components/toast";
@@ -126,6 +127,7 @@ export function TodayMenu({
           Switch a dish off when it sells out. It comes back on by itself
           tomorrow.
         </p>
+        <PhotoNudge vendorId={vendorId} />
       </div>
 
       <div aria-live="polite" className="empty:hidden">
