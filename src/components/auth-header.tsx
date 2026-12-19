@@ -9,7 +9,7 @@ export function AuthHeader() {
       <Link href="/" className="inline-flex min-h-11 items-center rounded-lg" aria-label="NaijaPlate home">
         <Wordmark compact />
       </Link>
-      <Link href="/" className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-primary">
+      <Link href="/" className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-primary app:hidden">
         <Icon name="arrow-left" size={16} />
         Back to home
       </Link>

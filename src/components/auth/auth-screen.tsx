@@ -21,7 +21,7 @@ import { SampleAccountsDialog } from "./sample-accounts";
 */
 
 type Mode = "signin" | "signup";
-type As = "eater" | "vendor";
+type As = "eater" | "vendor" | "supplier";
 
 /** Only same-site paths, never "//evil.com" or a full URL. */
 function safeNext(raw: string | null) {
@@ -78,6 +78,7 @@ function SignedInCard({ user, next, mode }: { user: SessionUser; next: string | 
 const GOALS: { as: As; icon: IconName; title: string; detail: string }[] = [
   { as: "eater", icon: "plate", title: "I want to eat well", detail: "A daily meal plan from vendors near you" },
   { as: "vendor", icon: "store", title: "I sell food", detail: "Put your menu in front of people nearby" },
+  { as: "supplier", icon: "crate", title: "I sell ingredients", detail: "A price list for food vendors near you" },
 ];
 
 function GoalChoice({ onPick }: { onPick: (as: As) => void }) {
@@ -147,7 +148,7 @@ function AuthCard({ mode, as, next, onDone }: { mode: Mode; as: As | null; next:
         <GoogleG />
         Continue with Google
       </a>
-      <p className="hidden text-[15px] text-muted app:block">Sign in with your email. We&apos;ll send you a code.</p>
+      <p className="hidden w-full text-center text-[15px] text-balance text-muted app:block">Sign in with your email. We&apos;ll send you a code.</p>
       <div className="flex items-center gap-4 text-sm text-muted app:hidden" aria-hidden>
         <span className="h-px flex-1 bg-line" />
         or
@@ -195,7 +196,7 @@ export function AuthScreen({ mode }: { mode: Mode }) {
   const next = safeNext(params.get("next"));
   const googleFailed = params.get("error") === "google";
   const asParam = params.get("as");
-  const [as, setAs] = useState<As | null>(asParam === "eater" || asParam === "vendor" ? asParam : null);
+  const [as, setAs] = useState<As | null>(asParam === "eater" || asParam === "vendor" || asParam === "supplier" ? asParam : null);
   const [samples, setSamples] = useState(params.get("sample") === "1");
   const { state } = useSession();
   const signedIn = state.kind === "ready" ? state.user : null;
@@ -222,7 +223,7 @@ export function AuthScreen({ mode }: { mode: Mode }) {
           </Link>
         </header>
 
-        <main className="flex flex-1 flex-col items-center justify-center px-5 py-8 lg:py-4">
+        <main className="flex flex-1 flex-col items-center justify-center px-5 py-8 lg:py-4 app:justify-start app:pt-[8svh]">
           <div className="flex w-full max-w-[360px] flex-col gap-5">
             <div className="flex flex-col gap-2 text-center">
               <h1 className="text-[30px] leading-tight font-semibold lg:text-[clamp(28px,4.4svh,36px)]">
@@ -233,7 +234,12 @@ export function AuthScreen({ mode }: { mode: Mode }) {
                   ? "Pick up where you left off: today's plan or your shop."
                   : choosing
                     ? "First, what brings you to NaijaPlate?"
-                    : "Free to use. One tap with Google, or a code by email."}
+                    : (
+                      <>
+                        <span className="app:hidden">Free to use. One tap with Google, or a code by email.</span>
+                        <span className="hidden app:inline">Free to use. We&apos;ll email you a code.</span>
+                      </>
+                    )}
               </p>
             </div>
 
