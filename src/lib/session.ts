@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { db, must } from "./db";
 import type { SessionUser } from "./contract";
 import { authUserId } from "./auth";
+import { imageUrl } from "./storage";
 
 // Two ways in:
 // 1. Real accounts: Google sign-in through Supabase Auth, linked by users.auth_user_id.
@@ -26,13 +27,14 @@ export async function sessionUserById(userId: string): Promise<SessionUser | nul
   const rows = must(
     await db()
       .from("users")
-      .select("user_id, role, display_name, is_demo, vendors(vendor_id, intake_complete, business_name), eater_profiles(user_id)")
+      .select("user_id, role, display_name, avatar_path, is_demo, vendors(vendor_id, intake_complete, business_name), eater_profiles(user_id)")
       .eq("user_id", userId)
       .limit(1),
   ) as unknown as {
     user_id: string;
     role: SessionUser["role"];
     display_name: string;
+    avatar_path: string | null;
     is_demo: boolean;
     vendors: { vendor_id: string; intake_complete: boolean; business_name: string | null }[];
     eater_profiles: { user_id: string } | { user_id: string }[] | null; // one-to-one joins come back as an object
@@ -48,6 +50,7 @@ export async function sessionUserById(userId: string): Promise<SessionUser | nul
     role: u.role,
     displayName: u.display_name,
     vendorId: vendor?.vendor_id,
+    avatarUrl: imageUrl(u.avatar_path),
     vendorName: vendor?.business_name ?? undefined,
     isSample: u.is_demo,
     needsOnboarding,

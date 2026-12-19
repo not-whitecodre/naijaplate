@@ -26,6 +26,7 @@ export interface SessionUser {
   role: Role | null; // null: signed in with Google but has not chosen eater or vendor yet
   displayName: string;
   vendorId?: string;
+  avatarUrl?: string | null; // their own profile photo, shown only to them
   vendorName?: string; // the shop's business name, for vendors (displayName is the person)
   isSample: boolean; // a "Try a sample account" user, not a real person
   needsOnboarding: boolean; // true until the eater profile or the vendor intake is complete
@@ -138,6 +139,8 @@ export type PlanResponse =
 // Account settings (real accounts only; sample accounts get 403 on every change):
 // - GET   /api/account -> AccountView
 // - PATCH /api/account { displayName } -> AccountView
+// - POST  /api/account/avatar multipart { file } -> { url }   (JPG, PNG or WebP up to 3 MB; replaces the old photo)
+// - DELETE /api/account/avatar -> { ok: true }
 // - POST  /api/account/email/start { email } -> { ok: true }   (email-code accounts only: sends a 6-digit code to the NEW address)
 // - POST  /api/account/email/verify { email, code } -> AccountView
 export interface AccountView {
@@ -147,6 +150,7 @@ export interface AccountView {
   role: Role | null;
   canChangeEmail: boolean; // false for Google accounts (the email belongs to the Google account) and sample accounts
   canEdit: boolean; // false for sample accounts
+  avatarUrl: string | null; // profile photo, shown only to the person themselves
 }
 
 // Eater questions about today's plan. Routes:
