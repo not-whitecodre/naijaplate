@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { ChatLine, ChatReply, MealPlan } from "@/lib/contract";
 import { AgentNote } from "@/components/agent-note";
 import { Icon } from "@/components/icons";
@@ -42,7 +42,16 @@ export function AgentAsk({
   history = [],
   suggestions = PLAN_SUGGESTIONS,
   onPlan,
+  onAnswer,
+  variant = "card",
+  context,
 }: {
+  /** card: the inline card (design page). sheet: fills an AskSheet, history scrolls, the input stays at the bottom. */
+  variant?: "card" | "sheet";
+  /** One line saying what the agent is looking at (sheet only). */
+  context?: ReactNode;
+  /** Called when any answer arrives (for the "new answer" dot). */
+  onAnswer?: () => void;
   ask: (text: string) => Promise<ChatReply>;
   /** Today's earlier conversation (GET /api/chat). */
   history?: ChatLine[];
@@ -87,6 +96,7 @@ export function AgentAsk({
       const reply = await ask(q.slice(0, MAX));
       setLatest({ q, reply });
       setText("");
+      onAnswer?.();
       if (reply.status === "ok" && reply.plan) onPlan?.(reply.plan);
     } catch {
       setFailed(true);
@@ -116,6 +126,118 @@ export function AgentAsk({
 
   const busy = pending !== null;
 
+  // Sheet: keep the newest exchange in view.
+  const scroller = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [pending, latest, failed, earlier.length]);
+
+  const form = (
+    <form noValidate onSubmit={submit} className="flex gap-2">
+      <label htmlFor={id} className="sr-only">
+        Your question about today&apos;s plan
+      </label>
+      <input
+        ref={inputRef}
+        id={id}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Ask in English or Pidgin"
+        maxLength={MAX}
+        autoComplete="off"
+        enterKeyHint="send"
+        disabled={busy}
+        className="min-h-13 w-full min-w-0 rounded-control border border-line-strong bg-surface px-4 text-base placeholder:text-muted/70 focus:border-agent focus:outline-none focus-visible:outline-3 focus-visible:outline-offset-0 focus-visible:outline-agent/30 disabled:bg-canvas"
+      />
+      <button
+        type="submit"
+        disabled={text.trim().length < MIN || busy}
+        className="grid size-13 shrink-0 place-items-center rounded-control bg-agent text-white transition-[opacity,transform] duration-150 active:scale-[0.96] disabled:opacity-40 motion-reduce:transition-none"
+      >
+        <Icon name="send" size={20} label="Ask" />
+      </button>
+    </form>
+  );
+
+  const status = (
+    <div aria-live="polite" className="flex flex-col gap-3 empty:hidden">
+      {(pending || latest) && (
+        <p className="text-sm text-muted">
+          You asked: <span className="font-medium text-ink">{pending ?? latest?.q}</span>
+        </p>
+      )}
+      {pending && (
+        <AgentNote compact>
+          <span className="inline-flex items-center gap-2 text-agent">
+            <span className="size-2 animate-pulse rounded-full bg-agent motion-reduce:animate-none" />
+            {slow ? "Updating your plan…" : "Thinking about your plan…"}
+          </span>
+        </AgentNote>
+      )}
+      {latest && latest.reply.status === "ok" && (
+        <AgentNote title={latest.reply.plan ? "Plan updated" : undefined}>{latest.reply.reply}</AgentNote>
+      )}
+      {latest && latest.reply.status === "offline" && (
+        <p className="flex items-start gap-2 rounded-control bg-danger-tint px-4 py-3 text-sm font-medium text-danger">
+          <Icon name="offline" size={18} className="mt-px" />
+          {latest.reply.reply}
+        </p>
+      )}
+      {failed && (
+        <p role="alert" className="flex items-center gap-2 rounded-control bg-danger-tint px-4 py-3 text-sm font-medium text-danger">
+          <Icon name="alert" size={18} />
+          That didn&apos;t go through. Check your connection and try again.
+        </p>
+      )}
+    </div>
+  );
+
+  if (variant === "sheet") {
+    const empty = earlier.length === 0 && !pending && !latest && !failed;
+    return (
+      <div className="flex min-h-0 flex-1 flex-col">
+        {context && <p className="shrink-0 truncate border-b border-line bg-canvas px-5 py-2.5 text-[13px] text-muted">{context}</p>}
+        <div ref={scroller} className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-5 py-5">
+          {empty && (
+            <p className="my-auto text-center text-[15px] text-muted text-pretty">
+              Ask why a meal was picked, what your day is missing, or ask to swap a meal.
+            </p>
+          )}
+          {earlier.length > 0 && (
+            <ol className="flex flex-col gap-5">
+              {earlier.map((p, i) => (
+                <li key={`${i}-${p.q}`} className="flex flex-col gap-2">
+                  <p className="text-sm text-muted">
+                    You asked: <span className="font-medium text-ink">{p.q}</span>
+                  </p>
+                  <AgentNote compact>{p.a}</AgentNote>
+                </li>
+              ))}
+            </ol>
+          )}
+          {status}
+        </div>
+        <div className="flex shrink-0 flex-col gap-2.5 border-t border-line px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
+            {suggestions.map((s) => (
+              <button
+                key={s.label}
+                type="button"
+                onClick={() => applySuggestion(s)}
+                disabled={busy}
+                className="h-11 shrink-0 rounded-full border border-agent-line sm:h-10 bg-surface px-3.5 text-[13px] font-medium whitespace-nowrap text-agent hover:bg-agent-tint active:bg-agent-tint disabled:opacity-50"
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+          {form}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <section aria-labelledby={`${id}-h`} className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5 sm:p-6">
       <h2 id={`${id}-h`} className="flex items-center gap-2 text-lg font-medium">
@@ -125,29 +247,7 @@ export function AgentAsk({
         Ask about today&apos;s plan
       </h2>
 
-      <form noValidate onSubmit={submit} className="flex gap-2">
-        <label htmlFor={id} className="sr-only">
-          Your question about today&apos;s plan
-        </label>
-        <input
-          ref={inputRef}
-          id={id}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Ask in English or Pidgin"
-          maxLength={MAX}
-          autoComplete="off"
-          disabled={busy}
-          className="min-h-13 w-full min-w-0 rounded-control border border-line-strong bg-surface px-4 text-base placeholder:text-muted/70 focus:border-agent focus:outline-none focus-visible:outline-3 focus-visible:outline-offset-0 focus-visible:outline-agent/30 disabled:bg-canvas"
-        />
-        <button
-          type="submit"
-          disabled={text.trim().length < MIN || busy}
-          className="grid size-13 shrink-0 place-items-center rounded-control bg-agent text-white transition-opacity disabled:opacity-40"
-        >
-          <Icon name="send" size={20} label="Ask" />
-        </button>
-      </form>
+      {form}
 
       <div className="flex flex-wrap gap-2">
         {suggestions.map((s) => (
@@ -163,36 +263,7 @@ export function AgentAsk({
         ))}
       </div>
 
-      <div aria-live="polite" className="flex flex-col gap-3 empty:hidden">
-        {(pending || latest) && (
-          <p className="text-sm text-muted">
-            You asked: <span className="font-medium text-ink">{pending ?? latest?.q}</span>
-          </p>
-        )}
-        {pending && (
-          <AgentNote compact>
-            <span className="inline-flex items-center gap-2 text-agent">
-              <span className="size-2 animate-pulse rounded-full bg-agent motion-reduce:animate-none" />
-              {slow ? "Updating your plan…" : "Thinking about your plan…"}
-            </span>
-          </AgentNote>
-        )}
-        {latest && latest.reply.status === "ok" && (
-          <AgentNote title={latest.reply.plan ? "Plan updated" : undefined}>{latest.reply.reply}</AgentNote>
-        )}
-        {latest && latest.reply.status === "offline" && (
-          <p className="flex items-start gap-2 rounded-control bg-danger-tint px-4 py-3 text-sm font-medium text-danger">
-            <Icon name="offline" size={18} className="mt-px" />
-            {latest.reply.reply}
-          </p>
-        )}
-        {failed && (
-          <p role="alert" className="flex items-center gap-2 rounded-control bg-danger-tint px-4 py-3 text-sm font-medium text-danger">
-            <Icon name="alert" size={18} />
-            That didn&apos;t go through. Check your connection and try again.
-          </p>
-        )}
-      </div>
+      {status}
 
       {earlier.length > 0 && (
         <details className="group rounded-control border border-line">

@@ -338,3 +338,11 @@ input[type="radio"] {
 @media (prefers-reduced-motion: reduce) {
   .np-rise { animation: none; }
 }
+
+/* Ask sheet: rises from the bottom on phones, fades and lifts a little on laptops. */
+@keyframes np-fade { from { opacity: 0; } }
+@keyframes np-sheet-up { from { transform: translateY(24px); opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .np-fade { animation: np-fade 200ms ease-out both; }
+  .np-sheet { animation: np-sheet-up 260ms cubic-bezier(.2,.8,.2,1) both; }
+}

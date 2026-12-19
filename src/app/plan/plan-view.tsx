@@ -5,6 +5,8 @@ import { toast } from "@/components/toast";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChatLine, ChatReply, MealPlan, PlanResponse, SessionUser } from "@/lib/contract";
 import { AgentAsk } from "@/components/agent-ask";
+import { AskSheet } from "@/components/ask-sheet";
+import { formatNaira } from "@/components/ui/price";
 import { cx } from "@/components/cx";
 import { PlanProgress } from "@/components/plan-progress";
 import { AgentNote } from "@/components/agent-note";
@@ -50,13 +52,11 @@ function PlanBody({
   onReplan,
   replanning,
   replanError,
-  ask,
 }: {
   plan: MealPlan;
   onReplan?: () => void;
   replanning?: boolean;
   replanError?: string;
-  ask?: React.ReactNode;
 }) {
   const dim = cx("transition-opacity duration-300", replanning && "pointer-events-none opacity-45 select-none");
   return (
@@ -80,8 +80,6 @@ function PlanBody({
         <div className={dim}>
           <DaySummary plan={plan} />
         </div>
-
-        {!replanning && ask}
 
         {replanning && <PlanProgress compact title="Making a new plan. Your current plan stays until it's ready." />}
         {replanError && (
@@ -163,6 +161,14 @@ function PlanScreen({ user }: { user: SessionUser }) {
 
   // Today's earlier questions, for the "Earlier today" list. Cheap read, no model call.
   const [history, setHistory] = useState<ChatLine[]>([]);
+  const [askOpen, setAskOpen] = useState(false);
+  const [unread, setUnread] = useState(false);
+  const askOpenRef = useRef(false);
+  useEffect(() => {
+    askOpenRef.current = askOpen;
+  }, [askOpen]);
+  const closeAsk = useCallback(() => setAskOpen(false), []);
+  const okPlan = state.kind === "done" && state.res.status === "ok" ? state.res.plan : null;
   const hasPlan = planDate !== null;
   useEffect(() => {
     if (!hasPlan) return;
@@ -180,7 +186,32 @@ function PlanScreen({ user }: { user: SessionUser }) {
           <SampleDataTag />
           {user.isSample && <SampleBadge />}
         </div>
-        <h1 className="text-[30px] leading-tight font-semibold">Today&apos;s plan</h1>
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="min-w-0 text-[30px] leading-tight font-semibold">Today&apos;s plan</h1>
+          {okPlan && (
+            <button
+              type="button"
+              onClick={() => {
+                setAskOpen(true);
+                setUnread(false);
+              }}
+              disabled={state.kind === "done" && state.replanning}
+              aria-haspopup="dialog"
+              className="relative inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-agent-line bg-surface pr-4 pl-2 text-[15px] font-medium text-agent transition-[background-color,transform] duration-150 hover:bg-agent-tint active:scale-[0.98] disabled:opacity-50 motion-reduce:transition-none"
+            >
+              <span className="grid size-7 place-items-center rounded-full bg-agent text-white">
+                <Icon name="spark" size={15} />
+              </span>
+              <span className="sm:hidden">Ask</span>
+              <span className="hidden sm:inline">Ask about this plan</span>
+              {unread && (
+                <span className="absolute -top-0.5 -right-0.5 size-3 rounded-full border-2 border-surface bg-agent">
+                  <span className="sr-only">New answer</span>
+                </span>
+              )}
+            </button>
+          )}
+        </div>
       </div>
 
       {state.kind === "planning" && (
@@ -243,21 +274,41 @@ function PlanScreen({ user }: { user: SessionUser }) {
           replanning={state.replanning}
           replanError={state.replanError}
           onReplan={() => void load("POST")}
-          ask={
-            <AgentAsk
-              key={state.res.plan.planDate}
-              ask={(text) => postJson<ChatReply>("/api/chat", { text })}
-              history={history}
-              onPlan={(plan) => setState({ kind: "done", res: { status: "ok", plan } })}
-            />
-          }
         />
+      )}
+
+      {/* Stays mounted while closed, so the conversation and a question in flight survive. */}
+      {okPlan && (
+        <AskSheet open={askOpen} title="Ask about today's plan" onClose={closeAsk}>
+          <AgentAsk
+            key={okPlan.planDate}
+            variant="sheet"
+            context={planContext(okPlan)}
+            ask={(text) => postJson<ChatReply>("/api/chat", { text })}
+            history={history}
+            onAnswer={() => {
+              if (!askOpenRef.current) setUnread(true);
+            }}
+            onPlan={(plan) => {
+              rememberPlan(plan);
+              setState({ kind: "done", res: { status: "ok", plan } });
+              toast("Plan updated.");
+            }}
+          />
+        </AskSheet>
       )}
 
     </div>
   );
 }
 
+
+/** What the agent is looking at, in one line: "About today's plan: ₦2,400 of ₦2,500 · Breakfast, lunch, dinner". */
+function planContext(plan: MealPlan) {
+  const slots = plan.meals.map((m) => SLOT_NAMES[m.slot] ?? m.slot);
+  const list = slots.map((x, i) => (i === 0 ? x : x.toLowerCase())).join(", ");
+  return `About today's plan: ${formatNaira(plan.totalCostNgn)} of ${formatNaira(plan.budgetNgn)} · ${list}`;
+}
 
 /** A tiny summary for the offline page (meal names only), kept on this phone. */
 const SLOT_NAMES: Record<string, string> = { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner", snack: "Snack" };
