@@ -27,7 +27,7 @@ Visitors can also open a **sample account** without signing in. The seeded vendo
 
 ## Stack
 
-Next.js 16 (App Router), React 19, TypeScript, Tailwind 4, Supabase (Postgres, Google and email-code sign-in, Storage for photos), OpenRouter and Google Gemini for the models, Vercel for hosting. Tests: vitest (45 tests).
+Next.js 16 (App Router), React 19, TypeScript, Tailwind 4, Supabase (Postgres, Google and email-code sign-in, Storage for photos), OpenRouter and Google Gemini for the models, Vercel for hosting. Tests: vitest (51 tests).
 
 Open-source code and services used besides the frameworks: [Leaflet](https://leafletjs.com) (BSD-2) for the map, map tiles and place data from [OpenStreetMap](https://www.openstreetmap.org/copyright) (© OpenStreetMap contributors, ODbL), place search and nearby landmarks through the public [Photon](https://photon.komoot.io) geocoder (OpenStreetMap data), Space Grotesk and Inter fonts (SIL Open Font License 1.1). The icons and illustrations are drawn for this project.
 
@@ -40,9 +40,9 @@ npm run dev
 npm test && npm run lint
 ```
 
-Database: run `supabase/migrations/*.sql` in order (0001 to 0004), then `supabase/seed.sql` (sample data), in the Supabase SQL editor. Photos need a public Supabase Storage bucket (name in `SUPABASE_STORAGE_BUCKET`, default `naijaplate-images`). Optional: `npx tsx --env-file=.env.local scripts/upload-dish-images.mts <folder>` sets catalogue dish photos from files named by dish id.
+Database: run `supabase/migrations/*.sql` in order (0001 to 0005), then `supabase/seed.sql` (sample data), in the Supabase SQL editor. Photos need a public Supabase Storage bucket (name in `SUPABASE_STORAGE_BUCKET`, default `naijaplate-images`). Optional: `npx tsx --env-file=.env.local scripts/upload-dish-images.mts <folder>` sets catalogue dish photos from files named by dish id.
 
-Settings (names only, see `.env.example`): `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_PUBLISHABLE_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `MODEL_PROVIDER`, `MODEL_FALLBACK_PROVIDER`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `SUPABASE_STORAGE_BUCKET`. Google sign-in is switched on in Supabase Auth. Email-code sign-in needs email sending set up in Supabase.
+Settings (names only, see `.env.example`): `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_PUBLISHABLE_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `MODEL_PROVIDER`, `MODEL_FALLBACK_PROVIDER`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `SUPABASE_STORAGE_BUCKET`. Google sign-in is switched on in Supabase Auth. Email-code sign-in sends a 6-digit code through custom SMTP set up in Supabase (Authentication, Emails), with the code length set to 6.
 
 ## How this was built (disclosure)
 
