@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import type { SessionUser } from "@/lib/contract";
-import { Wordmark } from "@/components/brand";
+import { BrandMark, Wordmark } from "@/components/brand";
 import { cx } from "@/components/cx";
 import { Icon, type IconName } from "@/components/icons";
 import { canVisit, nextLabelFor, nextPathFor, postJson, useSession } from "@/components/session";
@@ -213,7 +213,7 @@ export function AuthScreen({ mode }: { mode: Mode }) {
   return (
     <div className="grid min-h-svh lg:h-svh lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-4 lg:p-4">
       <div className="flex min-h-svh flex-col lg:min-h-0">
-        <header className="flex h-16 shrink-0 items-center justify-between gap-3 px-5 lg:px-6">
+        <header className="flex h-16 shrink-0 items-center justify-between gap-3 px-5 lg:px-6 app:hidden">
           <Link href="/" className="inline-flex min-h-11 items-center rounded-lg" aria-label="NaijaPlate home">
             <Wordmark compact />
           </Link>
@@ -223,8 +223,15 @@ export function AuthScreen({ mode }: { mode: Mode }) {
           </Link>
         </header>
 
-        <main className="flex flex-1 flex-col items-center justify-center px-5 py-8 lg:py-4 app:justify-start app:pt-[8svh]">
+        <main className="flex flex-1 flex-col items-center justify-center px-5 py-8 lg:py-4 app:justify-start app:pt-[calc(6svh+env(safe-area-inset-top))]">
           <div className="flex w-full max-w-[360px] flex-col gap-5">
+            {/* In the app there's no header: the brand sits above the heading instead. */}
+            <div className="hidden flex-col items-center gap-2 app:flex">
+              <BrandMark size={44} />
+              <span className="font-display text-xl font-bold tracking-tight">
+                Naija<span className="text-primary">Plate</span>
+              </span>
+            </div>
             <div className="flex flex-col gap-2 text-center">
               <h1 className="text-[30px] leading-tight font-semibold lg:text-[clamp(28px,4.4svh,36px)]">
                 {mode === "signin" ? "Welcome back" : "Create your account"}
