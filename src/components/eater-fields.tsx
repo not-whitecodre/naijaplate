@@ -370,6 +370,11 @@ export function MealsPicker({ value, onChange }: { value: MealSlot[]; onChange: 
   );
 }
 
+function listMeals(meals: MealSlot[]) {
+  const names = meals.map((m) => SLOTS[m].label.toLowerCase());
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0] ?? "no meals yet";
+}
+
 export function CookingPicker({
   meals,
   cooking,
@@ -404,7 +409,10 @@ export function CookingPicker({
       </fieldset>
       {cooking && cooking !== "never" && (
         <fieldset className="flex flex-col gap-4">
-          <legend className="mb-4 font-display text-xl font-medium">Which meals could you cook?</legend>
+          <legend className="mb-1 font-display text-xl font-medium">Which of those could you cook?</legend>
+          <p className="mb-3 text-[15px] text-muted">
+            You said you eat {listMeals(meals)}. Pick the ones you could make yourself. We plan the rest from vendors near you.
+          </p>
           <ChoiceGrid>
             {meals.map((m) => (
               <ChoiceButton key={m} icon={SLOTS[m].icon} tone="primary" selected={cookSlots.includes(m)} onClick={() => onCookSlots(toggle(cookSlots, m))}>
