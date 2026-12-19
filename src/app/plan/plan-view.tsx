@@ -1,6 +1,6 @@
 "use client";
 
-import { CardGridSkeleton, PageSkeleton } from "@/components/ui/skeleton";
+import { PageSkeleton, PlanSkeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/toast";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChatLine, ChatReply, MealPlan, PlanResponse, SessionUser } from "@/lib/contract";
@@ -33,19 +33,10 @@ function dayOf(planDate: string) {
 }
 
 type State =
-  | { kind: "planning" }
+  | { kind: "checking" } // looking for today's saved plan: a skeleton, never "planning"
+  | { kind: "planning" } // the agent is really making one
   | { kind: "error"; offline: boolean }
   | { kind: "done"; res: PlanResponse; replanning?: boolean; replanError?: string };
-
-/** First load: a cached plan returns at once, so wait a moment before showing progress. */
-function Planning() {
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    const t = setTimeout(() => setShow(true), 400);
-    return () => clearTimeout(t);
-  }, []);
-  return show ? <PlanProgress title="Planning your day" /> : <span className="sr-only" role="status">Loading your plan</span>;
-}
 
 function PlanBody({
   plan,
@@ -105,22 +96,35 @@ function PlanBody({
 }
 
 function PlanScreen({ user }: { user: SessionUser }) {
-  const [state, setState] = useState<State>({ kind: "planning" });
+  const [state, setState] = useState<State>({ kind: "checking" });
   const inFlight = useRef(false);
 
-  const load = useCallback(async (method: "GET" | "POST") => {
+  // PEEK: today's saved plan only, never starts the agent. GET: the saved plan, or make one. POST: plan again.
+  const load = useCallback(async (method: "PEEK" | "GET" | "POST") => {
     if (inFlight.current) return; // never stack plan requests
     inFlight.current = true;
+    const get = (m: "PEEK" | "GET" | "POST") =>
+      fetch(m === "PEEK" ? "/api/plan/today?peek=1" : "/api/plan/today", {
+        method: m === "POST" ? "POST" : "GET",
+        cache: "no-store",
+        signal: AbortSignal.timeout(120_000),
+      }).then((r) => readJson<PlanResponse>(r));
     // "Plan again" keeps the current plan on screen, dimmed; anything else shows progress.
     setState((prev) =>
       method === "POST" && prev.kind === "done" && prev.res.status === "ok"
         ? { ...prev, replanning: true, replanError: undefined }
-        : { kind: "planning" },
+        : method === "PEEK"
+          ? { kind: "checking" }
+          : { kind: "planning" },
     );
     try {
-      const res = await fetch("/api/plan/today", { method, cache: "no-store", signal: AbortSignal.timeout(120_000) }).then(
-        (r) => readJson<PlanResponse>(r),
-      );
+      let res = await get(method);
+      if (res.status === "none") {
+        // Nothing saved for today: only now is the agent really planning.
+        setState({ kind: "planning" });
+        res = await get("GET");
+      }
+      if (res.status === "none") throw new Error("No plan came back.");
       if (method === "POST" && res.status === "ok") toast("Your new plan is ready.");
       if (res.status === "ok") rememberPlan(res.plan);
       setState((prev) => {
@@ -146,15 +150,15 @@ function PlanScreen({ user }: { user: SessionUser }) {
   const waitingForNetwork = state.kind === "error" && state.offline;
   useEffect(() => {
     if (!waitingForNetwork) return;
-    const back = () => void load("GET");
+    const back = () => void load("PEEK");
     window.addEventListener("online", back, { once: true });
     return () => window.removeEventListener("online", back);
   }, [waitingForNetwork, load]);
 
   useEffect(() => {
-    // GET only: it returns today's saved plan, or asks the agent once.
+    // Peek first: a saved plan shows without any "planning" screen; the agent runs only when there is none.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    void load("GET");
+    void load("PEEK");
   }, [load]);
 
   const planDate = state.kind === "done" && state.res.status === "ok" ? state.res.plan.planDate : null;
@@ -214,9 +218,11 @@ function PlanScreen({ user }: { user: SessionUser }) {
         </div>
       </div>
 
+      {state.kind === "checking" && <PlanSkeleton />}
+
       {state.kind === "planning" && (
         <div className="w-full max-w-xl">
-          <Planning />
+          <PlanProgress title="Planning your day" />
         </div>
       )}
 
@@ -226,7 +232,7 @@ function PlanScreen({ user }: { user: SessionUser }) {
           icon={state.offline ? "offline" : "alert"}
           title={state.offline ? "You're offline" : "Couldn't load your plan"}
           live
-          action={<Button variant="secondary" icon="refresh" onClick={() => void load("GET")}>Try again</Button>}
+          action={<Button variant="secondary" icon="refresh" onClick={() => void load("PEEK")}>Try again</Button>}
         >
           {state.offline
             ? "Your connection dropped. Your plan will load by itself when you're back online."
@@ -252,7 +258,7 @@ function PlanScreen({ user }: { user: SessionUser }) {
             icon="offline"
             title={/^The planner is offline/.test(state.res.message) ? "The planner is offline" : "No new plan this time"}
             live
-            action={<Button variant="secondary" icon="refresh" onClick={() => void load("GET")}>Try again</Button>}
+            action={<Button variant="secondary" icon="refresh" onClick={() => void load("PEEK")}>Try again</Button>}
           >
             {state.res.message}
           </StateNotice>
@@ -328,7 +334,7 @@ export function PlanView() {
     <RequireSession
       fallback={
         <PageSkeleton label="Loading your plan">
-          <CardGridSkeleton grid="gap-4" count={3} cover={false} label="" />
+          <PlanSkeleton label="" />
         </PageSkeleton>
       }
     >

@@ -160,3 +160,52 @@ export function PageSkeleton({ children, label = "Loading" }: { children?: React
     </div>
   );
 }
+
+/** Today's plan while a saved plan is fetched: meals on the left, the day card on the right (laptops). */
+export function PlanSkeleton({ label = "Loading your plan" }: { label?: string }) {
+  const meal = (
+    <div className="flex flex-col gap-5 rounded-card border border-line bg-surface p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <Skeleton className="size-10 rounded-full" />
+          <div className="flex flex-col gap-2">
+            <Skeleton className="h-5 w-24" />
+            <Skeleton className="h-4 w-36" />
+          </div>
+        </div>
+        <Skeleton className="h-6 w-16" />
+      </div>
+      <Skeleton className="h-4 w-full" />
+      <Skeleton className="h-4 w-4/5" />
+    </div>
+  );
+  return (
+    <div className="w-full">
+      <Status label={label} />
+      <div aria-hidden className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] lg:items-start lg:gap-10">
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-2 rounded-card bg-agent-tint/60 p-5">
+            <Skeleton className="h-4 w-20" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-2/3" />
+          </div>
+          <div className="flex flex-col gap-4">
+            {meal}
+            {meal}
+          </div>
+        </div>
+        <div className="flex flex-col gap-7 rounded-card border border-line bg-surface p-5">
+          <div className="flex flex-col gap-2">
+            <Skeleton className="h-4 w-28" />
+            <Skeleton className="h-3 w-full rounded-full" />
+          </div>
+          <Skeleton className="h-8 w-full" />
+          <div className="flex flex-col gap-2">
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-3/4" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
