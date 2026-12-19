@@ -101,6 +101,7 @@ export function DemoSwitcher({ onSwitched }: { onSwitched?: (user: SessionUser) 
 
   const eaters = load.users.filter((u) => u.role === "eater");
   const vendors = load.users.filter((u) => u.role === "vendor");
+  const suppliers = load.users.filter((u) => u.role === "supplier");
   const next = current ? { href: nextPathFor(current), label: nextLabelFor(current) } : null;
 
   return (
@@ -137,6 +138,7 @@ export function DemoSwitcher({ onSwitched }: { onSwitched?: (user: SessionUser) 
         {[
           { title: "People who buy food", users: eaters },
           { title: "Vendors", users: vendors },
+          { title: "Suppliers", users: suppliers },
         ].map((group) =>
           group.users.length === 0 ? null : (
             <fieldset key={group.title} className="flex flex-col gap-4">

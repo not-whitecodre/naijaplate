@@ -77,7 +77,7 @@ export function RoleLabel({ role }: { role: "eater" | "vendor" | "supplier" | "a
     admin: { icon: "switch", text: "Admin" },
   } as const;
   return (
-    <Badge tone="primary" icon={map[role].icon}>
+    <Badge tone={role === "supplier" ? "ok" : "primary"} icon={map[role].icon}>
       {map[role].text}
     </Badge>
   );

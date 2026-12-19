@@ -8,6 +8,14 @@ import { postJson, readJson } from "@/components/session";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /** "Try a sample account": compact rows, one tap to enter. Roles shown with icons. */
+
+// Same colours as the app's sides: meals blue, shop amber, supplies green.
+const ROLE_LOOK = {
+  eater: { icon: "plate", tone: "bg-primary-tint text-primary", text: "plans meals" },
+  vendor: { icon: "store", tone: "bg-warn-tint text-warn", text: "sells food" },
+  supplier: { icon: "crate", tone: "bg-ok-tint text-ok", text: "sells ingredients" },
+} as const;
+
 export function SampleAccountsDialog({ onClose, onEnter }: { onClose: () => void; onEnter: (user: SessionUser) => void }) {
   const [users, setUsers] = useState<DemoUser[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -47,7 +55,7 @@ export function SampleAccountsDialog({ onClose, onEnter }: { onClose: () => void
       {users && (
         <ul className="flex flex-col">
           {users.map((u) => {
-            const seller = u.role === "vendor";
+            const kind = ROLE_LOOK[u.role === "vendor" || u.role === "supplier" ? u.role : "eater"];
             return (
               <li key={u.userId}>
                 <button
@@ -63,11 +71,9 @@ export function SampleAccountsDialog({ onClose, onEnter }: { onClose: () => void
                     <span className="truncate text-[15px] font-medium">{u.displayName.replace(/\s*\(sample\)\s*$/i, "")}</span>
                     <span className="truncate text-[13px] text-muted">{u.blurb}</span>
                   </span>
-                  <span
-                    className={`grid size-8 shrink-0 place-items-center rounded-full ${seller ? "bg-warn-tint text-warn" : "bg-ok-tint text-ok"}`}
-                  >
-                    <Icon name={busy === u.userId ? "refresh" : seller ? "store" : "plate"} size={16} className={busy === u.userId ? "animate-spin motion-reduce:animate-none" : ""} />
-                    <span className="sr-only">{seller ? "sells food" : "plans meals"}</span>
+                  <span className={`grid size-8 shrink-0 place-items-center rounded-full ${kind.tone}`}>
+                    <Icon name={busy === u.userId ? "refresh" : kind.icon} size={16} className={busy === u.userId ? "animate-spin motion-reduce:animate-none" : ""} />
+                    <span className="sr-only">{kind.text}</span>
                   </span>
                 </button>
               </li>

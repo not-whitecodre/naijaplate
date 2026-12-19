@@ -85,6 +85,26 @@ type Load = { kind: "loading" } | { kind: "error" } | { kind: "ready"; o: Vendor
 
 function Overview({ user }: { user: SessionUser }) {
   const answerDot = useSupplierAnswerDot(true);
+  // In the app there's no Suppliers tab, so the card moves up near the top there.
+  const suppliersCard = (
+    <Link
+      href="/vendor/suppliers"
+      className="flex items-center gap-3 rounded-card border border-line bg-surface p-4 hover:border-primary"
+    >
+      <span className="relative grid size-10 shrink-0 place-items-center rounded-full bg-ok-tint text-ok">
+        <Icon name="crate" size={19} />
+        {answerDot && <span aria-hidden className="absolute -top-0.5 -right-0.5 size-3 rounded-full border-2 border-surface bg-ok" />}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="font-medium">
+          Suppliers near you
+          {answerDot && <span className="sr-only"> (a supplier answered)</span>}
+        </span>
+        <span className="text-sm text-muted">Rice, pepper, oil and more, with their prices.</span>
+      </span>
+      <Icon name="chevron-right" size={18} className="text-muted" />
+    </Link>
+  );
   const [load, setLoad] = useState<Load>({ kind: "loading" });
 
   const fetchAll = useCallback(async () => {
@@ -159,28 +179,14 @@ function Overview({ user }: { user: SessionUser }) {
         </>
       )}
 
+      <div className="hidden app:block">{suppliersCard}</div>
+
       <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         {user.vendorId && <TodayMenu vendorId={user.vendorId} onChanged={() => void fetchAll()} />}
         {user.vendorId && (
           <div className="flex flex-col gap-4 lg:sticky lg:top-10">
             <ShareCard vendorId={user.vendorId} name={user.displayName} />
-            <Link
-              href="/vendor/suppliers"
-              className="flex items-center gap-3 rounded-card border border-line bg-surface p-4 hover:border-primary"
-            >
-              <span className="relative grid size-10 shrink-0 place-items-center rounded-full bg-ok-tint text-ok">
-                <Icon name="crate" size={19} />
-                {answerDot && <span aria-hidden className="absolute -top-0.5 -right-0.5 size-3 rounded-full border-2 border-surface bg-ok" />}
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="font-medium">
-                  Suppliers near you
-                  {answerDot && <span className="sr-only"> (a supplier answered)</span>}
-                </span>
-                <span className="text-sm text-muted">Rice, pepper, oil and more, with their prices.</span>
-              </span>
-              <Icon name="chevron-right" size={18} className="text-muted" />
-            </Link>
+            <div className="app:hidden">{suppliersCard}</div>
           </div>
         )}
       </div>
