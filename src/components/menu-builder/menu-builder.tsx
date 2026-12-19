@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { ChoiceButton, ChoiceGrid } from "@/components/ui/choice-button";
 import { TextArea } from "@/components/ui/field";
 import { AllergenNote, StateNotice } from "@/components/ui/notice";
+import { MenuPhotoButton } from "./menu-photo";
 import { DishCard, cardProblem, isBlank, newCard, priceOf, type DishCardData } from "./dish-card";
 
 /*
@@ -51,6 +52,16 @@ export function MenuBuilder({
   const [cards, setCards] = useState<DishCardData[]>(() => [newCard()]);
   const [showErrors, setShowErrors] = useState(false);
   const [text, setText] = useState("");
+  // Text the agent read from a photo: shows a "check it" note above the box until the next read-back.
+  const [fromPhoto, setFromPhoto] = useState(false);
+  const textBox = useRef<HTMLTextAreaElement>(null);
+  function photoText(t: string) {
+    setText((prev) => (prev.trim() ? `${prev.trimEnd()}\n${t}` : t));
+    setFromPhoto(true);
+    setError(null);
+    go("paste");
+    requestAnimationFrame(() => textBox.current?.focus());
+  }
   const [readBack, setReadBack] = useState<IntakeReadBack | null>(null);
   const [qIndex, setQIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, boolean>>({});
@@ -141,6 +152,7 @@ export function MenuBuilder({
     setBusy(true);
     setError(null);
     setLastSource("paste");
+    setFromPhoto(false);
     setStage("reading");
     try {
       const rb = await postJson<IntakeReadBack>("/api/intake/menu", { text: text.trim() });
@@ -267,6 +279,7 @@ export function MenuBuilder({
                 <Icon name="pencil" size={16} />
                 Paste a list instead
               </button>
+              <MenuPhotoButton onText={photoText} disabled={busy} />
             </div>
           </form>
         ),
@@ -287,7 +300,11 @@ export function MenuBuilder({
               void readText();
             }}
           >
+            {fromPhoto && (
+              <AgentNote>I read this from your photo. Check the names and prices, fix anything wrong, then continue.</AgentNote>
+            )}
             <TextArea
+              ref={textBox}
               label="Your dishes"
               rows={5}
               placeholder="jollof rice 1200, fried plantain 400, zobo 300"
@@ -300,6 +317,7 @@ export function MenuBuilder({
             <Button type="submit" size="lg" block icon="spark" disabled={!text.trim() || busy}>
               Read it back to me
             </Button>
+            <MenuPhotoButton onText={photoText} disabled={busy} />
           </form>
         ),
       });

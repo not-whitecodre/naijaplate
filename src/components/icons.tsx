@@ -42,9 +42,16 @@ export type IconName =
   | "download"
   | "logout"
   | "search"
-  | "crate";
+  | "crate"
+  | "camera";
 
 const paths: Record<IconName, React.ReactNode> = {
+  camera: (
+    <>
+      <path d="M4 8.5h3l1.5-2.5h7L17 8.5h3v10.5H4z" />
+      <circle cx="12" cy="13.5" r="3.25" />
+    </>
+  ),
   crate: (
     <>
       <path d="M3.5 9h17l-1.5 10.5h-14z" />
