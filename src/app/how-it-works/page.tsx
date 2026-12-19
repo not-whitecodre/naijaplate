@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AndroidAppLink } from "@/components/android-link";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { CtaBand } from "@/components/site/cta-band";
@@ -203,6 +204,9 @@ export default function HowItWorksPage() {
         </section>
         <p className="text-[13px] text-muted">The screens above are drawings of the app. Vendors shown are sample data.</p>
         <CtaBand />
+        <div className="-mt-4 flex justify-center app:hidden">
+          <AndroidAppLink />
+        </div>
       </SitePage>
     </>
   );

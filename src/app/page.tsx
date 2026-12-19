@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { AppHome } from "@/components/app-home";
+import { AndroidAppLink } from "@/components/android-link";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/icons";
@@ -282,9 +284,13 @@ export default function HomePage() {
         </section>
 
         <CtaBand />
+        <div className="-mt-4 flex justify-center app:hidden">
+          <AndroidAppLink />
+        </div>
         <Reveals />
       </main>
       <SiteFooter />
+      <AppHome />
     </>
   );
 }

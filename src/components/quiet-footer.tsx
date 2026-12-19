@@ -6,7 +6,7 @@ import { SampleDataTag } from "@/components/ui/badge";
 export function QuietFooter({ sample = false, className, tight }: { sample?: boolean; className?: string; tight?: boolean }) {
   return (
     // The rule sits inside the same side padding as the page's main column, so the page has one edge.
-    <footer className={cx("mx-auto w-full px-5 text-[13px] text-muted", !tight && "lg:px-10", className)}>
+    <footer className={cx("mx-auto w-full px-5 text-[13px] text-muted app:hidden", !tight && "lg:px-10", className)}>
       <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 border-t border-line py-4">
       {sample && <SampleDataTag />}
       <span>Not medical advice.</span>

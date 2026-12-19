@@ -7,6 +7,7 @@ import type { AccountView, SessionUser } from "@/lib/contract";
 import { useSignOut } from "@/components/account-control";
 import { CodeStep } from "@/components/auth/code-step";
 import { cx } from "@/components/cx";
+import { AndroidAppLink } from "@/components/android-link";
 import { Avatar, removeAvatar, uploadAvatar } from "@/components/avatar";
 import { Icon, type IconName } from "@/components/icons";
 import { RequireSession } from "@/components/require-session";
@@ -473,6 +474,27 @@ function Account({ user }: { user: SessionUser }) {
             Sign out
           </Button>
         </div>
+
+        {/* In the app there's no site footer, so the legal pages live here. */}
+        <section aria-labelledby="about-h" className="hidden flex-col gap-3 border-t border-line pt-8 app:flex">
+          <h2 id="about-h" className="text-xl font-medium">
+            About NaijaPlate
+          </h2>
+          <div className="flex flex-col divide-y divide-line overflow-hidden rounded-control border border-line">
+            {[
+              ["/privacy", "Privacy"],
+              ["/terms", "Terms"],
+            ].map(([href, label]) => (
+              <Link key={href} href={href} className="flex min-h-12 items-center justify-between px-4 text-[15px] font-medium hover:bg-canvas">
+                {label}
+                <Icon name="chevron-right" size={16} className="text-muted" />
+              </Link>
+            ))}
+          </div>
+          <p className="text-[13px] text-muted">General healthy-eating guidance, not medical advice.</p>
+        </section>
+
+        <AndroidAppLink className="-ml-0.5 self-start" />
       </div>
     </div>
   );
