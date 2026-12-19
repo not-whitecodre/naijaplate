@@ -1,9 +1,10 @@
 "use client";
 
+import { useIsApp } from "@/components/use-is-app";
 import { toast } from "@/components/toast";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, useEffect } from "react";
 import type { SessionUser } from "@/lib/contract";
 import { BrandMark, Wordmark } from "@/components/brand";
 import { cx } from "@/components/cx";
@@ -106,14 +107,89 @@ function GoalChoice({ onPick }: { onPick: (as: As) => void }) {
   );
 }
 
-function AuthCard({ mode, as, next, onDone }: { mode: Mode; as: As | null; next: string | null; onDone: (u: SessionUser) => void }) {
-  const [email, setEmail] = useState("");
-  const [step, setStep] = useState<"start" | "code">("start");
+/*
+  Android can kill the app while someone reads their code in Gmail. The
+  "check your email" step is kept for 10 minutes so it reopens where it was.
+*/
+const STEP_KEY = "np-signin-step";
+const STEP_TTL = 10 * 60_000;
+type SavedStep = { email: string; sentAt: number; next: string | null; as: As | null };
+
+export function readSavedStep(): SavedStep | null {
+  try {
+    const raw = localStorage.getItem(STEP_KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw) as SavedStep;
+    if (!s.email || Date.now() - s.sentAt > STEP_TTL) {
+      localStorage.removeItem(STEP_KEY);
+      return null;
+    }
+    return s;
+  } catch {
+    return null;
+  }
+}
+const saveStep = (s: SavedStep) => {
+  try {
+    localStorage.setItem(STEP_KEY, JSON.stringify(s));
+  } catch {}
+};
+export const clearSavedStep = () => {
+  try {
+    localStorage.removeItem(STEP_KEY);
+  } catch {}
+};
+
+/** Inside the Android app with the native bridge: Google opens in the phone's browser. */
+type NativeBridge = { openExternal: (url: string) => void };
+const nativeBridge = () => (document.documentElement.hasAttribute("data-app") ? ((window as unknown as { NaijaPlateNative?: NativeBridge }).NaijaPlateNative ?? null) : null);
+
+function AuthCard({
+  mode,
+  as,
+  next,
+  onDone,
+  restored,
+}: {
+  mode: Mode;
+  as: As | null;
+  next: string | null;
+  onDone: (u: SessionUser) => void;
+  restored?: SavedStep | null;
+}) {
+  const [email, setEmail] = useState(restored?.email ?? "");
+  const [step, setStep] = useState<"start" | "code">(restored ? "code" : "start");
+  const secondsLeft = (at: number) => Math.max(0, 30 - Math.floor((Date.now() - at) / 1000));
+  const [codeWait, setCodeWait] = useState(() => (restored ? secondsLeft(restored.sentAt) : 30));
+  const isApp = useIsApp();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // App with the native bridge: Google is offered (opened outside). Old app builds: email only.
+  const [appGoogle, setAppGoogle] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const [googleError, setGoogleError] = useState<string | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => setAppGoogle(!!nativeBridge()), []);
 
   const after = next ?? (as ? `/welcome?as=${as}` : null);
   const googleHref = `/api/auth/google${after ? `?next=${encodeURIComponent(after)}` : ""}`;
+
+  async function openGoogle(e: React.MouseEvent) {
+    const bridge = nativeBridge();
+    if (!bridge) return; // the web: follow the link as usual
+    e.preventDefault();
+    if (googleBusy) return;
+    setGoogleBusy(true);
+    setGoogleError(null);
+    try {
+      const { url } = await postJson<{ url: string }>(`/api/auth/google/app?next=${encodeURIComponent(after ?? "/")}`, {});
+      bridge.openExternal(url);
+    } catch {
+      setGoogleError("Google sign-in isn't available right now. Use the email code instead.");
+    } finally {
+      setGoogleBusy(false);
+    }
+  }
 
   async function send(e?: FormEvent) {
     e?.preventDefault();
@@ -121,6 +197,8 @@ function AuthCard({ mode, as, next, onDone }: { mode: Mode; as: As | null; next:
     setError(null);
     try {
       await postJson("/api/auth/email/start", { email: email.trim() });
+      saveStep({ email: email.trim(), sentAt: Date.now(), next: after, as });
+      setCodeWait(30);
       setStep("code");
       toast("Code sent. Check your email.");
     } catch (err) {
@@ -134,22 +212,46 @@ function AuthCard({ mode, as, next, onDone }: { mode: Mode; as: As | null; next:
     return (
       <CodeStep
         email={email.trim()}
-        onVerified={onDone}
-        onResend={() => postJson("/api/auth/email/start", { email: email.trim() }).then(() => void toast("New code sent."))}
-        onChangeEmail={() => setStep("start")}
+        initialWait={codeWait}
+        googleHint={!isApp || appGoogle}
+        onVerified={(u) => {
+          clearSavedStep();
+          onDone(u);
+        }}
+        onResend={() =>
+          postJson("/api/auth/email/start", { email: email.trim() }).then(() => {
+            saveStep({ email: email.trim(), sentAt: Date.now(), next: after, as });
+            toast("New code sent.");
+          })
+        }
+        onChangeEmail={() => {
+          clearSavedStep();
+          setStep("start");
+        }}
       />
     );
   }
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Google refuses sign-in inside an app's WebView, so the app uses the email code only. */}
-      <a href={googleHref} className={cx(COMPACT, "w-full gap-2.5 border border-line-strong bg-surface text-ink hover:border-primary app:hidden")}>
+      {/* Google refuses sign-in inside a WebView: in the app it opens in the phone's browser through the native bridge,
+          and an app build without the bridge stays on the email code. */}
+      <a
+        href={googleHref}
+        onClick={(e) => void openGoogle(e)}
+        aria-busy={googleBusy || undefined}
+        className={cx(COMPACT, "w-full gap-2.5 border border-line-strong bg-surface text-ink hover:border-primary", !appGoogle && "app:hidden")}
+      >
         <GoogleG />
-        Continue with Google
+        {googleBusy ? "Opening Google…" : "Continue with Google"}
       </a>
-      <p className="hidden w-full text-center text-[15px] text-balance text-muted app:block">Sign in with your email. We&apos;ll send you a code.</p>
-      <div className="flex items-center gap-4 text-sm text-muted app:hidden" aria-hidden>
+      {googleError && (
+        <p role="alert" className="text-sm font-medium text-danger">
+          {googleError}
+        </p>
+      )}
+      {!appGoogle && <p className="hidden w-full text-center text-[15px] text-muted app:block">We&apos;ll email you a 6-digit code.</p>}
+      <div className={cx("flex items-center gap-4 text-sm text-muted", !appGoogle && "app:hidden")} aria-hidden>
         <span className="h-px flex-1 bg-line" />
         or
         <span className="h-px flex-1 bg-line" />
@@ -201,8 +303,20 @@ export function AuthScreen({ mode }: { mode: Mode }) {
   const { state } = useSession();
   const signedIn = state.kind === "ready" ? state.user : null;
 
+  // A code sent in the last 10 minutes (the app may have been killed meanwhile): reopen on that step.
+  const [restored, setRestored] = useState<SavedStep | null>(null);
+  useEffect(() => {
+    const s = readSavedStep();
+    if (!s) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setRestored(s);
+    if (s.as && !as) setAs(s.as);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   function go(user: SessionUser) {
-    if (next && canVisit(user, next)) return router.push(next);
+    const target = next ?? restored?.next ?? null;
+    if (target && canVisit(user, target)) return router.push(target);
     if (user.role === null && as) return router.push(`/welcome?as=${as}`);
     router.push(nextPathFor(user));
   }
@@ -223,7 +337,7 @@ export function AuthScreen({ mode }: { mode: Mode }) {
           </Link>
         </header>
 
-        <main className="flex flex-1 flex-col items-center justify-center px-5 py-8 lg:py-4 app:justify-start app:pt-[calc(6svh+env(safe-area-inset-top))]">
+        <main className="flex flex-1 flex-col items-center justify-center px-5 py-8 lg:py-4 app:justify-center app:pt-[calc(1.5rem+env(safe-area-inset-top))] app:pb-[10svh]">
           <div className="flex w-full max-w-[360px] flex-col gap-5">
             {/* In the app there's no header: the brand sits above the heading instead. */}
             <div className="hidden flex-col items-center gap-2 app:flex">
@@ -274,7 +388,7 @@ export function AuthScreen({ mode }: { mode: Mode }) {
                     </button>
                   </div>
                 )}
-                <AuthCard mode={mode} as={as} next={next} onDone={go} />
+                <AuthCard key={restored ? "restored" : "new"} mode={mode} as={as} next={next ?? restored?.next ?? null} onDone={go} restored={restored} />
               </div>
             )}
 

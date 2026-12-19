@@ -15,7 +15,13 @@ export function CodeStep<T = SessionUser>({
   onChangeEmail,
   verifyPath = "/api/auth/email/verify",
   changeLabel = "Use a different email",
+  initialWait = 30,
+  googleHint = false,
 }: {
+  /** Seconds left before Resend (a restored step keeps counting from when the code was sent). */
+  initialWait?: number;
+  /** Mention Google as the other way in (only where that button is shown). */
+  googleHint?: boolean;
   email: string;
   /** Where the code is checked: sign-in by default, or an email change. */
   verifyPath?: string;
@@ -27,7 +33,7 @@ export function CodeStep<T = SessionUser>({
   const [digits, setDigits] = useState<string[]>(Array(6).fill(""));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [wait, setWait] = useState(30);
+  const [wait, setWait] = useState(initialWait);
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
 
   useEffect(() => boxes.current[0]?.focus(), []);
@@ -71,7 +77,8 @@ export function CodeStep<T = SessionUser>({
       <div className="flex flex-col gap-1.5">
         <h2 className="text-lg font-semibold">Check your email</h2>
         <p className="text-[15px] text-muted">
-          We sent a 6-digit code to <span className="font-medium break-all text-ink">{email}</span>
+          We sent a 6-digit code to
+          <span className="block font-medium [overflow-wrap:anywhere] text-ink">{email}</span>
         </p>
       </div>
       <div role="group" aria-label="6-digit code" className="grid grid-cols-6 gap-2">
@@ -123,7 +130,7 @@ export function CodeStep<T = SessionUser>({
           </span>
         )}
       </button>
-      <div aria-live="polite" className="min-h-5 text-sm">
+      <div aria-live="polite" className="-my-2 text-sm empty:hidden">
         {busy && <p className="text-muted">Verifying…</p>}
         {error && (
           <p role="alert" className="font-medium text-danger">
@@ -152,7 +159,7 @@ export function CodeStep<T = SessionUser>({
           {changeLabel}
         </button>
       </div>
-      <p className="text-[13px] text-muted">No email? Check spam, or continue with Google.</p>
+      <p className="text-[13px] text-muted">{googleHint ? "No email? Check spam, or continue with Google." : "No email? Check your spam folder."}</p>
     </div>
   );
 }
