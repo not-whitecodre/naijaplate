@@ -200,7 +200,7 @@ export default function HowItWorksPage() {
         <PageHero
           label="How it works"
           title="Two AI agents, two simple journeys"
-          intro="The meal agent plans each eater's day. The vendor agent keeps each vendor's menu true. Plain code checks prices, budgets, sold-out dishes and the foods people avoid, and if the AI can't be reached the app says so instead of guessing. Ingredient sellers get a third, simpler path with no AI."
+          intro="The vendor agent keeps each vendor's menu true. The meal agent plans each eater's day from it. Plain code checks prices, budgets, sold-out dishes and the foods people avoid, and if the AI can't be reached the app says so instead of guessing. Ingredient sellers get a third, simpler path with no AI."
         />
         <section aria-labelledby="eater-h" className="flex flex-col gap-10">
           <SectionHead n="01" label="If you buy food" title={<span id="eater-h">From sign-in to a balanced day</span>} />

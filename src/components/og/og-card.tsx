@@ -119,7 +119,7 @@ export function ogCard({ headline, sub, kicker, focus }: { headline: string; sub
             <div style={{ display: "flex", fontSize: 32, color: C.muted, lineHeight: 1.3, maxWidth: 860 }}>{sub}</div>
           </div>
           <div style={{ display: "flex", gap: 16 }}>
-            {(["eater", "vendor", "supplier"] as Role[]).map((r) => (
+            {(["vendor", "eater", "supplier"] as Role[]).map((r) => (
               <Chip key={r} role={r} strong={focus === r} />
             ))}
           </div>

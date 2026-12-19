@@ -9,7 +9,7 @@ import type { Metadata } from "next";
   Pages with one (home and the for-* pages) pass ownImage, or the named
   default would replace theirs.
 */
-const DEFAULT_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: "NaijaPlate: balanced meals on your budget, from vendors near you." };
+const DEFAULT_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: "NaijaPlate: a simple tool for food vendors, and balanced meals for the people who eat from them." };
 const SITE = "NaijaPlate";
 
 export function shareMeta(
