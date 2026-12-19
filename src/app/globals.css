@@ -346,3 +346,9 @@ input[type="radio"] {
   .np-fade { animation: np-fade 200ms ease-out both; }
   .np-sheet { animation: np-sheet-up 260ms cubic-bezier(.2,.8,.2,1) both; }
 }
+
+/* Rail tooltip: a short fade and slide from the icon. */
+@keyframes np-tip { from { opacity: 0; transform: translateX(-4px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .np-tip { animation: np-tip 140ms ease-out both; }
+}

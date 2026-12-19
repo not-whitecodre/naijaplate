@@ -6,7 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { Role } from "@/lib/contract";
 import { AccountCard, AccountMenu } from "@/components/account-control";
 import { QuietFooter } from "@/components/quiet-footer";
-import { RailLabel } from "@/components/rail-label";
+import { RailLabel, RailTip } from "@/components/rail-label";
 import { AppHeader, BrandMark, Wordmark } from "@/components/brand";
 import { cx } from "@/components/cx";
 import { Icon, type IconName } from "@/components/icons";
@@ -93,6 +93,7 @@ function RailToggle() {
       className="grid size-11 shrink-0 place-items-center rounded-control text-muted hover:bg-canvas hover:text-ink"
     >
       <Icon name={rail ? "chevron-right" : "chevron-left"} size={20} />
+      {rail && <RailTip label="Expand sidebar" />}
     </button>
   );
 }
@@ -110,7 +111,7 @@ function Sidebar({ nav, role }: { nav: NavItem[]; role?: Role }) {
   return (
     <aside
       style={{ viewTransitionName: "app-sidebar" }}
-      className="sticky top-0 hidden h-svh w-72 shrink-0 flex-col gap-5 border-r border-line bg-surface px-4 pt-5 pb-6 transition-[width,padding] duration-200 motion-reduce:transition-none lg:flex rail:w-[72px] rail:px-3"
+      className="sticky top-0 hidden h-svh w-72 shrink-0 flex-col overflow-x-hidden gap-5 border-r border-line bg-surface px-4 pt-5 pb-6 transition-[width,padding] duration-200 motion-reduce:transition-none lg:flex rail:w-[72px] rail:px-3"
     >
       <div className="flex items-center justify-between gap-2 rail:flex-col">
         <Link href="/" className="inline-flex min-h-11 items-center rounded-lg px-1 rail:px-0" aria-label="NaijaPlate home">
@@ -124,7 +125,7 @@ function Sidebar({ nav, role }: { nav: NavItem[]; role?: Role }) {
         <RailToggle />
       </div>
       {nav.length > 0 && (
-        <nav aria-label="Main" className="-mx-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-1">
+        <nav aria-label="Main" className="-mx-1 flex min-h-0 flex-1 flex-col gap-1 overflow-x-hidden overflow-y-auto px-1">
           {group && (
             <p className="mb-1 flex items-center gap-2.5 px-3 text-[12px] font-semibold tracking-wide text-muted uppercase rail:justify-center rail:px-0">
               <span className={cx("grid size-7 shrink-0 place-items-center rounded-full", group.tone)}>
