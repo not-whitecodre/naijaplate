@@ -14,10 +14,10 @@ Planning only, 2026-12-17 evening and 2026-12-18 morning. Claude Code with web s
 - What I asked: read the planning pack, restate it, then scaffold the app with the recommended stack.
 - What I directed or decided myself: switched from the planned GitHub Copilot to Claude Code; split the work across two sessions (backend and frontend) so both halves move at once; app folder outside the notes folder.
 - What the agent produced: Next.js 16.5.3 app (TypeScript, App Router, Tailwind, ESLint), backend libraries (Supabase, zod, Gemini SDK, vitest), `WORKSPLIT.md` with file ownership, git rules and the API routes, and the shared types in `src/lib/contract.ts`.
-- How I tested or checked it: (fill in: lint, build, dev server on phone at 320 px).
+- How I tested or checked it: after the scaffold I used the health page on my phone and my laptop. The home page only showed a placeholder pill, but the health page confirmed the database was linked. The AI model was not linked yet at that point.
 - What failed or surprised me: the package install was slow on the venue Wi-Fi.
-- What I fixed or decided myself afterwards: (fill in).
-- Result: (fill in).
+- What I fixed or decided myself afterwards: looking at the whole system at the start, it felt generic, with too much sample data everywhere. I decided to make it feel like something I am getting ready to ship, so I changed the look, the flow and the requirements to suit an MVP.
+- Result: accepted by me once the quality of the system changed from a prototype to a full working MVP.
 
 ## Entry 2, Friday 18 Dec (Session B, frontend and design)
 
@@ -25,10 +25,10 @@ Planning only, 2026-12-17 evening and 2026-12-18 morning. Claude Code with web s
 - What I asked: build the "Signal" design system with every component first, and a component sheet to review it.
 - What I directed or decided myself: design system before screens; the agent shows up as short violet notes on normal screens, not chat bubbles (my feedback on the pre-event mockup); the mockup is used as a picture only.
 - What the agent produced: design tokens in `src/app/globals.css` (Tailwind 4 theme), Space Grotesk and Inter through `next/font` (both SIL Open Font License 1.1), hand-drawn line icons, components in `src/components/` (buttons, vendor choice buttons, badges, prices, fields, notices, agent note and "ask the agent", food-group bar, meal card, budget meter, vendor card, demo account card, vendor question screen and menu read-back, header, footer with "Sample data"), typed fixtures in `src/mocks/fixtures.ts`, and a living component sheet at `/design`.
-- How I tested or checked it: `tsc --noEmit` and ESLint clean; `/design` renders on the dev server with the required lines ("Sample data", "General healthy-eating guidance, not medical advice.", "The planner is offline"); checked the custom tokens compile. (Fill in: my own look on a phone at 320 px.)
+- How I tested or checked it: `tsc --noEmit` and ESLint clean; `/design` renders on the dev server with the required lines ("Sample data", "General healthy-eating guidance, not medical advice.", "The planner is offline"); checked the custom tokens compile. I also looked at it myself on a narrower screen and it was fine.
 - What failed or surprised me: Next 16's dev server generated an `AGENTS.md` file on first start.
-- What I fixed or decided myself afterwards: fixtures never contain made-up nutrition text: every place the agent would write is a marked placeholder.
-- Result: (fill in).
+- What I fixed or decided myself afterwards: fixtures never contain made-up nutrition text: every place the agent would write is a marked placeholder. After my own look I asked for more space inside the elements, so the screens do not feel heavy to non-technical users.
+- Result: fine on a narrow screen; I asked for more breathing room inside elements.
 
 ## Entry 3, Friday 18 Dec, about 13:00 to 13:25 (Session A)
 
@@ -38,7 +38,7 @@ Planning only, 2026-12-17 evening and 2026-12-18 morning. Claude Code with web s
 - What the agent produced: schema with every table locked (row level security on, no policies, server-only access), seed generated from the sample data CSVs, routes for health, demo users, session, areas, Around me and vendor detail, and the facts gate (`src/lib/gate.ts`) with 14 tests plus 6 for the model client.
 - How I tested or checked it: counts match the sample plan (6 areas, 6 links, 7 vendors, 28 dishes, 41 menu items, 7 recipes, 4 eaters). Called every route with curl: 401 without an account, 403 for a vendor on Around me, 404 for a bad id, Tunde sees 4 nearby vendors with the right open or closed state for Friday 13:20. Mutation check: turned off the avoided-food rule on purpose, one test failed, then restored it (20 of 20 pass).
 - What failed or surprised me: the test tool would not install at first because the scaffold pinned Node types 20; fixed by matching them to Node 24 rather than forcing the install. Supabase showed a destructive-query warning for the seed's reset line, which was expected.
-- What I fixed or decided myself afterwards: (fill in: meal time windows used for "open for this meal" are breakfast 6 to 11, lunch 11 to 16, dinner 16 to 22).
+- What I fixed or decided myself afterwards: I did not choose the meal time windows used for "open for this meal" (breakfast 6 to 11, lunch 11 to 16, dinner 16 to 22, snack any time). The agent proposed them. I kept them because they seem appropriate, and I wanted to check them against health guidance. The check (web search, 19 Dec): no dietary guideline sets clock times for breakfast, lunch or dinner, and reviews of meal timing call the evidence limited and mixed (for example [Timing of Breakfast, Lunch, and Dinner, PubMed](https://pubmed.ncbi.nlm.nih.gov/31684003/)); the only Nigerian meal-time figures I found were in travel guides, not surveys (about 7 to 10 breakfast, 12 or 1 to 4 lunch, 7 to 9 in the evening for dinner). So the windows stay an assumption, used only to decide whether a vendor is open for a meal, and the windows are deliberately wide so a vendor is not wrongly hidden.
 - Result: accepted.
 
 ## Entry 4, Friday 18 Dec, about 13:45 to 14:20 (Session A)
