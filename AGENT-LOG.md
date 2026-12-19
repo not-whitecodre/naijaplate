@@ -120,3 +120,14 @@ Planning only, 2026-12-17 evening and 2026-12-18 morning. Claude Code with web s
 - What failed or surprised me: the app's status bar covered the header on Android 16; the app was killed by the phone whenever I left it to read my email code, so sign-in now remembers its step; Google refuses to sign in inside an embedded web view.
 - What I fixed or decided myself afterwards: I noticed the public pages did not mention suppliers at all and asked for them to be updated.
 - Result: accepted with changes.
+
+## Entry 12, Saturday 19 Dec, late morning (Session A directing Session B)
+
+- Agent or tool: Claude Code, Claude Sonnet 5.5 (Session A) and Claude Opus 5.5 (Session B). In-app: anthropic/claude-haiku-5.5 through the organisers' key.
+- What I asked: more ways for the AI to help vendors so they keep using the app: reading a menu from a photo, AI-written dish descriptions, and a short daily summary. I also asked that eaters can see the vendors' own food photos.
+- What I directed or decided myself: all three features, with a hard stop at 11:00 and the rule that each one only suggests: the photo fills the normal menu box and goes through the same read-back, the description is only a draft, and the summary may use only real counts. I checked first that the model could read an image through the organisers' key.
+- What the agents produced: three small server routes with their own limits (and the app-wide hourly cap), a vision call for the menu photo, a description writer limited to the dish name and ingredients, a summary built from counts the code computes (lines with any other number or any price talk are dropped), and the screens for each. Unit tests cover the cleaning of the model's replies (59 in all).
+- How I tested or checked it: a real menu image went through the real model and came back as exact dish and price lines; a description used only the ingredients given; the summary used only the real counts; non-images and signed-out calls are refused; each push was built in a clean copy first.
+- What failed or surprised me: a first helper test failed because the helper file imported a server-only module that tests cannot load; I moved the type imports. Handwriting and glare will still make the photo reader wrong sometimes, so the screen tells the vendor to check.
+- Result: accepted.
+
