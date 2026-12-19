@@ -63,6 +63,7 @@ export default function PrivacyPage() {
         <ul>
           <li>A vendor&apos;s business name, area, landmark, hours, menu and prices are public. That is the point of a shop page.</li>
           <li>An eater&apos;s details and plans are private to that eater. Vendors see only a count of how many plans use their food today, never who.</li>
+          <li>Suppliers and vendors see each other&apos;s business name and the short enquiry text, and nothing else.</li>
         </ul>
       </section>
 

@@ -115,6 +115,12 @@ export default function ForVendorsPage() {
         </p>
 
         <CtaBand title="List your stall" text="Sign in with Google and the vendor agent walks you through it, one question at a time." />
+        <p className="-mt-4 text-center text-sm text-muted">
+          Sell ingredients?{" "}
+          <Link href="/signup?as=supplier" className="font-medium text-primary underline-offset-4 hover:underline">
+            Join as a supplier.
+          </Link>
+        </p>
       </SitePage>
     </>
   );
