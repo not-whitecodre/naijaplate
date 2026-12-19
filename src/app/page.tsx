@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SupplierIllustration } from "@/components/site/supplier-illustration";
 import { AppHome } from "@/components/app-home";
 import { AndroidAppLink } from "@/components/android-link";
 import Link from "next/link";
@@ -34,11 +35,11 @@ function Bullet({ icon, title, children }: { icon: IconName; title: string; chil
 }
 
 const FAQ: { q: string; a: ReactNode }[] = [
-  { q: "Is NaijaPlate free?", a: "NaijaPlate is free to use, for eaters and for vendors." },
+  { q: "Is NaijaPlate free?", a: "NaijaPlate is free to use, for eaters, vendors and suppliers." },
   { q: "Which areas does it cover?", a: "Ilorin for now: Adewole, Fate, GRA, Oja-Oba, Sango and Tanke." },
   {
     q: "What does “Sample data” mean?",
-    a: "The sample vendors, menus, prices and sample accounts were made up for this demo, and they carry a Sample data tag wherever they show. Vendors who sign up for real show without it.",
+    a: "The sample vendors, menus, sample suppliers, their prices and the sample accounts were made up for this demo, and they carry a Sample data tag wherever they show. Vendors and suppliers who sign up for real show without it.",
   },
   {
     q: "Do I need to sign in?",
@@ -61,6 +62,19 @@ const FAQ: { q: string; a: ReactNode }[] = [
   {
     q: "Can vendors without a smartphone use it?",
     a: "Not yet. A vendor needs a phone with a web browser. The vendor screens are built for that: one question per screen, big buttons, and a menu typed the way you would say it.",
+  },
+  {
+    q: "Can ingredient sellers join?",
+    a: (
+      <>
+        Yes. Market sellers of rice, tomatoes, pepper, oil and other ingredients can join as suppliers and keep a price list. Food vendors nearby find it, and can
+        send a short enquiry that you answer with one tap. There are no orders or payments in NaijaPlate.{" "}
+        <Link href="/for-suppliers" className="font-medium text-primary underline underline-offset-2">
+          More for suppliers
+        </Link>
+        .
+      </>
+    ),
   },
   {
     q: "Is it medical advice?",
@@ -187,6 +201,14 @@ export default function HomePage() {
               </div>
             ))}
           </div>
+          <p className="flex items-start gap-3 text-[15px] leading-relaxed text-muted">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-ok-tint text-ok">
+              <Icon name="crate" size={16} />
+            </span>
+            <span>
+              And for the market sellers who supply the vendors: a plain price list and one-tap answers to vendors&apos; enquiries. No AI on that part.
+            </span>
+          </p>
           <Link href="/how-it-works" className="inline-flex min-h-11 items-center gap-1.5 self-start font-medium text-primary">
             See the whole journey
             <Icon name="arrow-right" size={18} />
@@ -243,9 +265,39 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* For suppliers */}
+        <section aria-labelledby="suppliers-h" className="grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-20">
+          <div className="flex flex-col gap-8">
+            <SectionHead n="05" label="For suppliers" title={<span id="suppliers-h">Reach the vendors who buy from you</span>} />
+            <ul data-stagger className="flex flex-col gap-6">
+              <Bullet icon="list" title="A price list you keep yourself">
+                Rice by the bag, tomatoes by the basket, oil by the litre. Your prices, as you sell. Switch an item to Out of stock with one tap.
+              </Bullet>
+              <Bullet icon="pin" title="Food vendors near you find it">
+                Vendors see suppliers nearest first, and can search for an ingredient.
+              </Bullet>
+              <Bullet icon="chat" title="Answer enquiries with one tap">
+                A vendor sends a short note. You answer Seen, Can supply or Can&apos;t supply. No orders, payments or phone numbers in the app.
+              </Bullet>
+            </ul>
+            <div className="flex flex-col gap-3 min-[420px]:flex-row">
+              <Link href="/for-suppliers" className={buttonClass({ variant: "secondary" })}>
+                More for suppliers
+                <Icon name="arrow-right" size={18} />
+              </Link>
+              <Link href="/signup?as=supplier" className={buttonClass({ variant: "ghost" })}>
+                Join as a supplier
+              </Link>
+            </div>
+          </div>
+          <div data-reveal className="rounded-[28px] bg-ok-tint px-6 py-10 lg:py-14">
+            <SupplierIllustration />
+          </div>
+        </section>
+
         {/* Trust */}
         <section aria-labelledby="trust-h" className="flex flex-col gap-10 rounded-[28px] bg-ink px-6 py-12 text-white lg:px-12 lg:py-16">
-          <SectionHead n="05" label="Trust" dark title={<span id="trust-h">Why you can trust the plan</span>} />
+          <SectionHead n="06" label="Trust" dark title={<span id="trust-h">Why you can trust the plan</span>} />
           <ul data-stagger className="grid gap-8 md:grid-cols-2">
             {[
               { icon: "plate" as IconName, t: "Balance from Nigeria's food guide", d: "The agent balances each day across the groups in Nigeria's national food-based dietary guidelines." },
@@ -269,7 +321,7 @@ export default function HomePage() {
 
         {/* FAQ */}
         <section aria-labelledby="faq-h" className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
-          <SectionHead n="06" label="Questions" title={<span id="faq-h">Good to know</span>} />
+          <SectionHead n="07" label="Questions" title={<span id="faq-h">Good to know</span>} />
           <div data-reveal className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface">
             {FAQ.map((f) => (
               <details key={f.q} className="group">

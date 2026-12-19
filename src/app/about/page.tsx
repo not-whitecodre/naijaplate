@@ -61,6 +61,10 @@ export default function AboutPage() {
             <li>
               <span className="font-semibold">A public market</span> where anyone can see vendors and their menus, no sign-in needed.
             </li>
+            <li>
+              <span className="font-semibold">A small supplier side</span> with no AI: market sellers of ingredients keep a price list with an In stock switch, food
+              vendors near them find it and send a short enquiry, and the supplier answers with one tap. No orders, payments or phone numbers.
+            </li>
           </ul>
         </section>
 
@@ -81,7 +85,7 @@ export default function AboutPage() {
           <SectionHead n="04" label="Where it comes from" dark title={<span id="hack-h">Built in a weekend, in the open</span>} />
           <p className="max-w-2xl text-[17px] leading-relaxed text-white/80">
             NaijaPlate was built at the Kwara AI Summit 2.0 AI Hackathon in Ilorin, 18 to 19 December 2026, with AI coding agents. What was asked, what the agents
-            produced and what failed is logged in AGENT-LOG.md. The vendors, menus and accounts you can try are sample data. The code is public.
+            produced and what failed is logged in AGENT-LOG.md. The vendors, menus, suppliers and accounts you can try are sample data. The code is public.
           </p>
           <div className="flex flex-col gap-3 min-[420px]:flex-row">
             <a href={REPO} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center whitespace-nowrap justify-center gap-2 rounded-control bg-white px-5 font-medium text-primary hover:bg-primary-tint">

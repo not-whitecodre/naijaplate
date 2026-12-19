@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { AndroidAppLink } from "@/components/android-link";
 import type { ReactNode } from "react";
-import { Icon } from "@/components/icons";
+import Link from "next/link";
+import { Icon, type IconName } from "@/components/icons";
 import { CtaBand } from "@/components/site/cta-band";
 import { MockScreen, PageHero, SectionHead, SitePage } from "@/components/site/section";
 import { SiteHeader } from "@/components/site/site-header";
@@ -165,6 +166,12 @@ const VENDOR = [
   },
 ];
 
+const SUPPLIER: { icon: IconName; title: string; text: string }[] = [
+  { icon: "list", title: "Set up a price list", text: "Business name, area, and each item with its unit and price, on one page. An In stock switch per item." },
+  { icon: "pin", title: "Vendors near you find it", text: "Food vendors see suppliers nearest first, search by ingredient, and send a short enquiry (2 to 140 characters)." },
+  { icon: "chat", title: "Answer with one tap", text: "Seen, Can supply or Can't supply. The vendor sees your answer next to their enquiry." },
+];
+
 function Journey({ steps }: { steps: typeof EATER }) {
   return (
     <ol data-stagger className="-mx-5 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
@@ -192,7 +199,7 @@ export default function HowItWorksPage() {
         <PageHero
           label="How it works"
           title="Two AI agents, two simple journeys"
-          intro="The meal agent plans each eater's day. The vendor agent keeps each vendor's menu true. Plain code checks prices, budgets, sold-out dishes and the foods people avoid, and if the AI can't be reached the app says so instead of guessing."
+          intro="The meal agent plans each eater's day. The vendor agent keeps each vendor's menu true. Plain code checks prices, budgets, sold-out dishes and the foods people avoid, and if the AI can't be reached the app says so instead of guessing. Ingredient sellers get a third, simpler path with no AI."
         />
         <section aria-labelledby="eater-h" className="flex flex-col gap-10">
           <SectionHead n="01" label="If you buy food" title={<span id="eater-h">From sign-in to a balanced day</span>} />
@@ -202,7 +209,33 @@ export default function HowItWorksPage() {
           <SectionHead n="02" label="If you sell food" title={<span id="vendor-h">From a typed menu to a live shop page</span>} />
           <Journey steps={VENDOR} />
         </section>
-        <p className="text-[13px] text-muted">The screens above are drawings of the app. Vendors shown are sample data.</p>
+        <section aria-labelledby="supplier-h" className="flex flex-col gap-10">
+          <SectionHead
+            n="03"
+            label="If you sell ingredients"
+            title={<span id="supplier-h">From a price list to a one-tap answer</span>}
+            intro="No agent here: plain screens. Nothing is ordered or paid in the app."
+          />
+          <ol data-stagger className="grid gap-4 md:grid-cols-3">
+            {SUPPLIER.map((s, i) => (
+              <li key={s.title} className="flex flex-col gap-3 rounded-card border border-line bg-surface p-6">
+                <div className="flex items-center justify-between">
+                  <span className="grid size-11 place-items-center rounded-full bg-ok-tint text-ok">
+                    <Icon name={s.icon} size={20} />
+                  </span>
+                  <span className="font-display text-sm font-semibold text-ok tabular-nums">Step {i + 1}</span>
+                </div>
+                <h3 className="text-lg font-semibold">{s.title}</h3>
+                <p className="text-[15px] leading-relaxed text-muted">{s.text}</p>
+              </li>
+            ))}
+          </ol>
+          <Link href="/for-suppliers" className="inline-flex min-h-11 items-center gap-1.5 self-start font-medium text-primary">
+            More for suppliers
+            <Icon name="arrow-right" size={18} />
+          </Link>
+        </section>
+        <p className="text-[13px] text-muted">The screens above are drawings of the app. Vendors and suppliers shown are sample data.</p>
         <CtaBand />
         <div className="-mt-4 flex justify-center app:hidden">
           <AndroidAppLink />

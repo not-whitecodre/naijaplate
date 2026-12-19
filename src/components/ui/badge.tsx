@@ -97,4 +97,4 @@ export const SampleDataTag = () => (
   </Badge>
 );
 
-export const SAMPLE_DATA_LINE = "Sample vendors, sample accounts and their prices are fictional.";
+export const SAMPLE_DATA_LINE = "Sample vendors, sample suppliers, sample accounts and their prices are fictional.";

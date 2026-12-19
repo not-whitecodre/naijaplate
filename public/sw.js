@@ -6,11 +6,11 @@
 // - Anything else offline gets the offline page, at the URL you asked for,
 //   so it can say the right thing.
 // API calls are never cached or touched.
-const VERSION = "v2";
+const VERSION = "v3";
 const SHELL = `naijaplate-shell-${VERSION}`;
 const PAGES = "naijaplate-pages"; // read by the offline page to list what's saved
 const OFFLINE = "/offline";
-const PUBLIC = ["/", "/about", "/how-it-works", "/for-eaters", "/for-vendors", "/guide", "/privacy", "/terms", "/market", "/signin", "/signup"];
+const PUBLIC = ["/", "/about", "/how-it-works", "/for-eaters", "/for-vendors", "/for-suppliers", "/guide", "/privacy", "/terms", "/market", "/signin", "/signup"];
 const KEEP = 6;
 
 self.addEventListener("install", (event) => {

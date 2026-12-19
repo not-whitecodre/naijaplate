@@ -26,7 +26,7 @@ var ul=document.getElementById("o-plan-list");
 s.meals.forEach(function(m){var li=document.createElement("li");li.className="flex gap-3 py-2";
 var a=document.createElement("span");a.className="w-20 shrink-0 text-muted";a.textContent=m.slot;
 var b=document.createElement("span");b.className="min-w-0";b.textContent=m.text;li.append(a,b);ul.append(li);});}}catch(e){}}
-var NAMES={"/":"Home","/about":"About","/how-it-works":"How it works","/for-eaters":"For eaters","/for-vendors":"For vendors","/guide":"Balanced eating","/privacy":"Privacy","/terms":"Terms","/market":"Market","/signin":"Sign in","/signup":"Create your account"};
+var NAMES={"/":"Home","/about":"About","/how-it-works":"How it works","/for-eaters":"For eaters","/for-vendors":"For vendors","/for-suppliers":"For suppliers","/guide":"Balanced eating","/privacy":"Privacy","/terms":"Terms","/market":"Market","/signin":"Sign in","/signup":"Create your account"};
 if(window.caches){caches.open("naijaplate-pages").then(function(c){return c.keys()}).then(function(keys){
 var list=document.getElementById("o-saved-list");var n=0;
 keys.reverse().forEach(function(k){var path=new URL(k.url).pathname;if(!NAMES[path]||path===p)return;

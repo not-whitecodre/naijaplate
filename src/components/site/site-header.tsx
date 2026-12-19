@@ -12,6 +12,7 @@ export const SITE_LINKS = [
   { href: "/how-it-works", label: "How it works" },
   { href: "/for-eaters", label: "For eaters" },
   { href: "/for-vendors", label: "For vendors" },
+  { href: "/for-suppliers", label: "For suppliers" },
   { href: "/guide", label: "Balanced eating" },
   { href: "/market", label: "Market" },
 ];
@@ -33,7 +34,7 @@ export function SiteHeader({ dark }: { dark?: boolean }) {
 
   const link = (active: boolean) =>
     cx(
-      "inline-flex min-h-11 items-center rounded-lg px-3 text-[15px] font-medium transition-colors",
+      "inline-flex min-h-11 items-center rounded-lg px-2.5 text-[14px] font-medium whitespace-nowrap transition-colors xl:px-3 xl:text-[15px]",
       dark ? (active ? "text-white" : "text-white/75 hover:text-white") : active ? "text-primary" : "text-ink/75 hover:text-ink",
     );
   const cta = user
@@ -57,7 +58,7 @@ export function SiteHeader({ dark }: { dark?: boolean }) {
             <Wordmark />
           </span>
         </Link>
-        <nav aria-label="Site" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Site" className="hidden items-center gap-0.5 lg:flex xl:gap-1">
           {SITE_LINKS.map((l) => (
             <Link key={l.href} href={l.href} aria-current={path === l.href ? "page" : undefined} className={link(path === l.href)}>
               {l.label}

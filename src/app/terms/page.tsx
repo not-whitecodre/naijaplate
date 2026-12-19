@@ -19,8 +19,8 @@ export default function TermsPage() {
       <section>
         <h2>What NaijaPlate is</h2>
         <p>
-          NaijaPlate is a free service, built at the Kwara AI Summit 2.0 AI Hackathon, that plans meals from food vendors in Ilorin and helps vendors keep
-          their menus up to date. It is a new project and may change or stop.
+          NaijaPlate is a free service, built at the Kwara AI Summit 2.0 AI Hackathon, that plans meals from food vendors in Ilorin, helps vendors keep
+          their menus up to date, and lets ingredient suppliers show vendors their price lists. It is a new project and may change or stop.
         </p>
       </section>
 
@@ -63,13 +63,23 @@ export default function TermsPage() {
       </section>
 
       <section>
+        <h2>If you supply ingredients</h2>
+        <ul>
+          <li>List only what you actually sell, at the prices you actually charge, and keep the In stock switches true.</li>
+          <li>Suppliers and vendors see each other&apos;s business name and the short enquiry text, and nothing else.</li>
+          <li>NaijaPlate doesn&apos;t take orders or payments. Any deal is between you and the vendor.</li>
+          <li>The sample suppliers on the site and their prices are fictional.</li>
+        </ul>
+      </section>
+
+      <section>
         <h2>Fair use</h2>
         <p>Don&apos;t misuse the service, try to break it, or use it to mislead people. We may remove listings or accounts that do.</p>
       </section>
 
       <section>
         <h2>Sample data</h2>
-        <p>The sample vendors, menus, prices and sample accounts are fictional. They are there so anyone can try NaijaPlate.</p>
+        <p>The sample vendors, menus, sample suppliers, prices and sample accounts are fictional. They are there so anyone can try NaijaPlate.</p>
       </section>
 
       <section>

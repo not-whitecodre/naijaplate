@@ -91,14 +91,15 @@ export default function ForVendorsPage() {
           </div>
         </section>
 
-        <section aria-labelledby="shop-h" data-stagger className="grid gap-6 rounded-[28px] bg-ink px-6 py-12 text-white md:grid-cols-3 lg:px-12 lg:py-16">
-          <div className="md:col-span-3">
+        <section aria-labelledby="shop-h" data-stagger className="grid gap-6 rounded-[28px] bg-ink px-6 py-12 text-white md:grid-cols-2 lg:grid-cols-4 lg:px-12 lg:py-16">
+          <div className="md:col-span-2 lg:col-span-4">
             <SectionHead n="04" label="Your dashboard" dark title={<span id="shop-h">Everything about your shop in one place</span>} />
           </div>
           {[
             { icon: "grid" as IconName, t: "Today at a glance", d: "Dishes available, sold out, questions waiting, and how many plans use your food today." },
             { icon: "list" as IconName, t: "Your menu", d: "Change a price, add new dishes with the menu reader, or take one off." },
             { icon: "share" as IconName, t: "Your shop page", d: "A public page with your menu and prices. Share the link with customers." },
+            { icon: "crate" as IconName, t: "Suppliers near you", d: "Ingredient sellers' price lists, nearest first. Send a short enquiry and see their answer." },
           ].map((x) => (
             <div key={x.t} className="flex flex-col gap-3">
               <span className="grid size-10 place-items-center rounded-full bg-white/10 text-[#9db4ff]">
