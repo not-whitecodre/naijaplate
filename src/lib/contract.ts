@@ -359,3 +359,26 @@ export interface Enquiry {
   createdAt: string; // ISO
   updatedAt: string; // ISO
 }
+
+// ---- Vendor AI helpers (all vendors, sample vendors too: nothing here saves anything) ----
+// - POST /api/vendor/menu-photo  multipart { file } (JPG/PNG/WebP, the client shrinks to 1600 px first, server limit 4 MB)
+//     -> MenuPhotoResult. The text goes into the SAME text box as a typed menu; the vendor edits it and taps the normal
+//        "read it back" step. The photo is sent to the model to be read and is not stored.
+// - POST /api/vendor/describe  { target: "dish", name, ingredients?, portion? } -> DescribeResult
+//     (one or two plain sentences, 140 characters at most, from the name and ingredients only. There is no shop description field, so no shop target.)
+// - GET  /api/vendor/insights -> VendorInsights (facts are real counts; lines are the agent's plain-words summary of those facts only)
+export type MenuPhotoResult = { status: "ok"; text: string } | { status: "unreadable" } | { status: "offline" };
+export type DescribeResult = { status: "ok"; description: string } | { status: "offline" };
+export interface InsightFacts {
+  plansToday: number; // eaters whose plan today uses one of my dishes
+  topDish: { name: string; eaters: number } | null; // the dish in the most plans today
+  dishesTotal: number;
+  dishesNoPhoto: number;
+  oldPrices: number; // dishes whose price has not been confirmed for a while
+  unpicked: string[]; // up to 3 dishes in no plan today (only when there are plans today)
+}
+export interface VendorInsights {
+  facts: InsightFacts;
+  lines: string[]; // 2 to 3 short sentences; [] when the model is offline (then show the facts only)
+  status: "ok" | "offline";
+}

@@ -103,6 +103,11 @@ function toWire(m: ChatRequest["messages"][number]) {
       };
     case "tool":
       return { role: "tool", tool_call_id: m.toolCallId, content: m.content };
+    case "user":
+      if (m.images?.length) {
+        return { role: "user", content: [{ type: "text", text: m.content }, ...m.images.map((url) => ({ type: "image_url", image_url: { url } }))] };
+      }
+      return { role: "user", content: m.content };
     default:
       return m;
   }
