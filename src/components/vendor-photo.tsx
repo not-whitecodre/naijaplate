@@ -119,20 +119,21 @@ function Scene({ type, seed }: { type: string; seed?: string }) {
 }
 
 /** A shop's cover: the vendor's photo, or the illustrated placeholder. */
-export function VendorCover({ url, type, name, seed, className }: { url?: string | null; type: string; name: string; seed?: string; className?: string }) {
+export function VendorCover({ url, type, seed, className }: { url?: string | null; type: string; name: string; seed?: string; className?: string }) {
   return (
     <div className={cx("relative overflow-hidden bg-canvas", className)}>
-      {url ? <img src={url} alt={`${name}`} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" /> : <Scene type={type} seed={seed} />}
+      {/* The shop name is always shown next to the cover, so the photo itself is decorative (alt=""). */}
+      {url ? <img src={url} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" /> : <Scene type={type} seed={seed} />}
     </div>
   );
 }
 
 /** A dish photo, or a small placeholder in the dish's first food-group colour. */
-export function DishPhoto({ url, name, className }: { url?: string | null; name: string; className?: string }) {
+export function DishPhoto({ url, className }: { url?: string | null; name: string; className?: string }) {
   if (url) {
     return (
       <div className={cx("relative overflow-hidden rounded-control bg-canvas", className)}>
-        <img src={url} alt={name} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={url} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
       </div>
     );
   }
