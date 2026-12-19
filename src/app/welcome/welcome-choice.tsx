@@ -10,7 +10,8 @@ import { RequireSession } from "@/components/require-session";
 import { nextPathFor } from "@/components/session";
 import { chooseRole } from "@/mocks/api";
 
-const CHOICES: { role: "eater" | "vendor"; icon: IconName; title: string; detail: string }[] = [
+type Pick = "eater" | "vendor" | "supplier";
+const CHOICES: { role: Pick; icon: IconName; title: string; detail: string }[] = [
   {
     role: "eater",
     icon: "plate",
@@ -23,14 +24,20 @@ const CHOICES: { role: "eater" | "vendor"; icon: IconName; title: string; detail
     title: "I sell food",
     detail: "Put your menu in front of people nearby. Just type it, no forms.",
   },
+  {
+    role: "supplier",
+    icon: "crate",
+    title: "I sell ingredients",
+    detail: "You sell ingredients to food vendors. Keep a price list they can see.",
+  },
 ];
 
 function Choice({ user }: { user: SessionUser }) {
   const router = useRouter();
-  const [busy, setBusy] = useState<"eater" | "vendor" | null>(null);
+  const [busy, setBusy] = useState<Pick | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function pick(role: "eater" | "vendor") {
+  async function pick(role: Pick) {
     if (busy) return;
     setBusy(role);
     setError(null);
@@ -52,7 +59,7 @@ function Choice({ user }: { user: SessionUser }) {
     started.current = true;
     if (user.role !== null) router.replace(nextPathFor(user));
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    else if (preset === "eater" || preset === "vendor") void pick(preset);
+    else if (preset === "eater" || preset === "vendor" || preset === "supplier") void pick(preset);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -65,7 +72,7 @@ function Choice({ user }: { user: SessionUser }) {
         <p className="text-[17px] leading-relaxed text-muted">What brings you to NaijaPlate?</p>
       </div>
 
-      <ul className="flex flex-col gap-4">
+      <ul className="flex flex-col gap-3">
         {CHOICES.map((c) => (
           <li key={c.role}>
             <button
@@ -74,14 +81,14 @@ function Choice({ user }: { user: SessionUser }) {
               disabled={busy !== null}
               aria-busy={busy === c.role || undefined}
               className={cx(
-                "flex w-full items-center gap-4 rounded-card border bg-surface p-5 text-left whitespace-normal transition-colors duration-150",
+                "flex w-full items-center gap-4 rounded-card border bg-surface px-4 py-4 text-left sm:px-5 whitespace-normal transition-colors duration-150",
                 busy === c.role ? "border-primary bg-primary-tint ring-1 ring-primary" : "border-line hover:border-primary active:border-primary",
                 "disabled:cursor-not-allowed",
                 busy && busy !== c.role && "opacity-50",
               )}
             >
-              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-primary-tint text-primary">
-                <Icon name={c.icon} size={24} />
+              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-tint text-primary">
+                <Icon name={c.icon} size={22} />
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="text-[17px] leading-snug font-medium">{c.title}</span>
@@ -103,7 +110,7 @@ function Choice({ user }: { user: SessionUser }) {
         </p>
       )}
 
-      <p className="text-sm text-muted">You can do both later. Pick the one you came for.</p>
+      <p className="text-sm text-muted">Pick the one you came for.</p>
     </section>
   );
 }

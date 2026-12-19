@@ -34,6 +34,7 @@ export function sendJson<T>(url: string, method: "PATCH" | "DELETE" | "POST", da
 
 /** A vendor who has finished setting up (the seller dashboard's guard). */
 export const isReadyVendor = (u: SessionUser) => u.role === "vendor" && !u.needsOnboarding;
+export const isReadySupplier = (u: SessionUser) => u.role === "supplier" && !u.needsOnboarding;
 
 /** Where a signed-in person belongs right now. */
 export function nextPathFor(user: SessionUser): string {
@@ -41,9 +42,11 @@ export function nextPathFor(user: SessionUser): string {
   if (user.needsOnboarding) {
     if (user.role === "eater") return "/onboarding/eater";
     if (user.role === "vendor") return "/vendor/intake";
+    if (user.role === "supplier") return "/supplier/setup";
   }
   if (user.role === "eater") return "/plan";
   if (user.role === "vendor") return "/vendor";
+  if (user.role === "supplier") return "/supplier";
   return "/";
 }
 
@@ -55,7 +58,8 @@ export function canVisit(user: SessionUser, path: string): boolean {
   if (path === "/account") return true;
   const eater = ["/plan", "/around-me", "/profile", "/vendors/"];
   const vendor = ["/vendor", "/vendor/", "/vendors/"];
-  const allowed = user.role === "eater" ? eater : user.role === "vendor" ? vendor : [];
+  const supplier = ["/supplier", "/supplier/"];
+  const allowed = user.role === "eater" ? eater : user.role === "vendor" ? vendor : user.role === "supplier" ? supplier : [];
   return allowed.some((p) => path === p || (p.endsWith("/") && path.startsWith(p)));
 }
 

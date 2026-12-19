@@ -41,9 +41,16 @@ export type IconName =
   | "share"
   | "download"
   | "logout"
-  | "search";
+  | "search"
+  | "crate";
 
 const paths: Record<IconName, React.ReactNode> = {
+  crate: (
+    <>
+      <path d="M3.5 9h17l-1.5 10.5h-14z" />
+      <path d="M8.5 9V5.5h7V9M9 13v3.5M12 13v3.5M15 13v3.5" />
+    </>
+  ),
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   x: <path d="M6 6l12 12M18 6L6 18" />,
   "arrow-right": <path d="M4 12h16m-6-6l6 6-6 6" />,

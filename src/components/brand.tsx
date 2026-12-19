@@ -40,12 +40,15 @@ export function AppHeader({ role, right, width = "max-w-xl" }: { role?: Role; ri
           <Wordmark compact />
         </Link>
         <div className="flex min-w-0 items-center gap-1.5">
-          {(role === "eater" || role === "vendor") && (
+          {(role === "eater" || role === "vendor" || role === "supplier") && (
             <span
-              className={cx("inline-flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-full sm:px-3", role === "vendor" ? "bg-warn-tint text-warn" : "bg-primary-tint text-primary")}
+              className={cx(
+                "inline-flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-full sm:px-3",
+                role === "vendor" ? "bg-warn-tint text-warn" : role === "supplier" ? "bg-ok-tint text-ok" : "bg-primary-tint text-primary",
+              )}
             >
-              <Icon name={role === "vendor" ? "store" : "plate"} size={18} />
-              <span className="sr-only sm:not-sr-only sm:text-sm sm:font-medium">{role === "vendor" ? "Shop" : "Meals"}</span>
+              <Icon name={role === "vendor" ? "store" : role === "supplier" ? "crate" : "plate"} size={18} />
+              <span className="sr-only sm:not-sr-only sm:text-sm sm:font-medium">{role === "vendor" ? "Shop" : role === "supplier" ? "Supplies" : "Meals"}</span>
             </span>
           )}
           {right}

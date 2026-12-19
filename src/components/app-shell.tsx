@@ -32,6 +32,12 @@ export const VENDOR_NAV: NavItem[] = [
   { href: "/vendor/menu", label: "Menu", icon: "list" },
   { href: "/vendor/questions", label: "Questions", icon: "chat" },
   { href: "/vendor/shop", label: "Shop details", short: "Shop", icon: "store" },
+  { href: "/vendor/suppliers", label: "Suppliers", icon: "crate" },
+];
+
+export const SUPPLIER_NAV: NavItem[] = [
+  { href: "/supplier", label: "Price list", short: "Prices", icon: "list", match: (p) => p === "/supplier" },
+  { href: "/supplier/enquiries", label: "Enquiries", icon: "chat" },
 ];
 
 // Inside the Android app the tab bar replaces the phone header's account menu, so Account takes the last tab.
@@ -43,6 +49,7 @@ const EATER_APP_NAV: NavItem[] = [
   ACCOUNT_TAB,
 ];
 const VENDOR_APP_NAV: NavItem[] = [VENDOR_NAV[0], VENDOR_NAV[1], VENDOR_NAV[3], ACCOUNT_TAB];
+const SUPPLIER_APP_NAV: NavItem[] = [...SUPPLIER_NAV, ACCOUNT_TAB];
 
 const isActive = (item: NavItem, path: string) => (item.match ? item.match(path) : path === item.href || path.startsWith(`${item.href}/`));
 
@@ -108,16 +115,17 @@ function RailToggle() {
   );
 }
 
-const GROUPS: Record<"eater" | "vendor", { title: string; icon: IconName; tone: string }> = {
+const GROUPS: Record<"eater" | "vendor" | "supplier", { title: string; icon: IconName; tone: string }> = {
   eater: { title: "Your meals", icon: "plate", tone: "bg-primary-tint text-primary" },
   vendor: { title: "Your shop", icon: "store", tone: "bg-warn-tint text-warn" },
+  supplier: { title: "Your supplies", icon: "crate", tone: "bg-ok-tint text-ok" },
 };
 
 function Sidebar({ nav, role }: { nav: NavItem[]; role?: Role }) {
   const path = usePathname();
   const { state } = useSession();
   const user = state.kind === "ready" ? state.user : null;
-  const group = role === "eater" || role === "vendor" ? GROUPS[role] : null;
+  const group = role === "eater" || role === "vendor" || role === "supplier" ? GROUPS[role] : null;
   return (
     <aside
       style={{ viewTransitionName: "app-sidebar" }}
@@ -248,7 +256,7 @@ export function AppShell({
   const { state } = useSession();
   const sessionRole = state.kind === "ready" ? (state.user?.role ?? undefined) : undefined;
   const r = role ?? sessionRole;
-  const nav = r === "eater" ? EATER_NAV : r === "vendor" ? VENDOR_NAV : [];
+  const nav = r === "eater" ? EATER_NAV : r === "vendor" ? VENDOR_NAV : r === "supplier" ? SUPPLIER_NAV : [];
 
   return (
     <div className="flex flex-1 lg:min-h-dvh">
@@ -275,7 +283,7 @@ export function AppShell({
         </main>
         <QuietFooter sample={state.kind === "ready" && !!state.user?.isSample} className={WIDTHS[width]} />
       </div>
-      <TabBar nav={nav} appNav={r === "eater" ? EATER_APP_NAV : r === "vendor" ? VENDOR_APP_NAV : []} />
+      <TabBar nav={nav} appNav={r === "eater" ? EATER_APP_NAV : r === "vendor" ? VENDOR_APP_NAV : r === "supplier" ? SUPPLIER_APP_NAV : []} />
     </div>
   );
 }

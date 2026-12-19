@@ -69,10 +69,11 @@ export const StalePriceBadge = () => (
   </Badge>
 );
 
-export function RoleLabel({ role }: { role: "eater" | "vendor" | "admin" }) {
+export function RoleLabel({ role }: { role: "eater" | "vendor" | "supplier" | "admin" }) {
   const map = {
     eater: { icon: "user", text: "Eater" },
     vendor: { icon: "store", text: "Vendor" },
+    supplier: { icon: "crate", text: "Supplier" },
     admin: { icon: "switch", text: "Admin" },
   } as const;
   return (

@@ -448,8 +448,12 @@ function Account({ user }: { user: SessionUser }) {
 
         <Block title="How you use NaijaPlate">
           <div className="flex flex-col gap-3">
-            <Row icon={role === "vendor" ? "store" : "plate"}>
-              {role === "vendor" ? "You sell food on NaijaPlate." : "You plan your meals with NaijaPlate."}
+            <Row icon={role === "vendor" ? "store" : role === "supplier" ? "crate" : "plate"}>
+              {role === "vendor"
+                ? "You sell food on NaijaPlate."
+                : role === "supplier"
+                  ? "You sell ingredients on NaijaPlate."
+                  : "You plan your meals with NaijaPlate."}
               {user.isSample && (
                 <span className="ml-2 inline-flex align-middle">
                   <SampleBadge />
@@ -459,12 +463,16 @@ function Account({ user }: { user: SessionUser }) {
             <Row icon="user">Signed in with {method}.</Row>
           </div>
           <Link
-            href={role === "vendor" ? "/vendor/shop" : "/profile"}
+            href={role === "vendor" ? "/vendor/shop" : role === "supplier" ? "/supplier" : "/profile"}
             className={cx(
               "flex min-h-12 items-center justify-between gap-3 rounded-control border border-line px-4 text-[15px] font-medium text-primary hover:border-primary hover:bg-primary-tint",
             )}
           >
-            {role === "vendor" ? "Shop name and details are in Shop details" : "Your area, budget and foods are in Settings"}
+            {role === "vendor"
+              ? "Shop name and details are in Shop details"
+              : role === "supplier"
+                ? "Your price list and business details"
+                : "Your area, budget and foods are in Settings"}
             <Icon name="arrow-right" size={18} className="shrink-0" />
           </Link>
         </Block>

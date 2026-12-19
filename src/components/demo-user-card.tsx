@@ -43,10 +43,10 @@ export function DemoUserCard({
         aria-hidden
         className={cx(
           "grid size-11 shrink-0 place-items-center rounded-full font-display text-base font-medium",
-          user.role === "vendor" ? "bg-ink text-white" : "bg-primary text-white",
+          user.role === "vendor" || user.role === "supplier" ? "bg-ink text-white" : "bg-primary text-white",
         )}
       >
-        {user.role === "vendor" ? <Icon name="store" size={22} /> : initials}
+        {user.role === "vendor" ? <Icon name="store" size={22} /> : user.role === "supplier" ? <Icon name="crate" size={22} /> : initials}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1.5">
         <span className="flex flex-wrap items-center gap-2">
