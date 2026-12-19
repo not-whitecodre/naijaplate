@@ -17,8 +17,7 @@ const config: CapacitorConfig = {
     backgroundColor: "#f5f7fb",
   },
   plugins: {
-    // The splash stays until MainActivity sees the first page appear; 6 seconds is only the safety limit if that never happens.
-    SplashScreen: { launchShowDuration: 6000, launchAutoHide: true, launchFadeOutDuration: 250, backgroundColor: "#1f4fd8", showSpinner: false, androidScaleType: "CENTER_INSIDE" },
+    // The loading screen (logo and spinner) is drawn by MainActivity.java, so there is no splash plugin.
     // MainActivity.java leaves room for the system bars itself, so the web view is never drawn under them.
     SystemBars: { insetsHandling: "disable" },
   },
