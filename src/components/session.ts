@@ -52,6 +52,7 @@ export function canVisit(user: SessionUser, path: string): boolean {
   const home = nextPathFor(user);
   if (path === home || path === "/market" || path.startsWith("/vendors/")) return true;
   if (user.role === null || user.needsOnboarding) return false;
+  if (path === "/account") return true;
   const eater = ["/plan", "/around-me", "/profile", "/vendors/"];
   const vendor = ["/vendor", "/vendor/", "/vendors/"];
   const allowed = user.role === "eater" ? eater : user.role === "vendor" ? vendor : [];
@@ -71,6 +72,11 @@ export type SessionState =
   | { kind: "error" }
   | { kind: "ready"; user: SessionUser | null };
 
+/** Tell every useSession() on the page to re-read the session (after a name or email change). */
+export function sessionChanged() {
+  window.dispatchEvent(new Event("np-session-changed"));
+}
+
 export function useSession() {
   const [state, setState] = useState<SessionState>({ kind: "loading" });
 
@@ -86,6 +92,9 @@ export function useSession() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh();
+    const again = () => void refresh();
+    window.addEventListener("np-session-changed", again);
+    return () => window.removeEventListener("np-session-changed", again);
   }, [refresh]);
 
   return { state, refresh, setState };

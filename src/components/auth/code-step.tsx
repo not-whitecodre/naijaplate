@@ -8,14 +8,19 @@ import { postJson } from "@/components/session";
   Six single-digit boxes: numeric keypad, paste fills all six, backspace
   steps back, submits on the sixth digit. Resend after 30 s.
 */
-export function CodeStep({
+export function CodeStep<T = SessionUser>({
   email,
   onVerified,
   onResend,
   onChangeEmail,
+  verifyPath = "/api/auth/email/verify",
+  changeLabel = "Use a different email",
 }: {
   email: string;
-  onVerified: (user: SessionUser) => void;
+  /** Where the code is checked: sign-in by default, or an email change. */
+  verifyPath?: string;
+  changeLabel?: string;
+  onVerified: (result: T) => void;
   onResend: () => Promise<void>;
   onChangeEmail: () => void;
 }) {
@@ -40,7 +45,7 @@ export function CodeStep({
     setBusy(true);
     setError(null);
     try {
-      onVerified(await postJson<SessionUser>("/api/auth/email/verify", { email, code }));
+      onVerified(await postJson<T>(verifyPath, { email, code }));
     } catch (err) {
       setError(err instanceof Error ? err.message : "That code didn't work. Try again.");
       setDigits(Array(6).fill(""));
@@ -144,7 +149,7 @@ export function CodeStep({
           {wait > 0 ? `Resend code in ${wait}s` : "Resend code"}
         </button>
         <button type="button" onClick={onChangeEmail} className="inline-flex min-h-11 items-center font-medium whitespace-nowrap text-primary">
-          Use a different email
+          {changeLabel}
         </button>
       </div>
       <p className="text-[13px] text-muted">No email? Check spam, or continue with Google.</p>
