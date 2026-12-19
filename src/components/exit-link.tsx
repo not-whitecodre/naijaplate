@@ -22,7 +22,7 @@ export function ExitLink() {
           localStorage.removeItem("np-last-plan");
           toast("Signed out.");
         } catch {}
-        router.push("/");
+        router.push("/signin");
         router.refresh();
       }}
       className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-muted hover:text-ink"

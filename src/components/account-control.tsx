@@ -24,7 +24,7 @@ export function useSignOut() {
       } catch {}
       toast("Signed out.");
     } finally {
-      router.push("/");
+      router.push("/signin");
       router.refresh();
     }
   }
