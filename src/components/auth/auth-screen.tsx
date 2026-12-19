@@ -142,11 +142,13 @@ function AuthCard({ mode, as, next, onDone }: { mode: Mode; as: As | null; next:
 
   return (
     <div className="flex flex-col gap-3">
-      <a href={googleHref} className={cx(COMPACT, "w-full gap-2.5 border border-line-strong bg-surface text-ink hover:border-primary")}>
+      {/* Google refuses sign-in inside an app's WebView, so the app uses the email code only. */}
+      <a href={googleHref} className={cx(COMPACT, "w-full gap-2.5 border border-line-strong bg-surface text-ink hover:border-primary app:hidden")}>
         <GoogleG />
         Continue with Google
       </a>
-      <div className="flex items-center gap-4 text-sm text-muted" aria-hidden>
+      <p className="hidden text-[15px] text-muted app:block">Sign in with your email. We&apos;ll send you a code.</p>
+      <div className="flex items-center gap-4 text-sm text-muted app:hidden" aria-hidden>
         <span className="h-px flex-1 bg-line" />
         or
         <span className="h-px flex-1 bg-line" />

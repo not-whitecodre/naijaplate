@@ -44,6 +44,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         {/* Apply the collapsed sidebar before first paint, so nothing jumps. */}
         <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("np-rail")==="1")document.documentElement.dataset.rail=""}catch(e){}` }} />
+        {/* Inside the Android app (its WebView adds NaijaPlateApp/x to the user agent): app-only CSS, before first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: `if(/NaijaPlateApp\\//.test(navigator.userAgent)){var d=document.documentElement;d.dataset.app="android";if(location.pathname==="/")d.dataset.home=""}` }} />
         <div className="flex flex-1 flex-col">{children}</div>
         <RegisterServiceWorker />
         <Toaster />

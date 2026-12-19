@@ -2,6 +2,8 @@
 
 /* The sidebar's collapsed "rail" (set on <html> before paint, from localStorage). */
 @custom-variant rail (html[data-rail] &);
+@custom-variant app (html[data-app] &);
+@custom-variant web (html:not([data-app]) &);
 
 /* No text wraps inside a button anywhere. Multi-line tiles opt back in with whitespace-normal. */
 @layer base {
@@ -129,10 +131,32 @@ body:has([data-tabbar]) {
   --tabbar: calc(4rem + 1px + env(safe-area-inset-bottom));
   padding-bottom: var(--tabbar);
 }
+@media (max-width: 63.99rem) {
+  html[data-app] body:has([data-tabbar]) {
+    --tabbar: calc(3.5rem + 1px + env(safe-area-inset-bottom));
+  }
+}
+/* The app never shows the marketing home: hidden until AppHome sends people on. */
+html[data-app][data-home] body {
+  visibility: hidden;
+}
 @media (min-width: 64rem) {
   body:has([data-tabbar]) {
     --tabbar: 0px;
   }
+}
+
+/* Inside the Android app: feel like an app, not a web page. Text stays selectable. */
+html[data-app] {
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-app] :is(button, a, nav, [role="tab"], [role="menuitem"], summary, label:has(> input[type="checkbox"])) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+html[data-app] :is(button, a, input, select, textarea, summary, [role="button"]) {
+  touch-action: manipulation;
 }
 
 /* Marketing illustrations: gentle loops, off under reduced motion (see the kill switch above). */

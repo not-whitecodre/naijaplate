@@ -34,6 +34,16 @@ export const VENDOR_NAV: NavItem[] = [
   { href: "/vendor/shop", label: "Shop details", short: "Shop", icon: "store" },
 ];
 
+// Inside the Android app the tab bar replaces the phone header's account menu, so Account takes the last tab.
+const ACCOUNT_TAB: NavItem = { href: "/account", label: "Account", icon: "user" };
+const EATER_APP_NAV: NavItem[] = [
+  { ...EATER_NAV[0], short: "Plan" },
+  EATER_NAV[1],
+  EATER_NAV[2],
+  ACCOUNT_TAB,
+];
+const VENDOR_APP_NAV: NavItem[] = [VENDOR_NAV[0], VENDOR_NAV[1], VENDOR_NAV[3], ACCOUNT_TAB];
+
 const isActive = (item: NavItem, path: string) => (item.match ? item.match(path) : path === item.href || path.startsWith(`${item.href}/`));
 
 /** "Install app" when the browser offers it (Android/desktop Chrome, Edge). */
@@ -62,7 +72,7 @@ function InstallButton() {
         await evt.userChoice.catch(() => undefined);
         setEvt(null);
       }}
-      className="group relative flex min-h-11 items-center gap-3 rounded-control px-3 text-[15px] font-medium text-primary hover:bg-primary-tint rail:justify-center rail:px-0"
+      className="group relative flex min-h-11 items-center gap-3 rounded-control px-3 text-[15px] font-medium text-primary hover:bg-primary-tint rail:justify-center rail:px-0 app:hidden"
     >
       <Icon name="download" className="shrink-0" />
       <RailLabel>Install app</RailLabel>
@@ -171,7 +181,38 @@ function Sidebar({ nav, role }: { nav: NavItem[]; role?: Role }) {
   );
 }
 
-function TabBar({ nav }: { nav: NavItem[] }) {
+function TabList({ nav, path, app }: { nav: NavItem[]; path: string; app?: boolean }) {
+  return (
+    <ul
+      className={cx("mx-auto max-w-xl", app ? "hidden app:grid" : "grid app:hidden")}
+      style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }}
+    >
+      {nav.map((item) => {
+        const active = isActive(item, path);
+        return (
+          <li key={item.href}>
+            <Link
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={cx(
+                "flex flex-col items-center justify-center gap-1 px-1 text-[12px] font-medium",
+                app ? "min-h-14 gap-0.5" : "min-h-16",
+                active ? "text-primary" : "text-muted",
+              )}
+            >
+              <span className={cx("grid h-7 w-12 place-items-center rounded-full", active && "bg-primary-tint")}>
+                <Icon name={item.icon} size={20} />
+              </span>
+              <span className="truncate">{item.short ?? item.label}</span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function TabBar({ nav, appNav }: { nav: NavItem[]; appNav: NavItem[] }) {
   const path = usePathname();
   if (nav.length === 0) return null;
   return (
@@ -181,28 +222,8 @@ function TabBar({ nav }: { nav: NavItem[] }) {
       style={{ viewTransitionName: "app-tabbar" }}
       className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     >
-      <ul className="mx-auto grid max-w-xl" style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }}>
-        {nav.map((item) => {
-          const active = isActive(item, path);
-          return (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={cx(
-                  "flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[12px] font-medium",
-                  active ? "text-primary" : "text-muted",
-                )}
-              >
-                <span className={cx("grid h-7 w-12 place-items-center rounded-full", active && "bg-primary-tint")}>
-                  <Icon name={item.icon} size={20} />
-                </span>
-                <span className="truncate">{item.short ?? item.label}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      <TabList nav={nav} path={path} />
+      <TabList nav={appNav} path={path} app />
     </nav>
   );
 }
@@ -242,7 +263,9 @@ export function AppShell({
                   Sign in
                 </Link>
               ) : (
-                <AccountMenu />
+                <span className="app:hidden">
+                  <AccountMenu />
+                </span>
               )
             }
           />
@@ -252,7 +275,7 @@ export function AppShell({
         </main>
         <QuietFooter sample={state.kind === "ready" && !!state.user?.isSample} className={WIDTHS[width]} />
       </div>
-      <TabBar nav={nav} />
+      <TabBar nav={nav} appNav={r === "eater" ? EATER_APP_NAV : r === "vendor" ? VENDOR_APP_NAV : []} />
     </div>
   );
 }
