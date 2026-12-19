@@ -109,3 +109,14 @@ Planning only, 2026-12-17 evening and 2026-12-18 morning. Claude Code with web s
 - Gemini: one OpenAI-compatible client now serves OpenRouter and Gemini. First real run failed: Gemini 3 models need a hidden "thought signature" sent back with each tool call, and my client dropped it. Fixed and tested. Second finding: Gemini Flash-Lite saved plans over the budget (₦2,000 of ₦1,500) with a thin excuse. The gate now sends an over-budget plan back twice before it accepts an honest "missing" note, for every model. Then the same eater's plans came in at ₦1,250 and ₦1,450, within budget, and less balanced than Claude's, with the gaps stated.
 - What I fixed or decided myself afterwards: I chose the Flash-Lite model after reading my AI Studio limits (the bigger models allow about 20 requests a day on the free tier); I set it as a backup, not the main model; I set the keys in Vercel.
 - Result: accepted.
+
+## Entry 11, Saturday 19 Dec, morning (Session A directing Session B)
+
+- Agent or tool: Claude Code, Claude Sonnet 5.5 (Session A) and Claude Opus 5.5 (Session B). In-app: anthropic/claude-haiku-5.5 (Gemini 3.5 Flash-Lite as backup). The supplier part and the Android app use no model.
+- What I asked: more onboarding choices with a "custom" option where it fits; an account page with a profile photo and email change; the "Ask about today's plan" box moved into a header button and sheet; an Android app; and a small, safe supplier part.
+- What I directed or decided myself: I chose the Capacitor route for the Android app over a web-only wrapper, because I know it and wanted to control permissions; I chose "small and safe" for suppliers (a price list and a short enquiry that the supplier answers with one tap, no orders or payments) after the agent recommended skipping suppliers and I wanted it as long as it stayed honest; I asked for a loading spinner, Google sign-in inside the app, and a vertically centred sign-in page after trying the app on my own phone.
+- What the agents produced: migrations 0005 to 0008, the account and photo routes, the suppliers backend and screens, a Capacitor project with a native loading screen and a signed release build, and a way to sign in with Google through the phone's browser and return to the app.
+- How I tested or checked it: I installed the app on my phone over USB and looked at the screens; each push was built first in a clean copy; the supplier routes were checked live with sample accounts (reads, a blocked write, a rejected short note) without changing sample data.
+- What failed or surprised me: the app's status bar covered the header on Android 16; the app was killed by the phone whenever I left it to read my email code, so sign-in now remembers its step; Google refuses to sign in inside an embedded web view.
+- What I fixed or decided myself afterwards: I noticed the public pages did not mention suppliers at all and asked for them to be updated.
+- Result: accepted with changes.

@@ -10,6 +10,7 @@ Live: https://naijaplate.vercel.app
 
 - **Vendors** (canteens, street kitchens, grill stands, fruit stalls) sign in with Google or an email code and set up a shop in a few short steps: a business name, the shop's spot on a map (use my location, or search and drag a pin; nearby landmarks are suggested and the area is worked out from the pin), opening days and hours, and the menu. The menu is a listing: a card per dish with a photo, price, portion, a short description and ingredients. They can also paste a list in plain words (English or Pidgin). An AI agent reads it back ("I understood: Jollof rice, ₦1,000...") and asks a Yes or No question when a dish could hide a food someone avoids (for example fish in egusi soup). Nothing is saved until the vendor confirms. After that they answer one-tap questions such as "Do you still have jollof rice today?", mark a dish sold out, and edit prices, dishes, photos and shop details.
 - **Eaters** sign in once and tell the app their area, daily budget, meals and foods they avoid. A second AI agent plans their day from open vendors near them (and simple home cooking), within budget, and explains every meal in plain words. If the budget cannot buy a balanced day, it says what is missing and what a little more money would fix.
+- **Suppliers** (market sellers of rice, tomatoes, pepper, oil and similar) sign up in one page: a business name, an area, and a price list with an in-stock switch for each item. Vendors open "Suppliers near you" (nearest first, search by ingredient), read a supplier's price list and send a short enquiry; the supplier answers with one tap: Seen, Can supply or Can't supply. There are no orders, payments, delivery, chat or phone numbers, and no AI model on this part. Prices are the supplier's own; NaijaPlate does not check them.
 - **When something changes** (a vendor sells out, removes a dish or changes a price), the agent re-plans only the affected meal and says why.
 - **Questions**: the eater can ask "why no fruit?" or "swap the fish". Answers come from the saved plan. Swaps go through the same checks as a normal plan.
 - **The public market** (no sign-in) shows open vendors with photos, dishes, prices, descriptions, ingredients and a map, so people can look before they join.
@@ -40,7 +41,7 @@ npm run dev
 npm test && npm run lint
 ```
 
-Database: run `supabase/migrations/*.sql` in order (0001 to 0005), then `supabase/seed.sql` (sample data), in the Supabase SQL editor. Photos need a public Supabase Storage bucket (name in `SUPABASE_STORAGE_BUCKET`, default `naijaplate-images`). Optional: `npx tsx --env-file=.env.local scripts/upload-dish-images.mts <folder>` sets catalogue dish photos from files named by dish id.
+Database: run `supabase/migrations/*.sql` in order (0001 to 0008), then `supabase/seed.sql` (sample data), in the Supabase SQL editor. Photos need a public Supabase Storage bucket (name in `SUPABASE_STORAGE_BUCKET`, default `naijaplate-images`). Optional: `npx tsx --env-file=.env.local scripts/upload-dish-images.mts <folder>` sets catalogue dish photos from files named by dish id.
 
 Settings (names only, see `.env.example`): `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_PUBLISHABLE_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `MODEL_PROVIDER`, `MODEL_FALLBACK_PROVIDER`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `SUPABASE_STORAGE_BUCKET`. Google sign-in is switched on in Supabase Auth. Email-code sign-in sends a 6-digit code through custom SMTP set up in Supabase (Authentication, Emails), with the code length set to 6.
 
@@ -53,12 +54,15 @@ Two AI tools were involved, and they are separate:
 
 The full record of what I asked, what the agents produced, how I checked it, what failed and what I decided or fixed myself is in [`AGENT-LOG.md`](./AGENT-LOG.md). Planning documents were also written with Claude Code before the event (entry 0 in the log).
 
-Checks: 45 unit tests run against a fake model (including the facts gate, which was mutation-checked); the agents were also run against the real model on the planning pack's test inputs, and the results are in the log, including the failures.
+Android app: `mobile/` is a small Capacitor shell that loads the live site (one codebase, always current), with only internet, location and camera permissions, a native loading screen, an offline screen, and Google sign-in handed through the phone's browser. Build steps and what differs from the web are in `mobile/README.md`. The signed APK is served at `/naijaplate.apk`; the signing key is kept out of the repo.
+
+Checks: 56 unit tests run against a fake model (including the facts gate, which was mutation-checked); the agents were also run against the real model on the planning pack's test inputs, and the results are in the log, including the failures.
 
 ## Known limits
 
 - Meal windows (breakfast 06:00 to 11:00, lunch 11:00 to 16:00, dinner 16:00 to 22:00) are an assumption.
 - Food groups, not calories or nutrients.
+- The supplier part is small on purpose: it is an enquiry board, not a marketplace. Sample suppliers' prices are illustrative.
 - Ilorin only. Walking time between the six areas is approximate, and a shop's area is the nearest of six area centres to its pin.
 - Prices on the sample vendors are illustrative. Real vendors set their own, and the app asks them to confirm when a price is old.
 - A dish's avoid-tags (fish, egg, meat, milk, groundnut) are suggested by the agent and confirmed by the vendor, so an allergy still needs a word with the vendor. The app says so on dish pages.
