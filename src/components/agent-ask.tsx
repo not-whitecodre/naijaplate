@@ -164,7 +164,7 @@ export function AgentAsk({
     <div aria-live="polite" className="flex flex-col gap-3 empty:hidden">
       {(pending || latest) && (
         <p className="text-sm text-muted">
-          You asked: <span className="font-medium text-ink">{pending ?? latest?.q}</span>
+          You said: <span className="font-medium text-ink">{pending ?? latest?.q}</span>
         </p>
       )}
       {pending && (
@@ -209,7 +209,7 @@ export function AgentAsk({
               {earlier.map((p, i) => (
                 <li key={`${i}-${p.q}`} className="flex flex-col gap-2">
                   <p className="text-sm text-muted">
-                    You asked: <span className="font-medium text-ink">{p.q}</span>
+                    You said: <span className="font-medium text-ink">{p.q}</span>
                   </p>
                   <AgentNote compact>{p.a}</AgentNote>
                 </li>
@@ -275,7 +275,7 @@ export function AgentAsk({
             {[...earlier].reverse().map((p, i) => (
               <li key={`${i}-${p.q}`} className="flex flex-col gap-2">
                 <p className="text-sm text-muted">
-                  You asked: <span className="font-medium text-ink">{p.q}</span>
+                  You said: <span className="font-medium text-ink">{p.q}</span>
                 </p>
                 <AgentNote compact>{p.a}</AgentNote>
               </li>
