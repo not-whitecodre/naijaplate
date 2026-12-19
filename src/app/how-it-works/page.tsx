@@ -125,7 +125,7 @@ const VENDOR = [
   },
   {
     title: "Type the menu",
-    text: "Each dish and its price, the way you would say it. English or Pidgin is fine.",
+    text: "Each dish and its price, the way you would say it. English or Pidgin is fine. Or photograph the menu board and the agent types it out for you to check.",
     screen: (
       <>
         <Title>Type your menu the way you&apos;d say it</Title>
@@ -153,7 +153,7 @@ const VENDOR = [
   },
   {
     title: "Keep it true with a tap",
-    text: "Quick questions during the day, a sold-out switch for each dish, and a dashboard with a public shop page.",
+    text: "Quick questions during the day, a sold-out switch for each dish, a short daily summary of how many eaters' plans use your food, and a public shop page.",
     screen: (
       <>
         <Title>Do you still have jollof rice today?</Title>

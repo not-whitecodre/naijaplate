@@ -16,7 +16,7 @@ export const metadata: Metadata = shareMeta("/for-vendors", {
 
 const STEPS: { icon: IconName; title: string; text: string }[] = [
   { icon: "store", title: "Tell us about your stall", text: "Your business name, your area, a landmark people know, the days you open and your hours. One question per screen." },
-  { icon: "pencil", title: "Type your menu", text: "Each dish and its price, the way you would say it to a customer. English or Pidgin." },
+  { icon: "pencil", title: "Type your menu", text: "Each dish and its price, the way you would say it to a customer. English or Pidgin. Or photograph your menu board and the agent types it out." },
   { icon: "check", title: "Tap Yes when it reads it back", text: "Fix a name or a price, remove a line, then confirm. Nothing is saved before that." },
   { icon: "chat", title: "Answer quick questions", text: "During the day the agent asks things like “Do you still have jollof today?”. Yes or No." },
 ];
@@ -97,8 +97,8 @@ export default function ForVendorsPage() {
             <SectionHead n="04" label="Your dashboard" dark title={<span id="shop-h">Everything about your shop in one place</span>} />
           </div>
           {[
-            { icon: "grid" as IconName, t: "Today at a glance", d: "Dishes available, sold out, questions waiting, and how many plans use your food today." },
-            { icon: "list" as IconName, t: "Your menu", d: "Change a price, add new dishes with the menu reader, or take one off." },
+            { icon: "grid" as IconName, t: "Today at a glance", d: "A short daily summary from the agent: how many eaters' plans use your food, your top dish, and what to fix, like dishes with no photo." },
+            { icon: "list" as IconName, t: "Your menu", d: "Change a price, add new dishes with the menu reader, or take one off. Tap “Write it for me” for a dish description you can edit." },
             { icon: "share" as IconName, t: "Your shop page", d: "A public page with your menu and prices. Share the link with customers." },
             { icon: "crate" as IconName, t: "Suppliers near you", d: "Ingredient sellers' price lists, nearest first. Send a short enquiry and see their answer." },
           ].map((x) => (
@@ -113,7 +113,7 @@ export default function ForVendorsPage() {
         </section>
 
         <p className="text-[15px] text-muted">
-          You need a phone with a web browser. NaijaPlate is free to use. Vendors on the site today are sample data, made up for this demo.
+          The agent suggests; you confirm. Menu photos are read by the AI model and not stored. You need a phone with a web browser. NaijaPlate is free to use. Vendors on the site today are sample data, made up for this demo.
         </p>
 
         <CtaBand title="List your stall" text="Sign in with Google and the vendor agent walks you through it, one question at a time." />

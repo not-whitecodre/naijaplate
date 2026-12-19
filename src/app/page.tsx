@@ -268,7 +268,8 @@ export default function HomePage() {
             <SectionHead n="04" label="For vendors" title={<span id="vendors-h">Put your stall in front of people nearby</span>} />
             <ul data-stagger className="flex flex-col gap-6">
               <Bullet icon="pencil" title="Type your menu the way you say it">
-                &ldquo;Jollof 1000, beans 700, dodo 400.&rdquo; English or Pidgin. The agent reads it back and nothing is saved until you say Yes.
+                &ldquo;Jollof 1000, beans 700, dodo 400.&rdquo; English or Pidgin, or a photo of your menu board. The agent reads it back and nothing is saved
+                until you say Yes.
               </Bullet>
               <Bullet icon="check" title="One tap when something sells out">
                 Switch a dish off and the plans that used it change by themselves. It comes back on tomorrow.

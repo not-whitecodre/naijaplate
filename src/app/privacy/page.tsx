@@ -57,6 +57,10 @@ export default function PrivacyPage() {
         <p>
           What you type into &ldquo;Ask about today&apos;s plan&rdquo; is sent to the model as written, so don&apos;t put your name or contact details in it.
         </p>
+        <p>
+          If a vendor uses &ldquo;Read from a photo&rdquo;, the menu photo is sent to the AI model to be read and is not stored. &ldquo;Write it for me&rdquo; sends
+          only the dish name, ingredients and portion.
+        </p>
       </section>
 
       <section>
