@@ -1,6 +1,8 @@
 # NaijaPlate
 
-An AI-driven food network that helps everyday Nigerians eat balanced meals on a budget.
+A tool for small food vendors in Ilorin, with an AI food network on top. Vendors set up a menu by typing or photo and an AI agent helps them run it; a second agent plans everyday Nigerians' balanced, on-budget meals from the vendors that are open nearby, so the vendors get the customers.
+
+Built for the Build track (tools for small businesses and builders).
 
 Built at the Kwara AI Summit 2.0 AI Hackathon, Ilorin Innovation Hub, 18 to 19 December 2026.
 
