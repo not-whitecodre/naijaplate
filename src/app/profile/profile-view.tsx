@@ -217,7 +217,7 @@ function Editor({
       }}
     >
       <Section title="Where you eat" help="Used to find vendors near you.">
-        <AreaPicker areas={areas} value={areaId} onChange={edited(setAreaId)} />
+        <AreaPicker areas={areas} value={areaId} onChange={edited(setAreaId)} onPlace={edited(setLandmark)} />
         <LandmarkField value={landmark} onChange={edited(setLandmark)} />
       </Section>
       <Section title="Daily budget" help="In naira. The plan stays within it.">

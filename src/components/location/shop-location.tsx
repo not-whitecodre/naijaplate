@@ -61,7 +61,20 @@ function GEO_ERROR(code: number) {
     : "We couldn't get your location just now. Find your shop on the map instead.";
 }
 
-function Search({ onPick }: { onPick: (p: Place) => void }) {
+/** Search named places in Ilorin (OpenStreetMap, signed in). Shared with the area picker's "not listed" path. */
+export function PlaceSearch({
+  onPick,
+  placeholder = "Search a street, market or school",
+  failedText = "Search isn't working right now. Move the pin on the map instead.",
+  emptyText = "No places found. Try another name, or move the pin.",
+  autoFocus,
+}: {
+  onPick: (p: Place) => void;
+  placeholder?: string;
+  failedText?: string;
+  emptyText?: string;
+  autoFocus?: boolean;
+}) {
   const [q, setQ] = useState("");
   const [results, setResults] = useState<Place[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -106,19 +119,17 @@ function Search({ onPick }: { onPick: (p: Place) => void }) {
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search a street, market or school"
+          placeholder={placeholder}
+          autoFocus={autoFocus}
+          autoComplete="off"
           className="h-12 w-full rounded-control border border-line-strong bg-surface pr-3 pl-10 text-base placeholder:text-muted/70 focus:border-primary focus:outline-none"
         />
       </label>
       {failed && (
-        <p className="text-sm text-muted">
-          Search isn&apos;t working right now. Move the pin on the map instead.
-        </p>
+        <p className="text-sm text-muted">{failedText}</p>
       )}
       {results && results.length === 0 && (
-        <p className="text-sm text-muted">
-          No places found. Try another name, or move the pin.
-        </p>
+        <p className="text-sm text-muted">{emptyText}</p>
       )}
       {results && results.length > 0 && (
         <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-control border border-line bg-surface">
@@ -332,7 +343,7 @@ export function ShopLocation({
               {geoError}
             </p>
           )}
-          <Search onPick={(p) => move(p.lat, p.lng)} />
+          <PlaceSearch onPick={(p) => move(p.lat, p.lng)} />
           <div className="h-[240px] overflow-hidden rounded-card border border-line sm:h-80">
             <PinMap
               lat={pin?.lat ?? null}

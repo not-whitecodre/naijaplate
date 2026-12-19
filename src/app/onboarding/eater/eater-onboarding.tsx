@@ -171,7 +171,7 @@ function Flow({ user }: { user: SessionUser }) {
               action={<Button variant="secondary" icon="refresh" onClick={() => void loadAreas()}>Try again</Button>}
             />
           )}
-          {areas.kind === "ready" && <AreaPicker areas={areas.list} value={areaId} onChange={setAreaId} />}
+          {areas.kind === "ready" && <AreaPicker areas={areas.list} value={areaId} onChange={setAreaId} onPlace={setLandmark} />}
           <LandmarkField value={landmark} onChange={setLandmark} />
         </div>
       )}

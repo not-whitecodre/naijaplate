@@ -10,6 +10,8 @@ import { AVOID_TAGS, type Area, type AvoidTag, type EaterOnboarding, type MealSl
 import { AVOID_SHORT, AvoidWord } from "@/lib/avoid";
 import { ChipInput } from "@/components/menu-builder/chip-input";
 import { useId, useMemo, useState } from "react";
+import { PlaceSearch } from "@/components/location/shop-location";
+import { readJson } from "@/components/session";
 import { cx } from "@/components/cx";
 import { SLOTS } from "@/components/plan";
 import { ChoiceButton, ChoiceGrid } from "@/components/ui/choice-button";
@@ -64,14 +66,53 @@ export function AreaPicker({
   value,
   onChange,
   counts,
+  onPlace,
+  collapse = true,
 }: {
+  /** false where picking moves on at once (setup), so the list stays open on the way back. */
+  collapse?: boolean;
   areas: Area[];
   value: string | null;
   onChange: (id: string) => void;
   counts?: Record<string, number>;
+  /** "My place isn't listed": called with the place name, to prefill the landmark field. */
+  onPlace?: (name: string) => void;
 }) {
   const id = useId();
   const [q, setQ] = useState("");
+  const [open, setOpen] = useState(!value || !collapse);
+  const [custom, setCustom] = useState(false);
+  const [near, setNear] = useState<string | null>(null);
+  const [lookup, setLookup] = useState<{ kind: "idle" } | { kind: "busy"; name: string } | { kind: "error"; text: string }>({ kind: "idle" });
+
+  function pick(areaId: string) {
+    setNear(null);
+    setOpen(!collapse);
+    setCustom(false);
+    setQ("");
+    onChange(areaId);
+  }
+
+  // Only the nearest area comes back; the point itself is not stored anywhere.
+  async function fromPlace(p: { name: string; lat: number; lng: number }) {
+    setLookup({ kind: "busy", name: p.name });
+    try {
+      const a = await fetch(`/api/places/area?lat=${p.lat}&lng=${p.lng}`).then((r) => readJson<Area>(r));
+      setLookup({ kind: "idle" });
+      pick(a.areaId);
+      setNear(p.name);
+      onPlace?.(p.name);
+    } catch (err) {
+      const status = (err as { status?: number }).status;
+      setLookup({
+        kind: "error",
+        text:
+          err instanceof Error && status && status < 500
+            ? err.message
+            : "We couldn't look that place up just now. Choose the closest area from the list.",
+      });
+    }
+  }
   const sorted = useMemo(() => [...areas].sort((a, b) => a.name.localeCompare(b.name)), [areas]);
   const popular = useMemo(
     () => POPULAR.map((n) => areas.find((a) => fold(a.name) === fold(n))).filter((a): a is Area => !!a),
@@ -92,17 +133,66 @@ export function AreaPicker({
     );
   };
 
+  // Chosen: one quiet row, so the rest of the form stays close.
+  if (chosen && !open && !few) {
+    return (
+      <div className="flex min-h-14 items-center gap-3 rounded-control border border-primary bg-primary-tint px-4 py-2" aria-live="polite">
+        <Icon name="check" size={18} className="shrink-0 text-primary" />
+        <p className="min-w-0 flex-1 text-[15px] leading-snug">
+          <span className="font-medium text-primary">{chosen.name}</span>
+          {near && <span className="block truncate text-[13px] text-muted">From “{near}”</span>}
+        </p>
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="-mr-2 inline-flex h-11 shrink-0 items-center rounded-control px-3 text-sm font-medium text-primary hover:bg-surface"
+        >
+          Change
+        </button>
+      </div>
+    );
+  }
+
+  if (custom) {
+    return (
+      <div className="flex flex-col gap-3">
+        <p className="text-[15px] text-muted">Search for a street, school or market near you. We only use it to find the nearest area.</p>
+        <PlaceSearch
+          autoFocus
+          onPick={(p) => void fromPlace(p)}
+          placeholder="Search a place in Ilorin"
+          failedText="Search isn't working right now. Choose the closest area from the list."
+          emptyText="No places found. Try another name, or choose the closest area."
+        />
+        {lookup.kind === "busy" && (
+          <p role="status" className="text-sm text-muted">
+            Finding the area for {lookup.name}…
+          </p>
+        )}
+        {lookup.kind === "error" && (
+          <p role="alert" className="flex items-start gap-2 rounded-control bg-warn-tint px-4 py-3 text-sm font-medium text-warn">
+            <Icon name="info" size={18} className="mt-px shrink-0" />
+            {lookup.text}
+          </p>
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            setCustom(false);
+            setLookup({ kind: "idle" });
+          }}
+          className="-ml-2 inline-flex h-11 items-center gap-1.5 self-start rounded-control px-2 text-sm font-medium text-primary hover:bg-primary-tint"
+        >
+          <Icon name="arrow-left" size={16} />
+          Back to the list
+        </button>
+      </div>
+    );
+  }
+
   return (
     <fieldset className="flex flex-col gap-4">
       <legend className="sr-only">Area</legend>
-      {chosen && !few && (
-        <p className="flex items-center gap-2 text-[15px]" aria-live="polite">
-          <Icon name="check" size={16} className="text-primary" />
-          <span>
-            Your area: <span className="font-medium">{chosen.name}</span>
-          </span>
-        </p>
-      )}
       {!few && (
         <div className="relative">
           <label htmlFor={id} className="sr-only">
@@ -133,7 +223,7 @@ export function AreaPicker({
                   key={a.areaId}
                   type="button"
                   aria-pressed={on}
-                  onClick={() => onChange(a.areaId)}
+                  onClick={() => pick(a.areaId)}
                   className={cx(
                     "inline-flex h-11 items-center gap-1.5 rounded-full border px-4 text-[15px] font-medium transition-colors lg:h-10",
                     on ? "border-primary bg-primary-tint text-primary ring-1 ring-primary" : "border-line bg-surface text-ink hover:border-primary",
@@ -168,7 +258,7 @@ export function AreaPicker({
                   <button
                     type="button"
                     aria-pressed={on}
-                    onClick={() => onChange(a.areaId)}
+                    onClick={() => pick(a.areaId)}
                     className={cx(
                       "flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left text-[15px] transition-colors",
                       on ? "bg-primary-tint font-medium text-primary" : "text-ink hover:bg-canvas",
@@ -182,6 +272,24 @@ export function AreaPicker({
               );
             })}
           </ul>
+        )}
+      </div>
+      <div className="flex flex-wrap items-center gap-x-4">
+        <button
+          type="button"
+          onClick={() => setCustom(true)}
+          className="-ml-2 inline-flex h-11 items-center rounded-control px-2 text-sm font-medium text-primary hover:bg-primary-tint"
+        >
+          My place isn&apos;t listed
+        </button>
+        {chosen && !few && collapse && (
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            className="inline-flex h-11 items-center rounded-control px-2 text-sm font-medium text-muted hover:text-ink"
+          >
+            Keep {chosen.name}
+          </button>
         )}
       </div>
     </fieldset>

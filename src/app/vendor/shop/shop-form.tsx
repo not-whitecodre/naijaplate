@@ -281,6 +281,7 @@ function Form({
                 areas={areas}
                 value={areaId}
                 onChange={edit(setAreaId)}
+                onPlace={edit(setLandmark)}
               />
               <LandmarkField vendor value={landmark} onChange={edit(setLandmark)} />
             </div>

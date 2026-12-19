@@ -360,6 +360,8 @@ function Flow({ user }: { user: SessionUser }) {
               setAreaId(id);
               go("landmark");
             }}
+            onPlace={setLandmark}
+            collapse={false}
           />
         </Ask>
       );
