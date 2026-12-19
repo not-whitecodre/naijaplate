@@ -7,6 +7,7 @@ import { Icon } from "@/components/icons";
 import { RequireSession } from "@/components/require-session";
 import { isReadyVendor, readJson } from "@/components/session";
 import { MyEnquiries } from "@/components/supplier/vendor-parts";
+import { markEnquiriesSeen } from "@/components/supplier/answer-dot";
 import { SampleDataTag } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { StateNotice } from "@/components/ui/notice";
@@ -75,6 +76,9 @@ function Suppliers() {
       ctl.abort();
     };
   }, [q, tries]);
+
+  // Opening Suppliers clears the "new answer" dot.
+  useEffect(() => markEnquiriesSeen(), []);
 
   useEffect(() => {
     fetch("/api/vendor/enquiries", { cache: "no-store" })

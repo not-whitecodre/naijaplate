@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import type { SessionUser, SupplierProfile } from "@/lib/contract";
+import type { SupplierProfile } from "@/lib/contract";
 import { AppShell } from "@/components/app-shell";
 import { Icon } from "@/components/icons";
 import { RequireSession } from "@/components/require-session";
@@ -16,7 +16,8 @@ import { StateNotice } from "@/components/ui/notice";
 import { Price } from "@/components/ui/price";
 import { ListSkeleton, PageSkeleton } from "@/components/ui/skeleton";
 
-function Detail({ id, user }: { id: string; user: SessionUser }) {
+// Sample vendors may send enquiries too, so judges can try the whole loop.
+function Detail({ id }: { id: string }) {
   const [load, setLoad] = useState<{ kind: "loading" } | { kind: "missing" } | { kind: "error" } | { kind: "ready"; s: SupplierProfile }>({
     kind: "loading",
   });
@@ -80,7 +81,6 @@ function Detail({ id, user }: { id: string; user: SessionUser }) {
   }
 
   const s = load.s;
-  const locked = user.isSample; // sample vendors get 403 on send
   const askButton = (item: { itemId: string; name: string } | null, compact?: boolean) => {
     const key = item?.itemId ?? "general";
     const done = sent.includes(key);
@@ -88,7 +88,6 @@ function Detail({ id, user }: { id: string; user: SessionUser }) {
       <Button
         variant={compact ? "secondary" : "primary"}
         icon={done ? "check" : "chat"}
-        disabled={locked}
         onClick={() => setAsk({ item })}
         className={compact ? "h-11 shrink-0 px-3 text-sm lg:h-10" : undefined}
         aria-label={item ? `Ask about ${item.name}` : undefined}
@@ -113,17 +112,10 @@ function Detail({ id, user }: { id: string; user: SessionUser }) {
         {s.description && <p className="text-[15px] text-muted">{s.description}</p>}
       </header>
 
-      {locked ? (
-        <p className="flex items-start gap-2 rounded-control bg-warn-tint px-4 py-3 text-sm font-medium text-warn">
-          <Icon name="info" size={18} className="mt-px shrink-0" />
-          Sample accounts can&apos;t send enquiries.
-        </p>
-      ) : (
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-          {askButton(null)}
-          <p className="text-[13px] text-muted">A short note. They answer Can supply or Can&apos;t supply.</p>
-        </div>
-      )}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+        {askButton(null)}
+        <p className="text-[13px] text-muted">A short note. They answer Can supply or Can&apos;t supply.</p>
+      </div>
 
       <section aria-labelledby="list-h" className="flex flex-col gap-3">
         <h2 id="list-h" className="text-xl font-medium">
@@ -146,7 +138,7 @@ function Detail({ id, user }: { id: string; user: SessionUser }) {
                     {i.inStock ? "In stock" : "Out of stock"} · updated {timeAgo(i.updatedAt)}
                   </p>
                 </div>
-                {!locked && askButton({ itemId: i.itemId, name: i.name }, true)}
+                {askButton({ itemId: i.itemId, name: i.name }, true)}
               </li>
             ))}
           </ul>
@@ -181,7 +173,7 @@ function Frame() {
         </PageSkeleton>
       }
     >
-      {(user) => <Detail id={id} user={user} />}
+      {() => <Detail id={id} />}
     </RequireSession>
   );
 }

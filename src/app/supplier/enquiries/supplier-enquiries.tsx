@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Enquiry, EnquiryStatus, SessionUser } from "@/lib/contract";
-import { Icon } from "@/components/icons";
+import type { Enquiry, EnquiryStatus } from "@/lib/contract";
 import { RequireSession } from "@/components/require-session";
 import { isReadySupplier, readJson, sendJson } from "@/components/session";
 import { StatusPill, timeAgo } from "@/components/supplier/parts";
@@ -95,7 +94,7 @@ function Card({ e, locked, onChange }: { e: Enquiry; locked: boolean; onChange: 
   );
 }
 
-function List({ user }: { user: SessionUser }) {
+function List() {
   const [load, setLoad] = useState<{ kind: "loading" } | { kind: "error" } | { kind: "ready"; list: Enquiry[] }>({ kind: "loading" });
 
   async function fetchList() {
@@ -148,12 +147,6 @@ function List({ user }: { user: SessionUser }) {
   return (
     <div className="flex flex-col gap-6">
       {header}
-      {user.isSample && (
-        <p className="flex items-start gap-2 rounded-control bg-warn-tint px-4 py-3 text-sm font-medium text-warn">
-          <Icon name="info" size={18} className="mt-px shrink-0" />
-          Sample accounts can&apos;t be changed.
-        </p>
-      )}
       {list.length === 0 ? (
         <StateNotice tone="neutral" icon="chat" title="No enquiries yet">
           When a vendor asks about your items, it shows up here.
@@ -161,7 +154,7 @@ function List({ user }: { user: SessionUser }) {
       ) : (
         <ul className="np-stagger flex flex-col gap-3">
           {list.map((e) => (
-            <Card key={e.enquiryId} e={e} locked={user.isSample} onChange={replace} />
+            <Card key={e.enquiryId} e={e} locked={false} onChange={replace} />
           ))}
         </ul>
       )}
@@ -172,7 +165,7 @@ function List({ user }: { user: SessionUser }) {
 export function SupplierEnquiries() {
   return (
     <RequireSession allow={isReadySupplier} fallback={<EnquiriesSkeleton />}>
-      {(user) => <List user={user} />}
+      {() => <List />}
     </RequireSession>
   );
 }

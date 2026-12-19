@@ -1,5 +1,6 @@
 "use client";
 
+import { useSupplierAnswerDot } from "@/components/supplier/answer-dot";
 import { toast } from "@/components/toast";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -83,6 +84,7 @@ function ShareCard({ vendorId, name }: { vendorId: string; name: string }) {
 type Load = { kind: "loading" } | { kind: "error" } | { kind: "ready"; o: VendorOverview };
 
 function Overview({ user }: { user: SessionUser }) {
+  const answerDot = useSupplierAnswerDot(true);
   const [load, setLoad] = useState<Load>({ kind: "loading" });
 
   const fetchAll = useCallback(async () => {
@@ -166,11 +168,15 @@ function Overview({ user }: { user: SessionUser }) {
               href="/vendor/suppliers"
               className="flex items-center gap-3 rounded-card border border-line bg-surface p-4 hover:border-primary"
             >
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ok-tint text-ok">
+              <span className="relative grid size-10 shrink-0 place-items-center rounded-full bg-ok-tint text-ok">
                 <Icon name="crate" size={19} />
+                {answerDot && <span aria-hidden className="absolute -top-0.5 -right-0.5 size-3 rounded-full border-2 border-surface bg-ok" />}
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="font-medium">Suppliers near you</span>
+                <span className="font-medium">
+                  Suppliers near you
+                  {answerDot && <span className="sr-only"> (a supplier answered)</span>}
+                </span>
                 <span className="text-sm text-muted">Rice, pepper, oil and more, with their prices.</span>
               </span>
               <Icon name="chevron-right" size={18} className="text-muted" />

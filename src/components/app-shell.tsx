@@ -1,5 +1,6 @@
 "use client";
 
+import { useSupplierAnswerDot } from "@/components/supplier/answer-dot";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -121,7 +122,7 @@ const GROUPS: Record<"eater" | "vendor" | "supplier", { title: string; icon: Ico
   supplier: { title: "Your supplies", icon: "crate", tone: "bg-ok-tint text-ok" },
 };
 
-function Sidebar({ nav, role }: { nav: NavItem[]; role?: Role }) {
+function Sidebar({ nav, role, dotHref }: { nav: NavItem[]; role?: Role; dotHref?: string | null }) {
   const path = usePathname();
   const { state } = useSession();
   const user = state.kind === "ready" ? state.user : null;
@@ -164,7 +165,10 @@ function Sidebar({ nav, role }: { nav: NavItem[]; role?: Role }) {
                   active ? "bg-primary-tint text-primary" : "text-ink/80 hover:bg-canvas hover:text-ink",
                 )}
               >
-                <Icon name={item.icon} className="shrink-0" />
+                <span className="relative shrink-0">
+                  <Icon name={item.icon} />
+                  {dotHref === item.href && <NewDot />}
+                </span>
                 <RailLabel>{item.label}</RailLabel>
               </Link>
             );
@@ -189,7 +193,16 @@ function Sidebar({ nav, role }: { nav: NavItem[]; role?: Role }) {
   );
 }
 
-function TabList({ nav, path, app }: { nav: NavItem[]; path: string; app?: boolean }) {
+/** "Something new here": a small dot on a nav icon, also read out. */
+function NewDot() {
+  return (
+    <span className="absolute -top-0.5 -right-1 size-2.5 rounded-full border-2 border-surface bg-ok">
+      <span className="sr-only">New</span>
+    </span>
+  );
+}
+
+function TabList({ nav, path, app, dotHref }: { nav: NavItem[]; path: string; app?: boolean; dotHref?: string | null }) {
   return (
     <ul
       className={cx("mx-auto max-w-xl", app ? "hidden app:grid" : "grid app:hidden")}
@@ -208,8 +221,9 @@ function TabList({ nav, path, app }: { nav: NavItem[]; path: string; app?: boole
                 active ? "text-primary" : "text-muted",
               )}
             >
-              <span className={cx("grid h-7 w-12 place-items-center rounded-full", active && "bg-primary-tint")}>
+              <span className={cx("relative grid h-7 w-12 place-items-center rounded-full", active && "bg-primary-tint")}>
                 <Icon name={item.icon} size={20} />
+                {dotHref === item.href && <NewDot />}
               </span>
               <span className="truncate">{item.short ?? item.label}</span>
             </Link>
@@ -220,7 +234,7 @@ function TabList({ nav, path, app }: { nav: NavItem[]; path: string; app?: boole
   );
 }
 
-function TabBar({ nav, appNav }: { nav: NavItem[]; appNav: NavItem[] }) {
+function TabBar({ nav, appNav, dotHref }: { nav: NavItem[]; appNav: NavItem[]; dotHref?: string | null }) {
   const path = usePathname();
   if (nav.length === 0) return null;
   return (
@@ -230,8 +244,8 @@ function TabBar({ nav, appNav }: { nav: NavItem[]; appNav: NavItem[] }) {
       style={{ viewTransitionName: "app-tabbar" }}
       className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     >
-      <TabList nav={nav} path={path} />
-      <TabList nav={appNav} path={path} app />
+      <TabList nav={nav} path={path} dotHref={dotHref} />
+      <TabList nav={appNav} path={path} app dotHref={dotHref} />
     </nav>
   );
 }
@@ -256,11 +270,13 @@ export function AppShell({
   const { state } = useSession();
   const sessionRole = state.kind === "ready" ? (state.user?.role ?? undefined) : undefined;
   const r = role ?? sessionRole;
+  const answerDot = useSupplierAnswerDot(r === "vendor");
+  const dotHref = answerDot ? "/vendor/suppliers" : null;
   const nav = r === "eater" ? EATER_NAV : r === "vendor" ? VENDOR_NAV : r === "supplier" ? SUPPLIER_NAV : [];
 
   return (
     <div className="flex flex-1 lg:min-h-dvh">
-      <Sidebar nav={nav} role={r} />
+      <Sidebar nav={nav} role={r} dotHref={dotHref} />
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="lg:hidden" style={{ viewTransitionName: "app-topbar" }}>
           <AppHeader
@@ -283,7 +299,7 @@ export function AppShell({
         </main>
         <QuietFooter sample={state.kind === "ready" && !!state.user?.isSample} className={WIDTHS[width]} />
       </div>
-      <TabBar nav={nav} appNav={r === "eater" ? EATER_APP_NAV : r === "vendor" ? VENDOR_APP_NAV : r === "supplier" ? SUPPLIER_APP_NAV : []} />
+      <TabBar nav={nav} dotHref={dotHref} appNav={r === "eater" ? EATER_APP_NAV : r === "vendor" ? VENDOR_APP_NAV : r === "supplier" ? SUPPLIER_APP_NAV : []} />
     </div>
   );
 }
