@@ -1,7 +1,7 @@
 import { z } from "zod";
-import type { IntakeItem } from "./contract";
+import { AVOID_TAGS, type IntakeItem } from "./contract";
 
-const AVOID = z.enum(["fish", "egg", "meat", "milk", "groundnut"]);
+const AVOID = z.enum(AVOID_TAGS);
 const ingredient = z.string().trim().min(1).max(40);
 
 export const IntakeItemSchema = z.object({

@@ -94,7 +94,7 @@ export async function answerQuestion(
   const history: ChatMessage[] = opts.history.slice(-6).map((m) => ({ role: m.sender === "eater" ? "user" : "assistant", content: m.text }));
   const run = await runAgentLoop({
     client,
-    system: `${CHAT_SYSTEM}\n\nToday's plan:\n${describePlan(opts.plan)}\n\nThey eat: ${opts.ctx.gate.mealSlots.join(", ")}. They avoid: ${opts.ctx.gate.avoidTags.join(", ") || "nothing"}.`,
+    system: `${CHAT_SYSTEM}\n\nToday's plan:\n${describePlan(opts.plan)}\n\nThey eat: ${opts.ctx.gate.mealSlots.join(", ")}. They avoid: ${[...opts.ctx.gate.avoidTags, ...(opts.ctx.gate.avoidOther ?? [])].join(", ") || "nothing"}.`,
     messages: [...history, { role: "user", content: opts.question }],
     tools,
     maxSteps: 6,

@@ -1,5 +1,6 @@
 import "server-only";
 import { db, must } from "../db";
+import { metresBetween } from "../geo";
 import { isOpenAt, lagosToday } from "../time";
 import type { AvoidTag, FoodGroup, Flag, MealSlot } from "../contract";
 
@@ -54,13 +55,31 @@ export interface NearVendor {
   openNow: boolean;
 }
 
-/** Areas that count as near: the same area plus linked areas (stored data, never a model's guess). */
+/** A walk of more than this many metres in a straight line is not "near" (about 30 minutes on foot once bends are counted). */
+const NEAR_METRES = 2000;
+const WALK_BEND_FACTOR = 1.3; // streets are not straight
+const WALK_METRES_PER_MIN = 80;
+
+/**
+ * Areas that count as near: the same area, areas whose centres are within 2 km, and any linked areas.
+ * Distance comes from stored area centres; a stored link (a walk someone measured) wins over the estimate.
+ */
 export async function nearAreas(areaId: string): Promise<Map<string, number | null>> {
-  const links = must(
-    await db().from("area_links").select("other_area_id, approx_walk_minutes").eq("area_id", areaId),
-  ) as { other_area_id: string; approx_walk_minutes: number }[];
+  const [links, areas] = await Promise.all([
+    db().from("area_links").select("other_area_id, approx_walk_minutes").eq("area_id", areaId),
+    db().from("areas").select("area_id, centre_lat, centre_lng"),
+  ]);
   const map = new Map<string, number | null>([[areaId, null]]);
-  for (const l of links) map.set(l.other_area_id, l.approx_walk_minutes);
+  const centres = must(areas) as { area_id: string; centre_lat: number | null; centre_lng: number | null }[];
+  const here = centres.find((a) => a.area_id === areaId);
+  if (here?.centre_lat != null && here.centre_lng != null) {
+    for (const a of centres) {
+      if (a.area_id === areaId || a.centre_lat == null || a.centre_lng == null) continue;
+      const metres = metresBetween(here.centre_lat, here.centre_lng, a.centre_lat, a.centre_lng);
+      if (metres <= NEAR_METRES) map.set(a.area_id, Math.max(5, Math.round((metres * WALK_BEND_FACTOR) / WALK_METRES_PER_MIN / 5) * 5));
+    }
+  }
+  for (const l of must(links) as { other_area_id: string; approx_walk_minutes: number }[]) map.set(l.other_area_id, l.approx_walk_minutes);
   return map;
 }
 

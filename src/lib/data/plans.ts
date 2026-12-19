@@ -13,6 +13,7 @@ type Profile = {
   home_cooking: string;
   home_cook_slots: MealSlot[];
   avoid_tags: AvoidTag[];
+  avoid_other: string[] | null;
   activity_level: string;
   areas: { name: string };
 };
@@ -21,7 +22,7 @@ export async function eaterProfile(userId: string): Promise<Profile | null> {
   const rows = must(
     await db()
       .from("eater_profiles")
-      .select("user_id, area_id, daily_budget_ngn, meal_slots, home_cooking, home_cook_slots, avoid_tags, activity_level, areas(name)")
+      .select("user_id, area_id, daily_budget_ngn, meal_slots, home_cooking, home_cook_slots, avoid_tags, avoid_other, activity_level, areas(name)")
       .eq("user_id", userId)
       .limit(1),
   ) as unknown as Profile[];
@@ -33,8 +34,8 @@ export async function loadMealContext(p: Profile, at = new Date()): Promise<Meal
   const near = await vendorsNear(p.area_id, at);
   const items = await effectiveItems({ vendorIds: near.map((n) => n.vendor.vendor_id) }, at);
   const recipes = must(
-    await db().from("home_recipes").select("recipe_id, name, meal_slots, groups, flags, avoid_tags, est_cost_per_portion_ngn, minutes"),
-  ) as { recipe_id: string; name: string; meal_slots: MealSlot[]; groups: FoodGroup[]; flags: string[]; avoid_tags: AvoidTag[]; est_cost_per_portion_ngn: number; minutes: number }[];
+    await db().from("home_recipes").select("recipe_id, name, meal_slots, groups, flags, avoid_tags, ingredients, est_cost_per_portion_ngn, minutes"),
+  ) as { recipe_id: string; name: string; meal_slots: MealSlot[]; groups: FoodGroup[]; flags: string[]; avoid_tags: AvoidTag[]; ingredients: string; est_cost_per_portion_ngn: number; minutes: number }[];
 
   return {
     today: lagosToday(at),
@@ -47,6 +48,7 @@ export async function loadMealContext(p: Profile, at = new Date()): Promise<Meal
       mealSlots: p.meal_slots,
       homeCookSlots: p.home_cooking === "never" ? [] : p.home_cook_slots,
       avoidTags: p.avoid_tags,
+      avoidOther: p.avoid_other ?? [],
       weekday: lagosNow(at).weekday,
       nearVendors: new Map(near.map((n) => [n.vendor.vendor_id, n.vendor])),
       items: new Map(items.map((i) => [i.menuItemId, i])),

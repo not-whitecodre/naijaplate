@@ -36,6 +36,7 @@ export function mealUserPrompt(p: {
   mealSlots: string[];
   homeCookSlots: string[];
   avoidTags: string[];
+  avoidOther?: string[];
   activityLevel: string;
 }): string {
   return `Plan today (${p.weekday} ${p.today}) for this person:
@@ -43,7 +44,7 @@ export function mealUserPrompt(p: {
 - Daily budget: ₦${p.budgetNgn.toLocaleString("en-NG")}
 - Meals they eat: ${p.mealSlots.join(", ")}
 - Meals they can cook at home: ${p.homeCookSlots.length ? p.homeCookSlots.join(", ") : "none (they do not cook)"}
-- Foods they avoid: ${p.avoidTags.length ? p.avoidTags.join(", ") : "none"}
+- Foods they avoid: ${[...p.avoidTags, ...(p.avoidOther ?? [])].join(", ") || "none"}
 - Activity level: ${p.activityLevel}`;
 }
 

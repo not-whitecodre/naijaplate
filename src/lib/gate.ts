@@ -3,6 +3,7 @@
 // It never judges balance: that is the meal agent's job.
 // Pure function: the caller loads the context from the database.
 
+import { AVOID_SHORT, tagsMentioned, wordsMentioned } from "./avoid";
 import type { AvoidTag, MealSlot } from "./contract";
 import type { EffectiveItem } from "./data/nearby";
 import { STALE_CUSHION } from "./rules";
@@ -20,9 +21,10 @@ export interface GateContext {
   mealSlots: MealSlot[];
   homeCookSlots: MealSlot[]; // empty when the eater never cooks
   avoidTags: AvoidTag[];
+  avoidOther?: string[]; // the eater's own words, matched against dish names and ingredients
   nearVendors: Map<string, { open_days: string[]; open_from: string | null; open_to: string | null }>; // only vendors in near areas
   items: Map<string, EffectiveItem>;
-  recipes: Map<string, { meal_slots: MealSlot[]; avoid_tags: AvoidTag[]; est_cost_per_portion_ngn: number }>;
+  recipes: Map<string, { meal_slots: MealSlot[]; avoid_tags: AvoidTag[]; ingredients?: string; est_cost_per_portion_ngn: number }>;
   weekday: string; // "Mon".."Sun", Lagos
 }
 
@@ -53,6 +55,32 @@ export function openForSlot(
   if (!v.open_from || !v.open_to) return true;
   const [from, to] = SLOT_WINDOWS[slot];
   return v.open_from.slice(0, 5) < to && v.open_to.slice(0, 5) > from;
+}
+
+/** Why an item clashes with what the eater avoids: its tags, and the avoided foods named in its name or ingredients. Empty means it is fine. */
+export function itemClashes(
+  item: { name: string; avoidTags: AvoidTag[]; ingredients?: string[] },
+  avoidTags: Iterable<AvoidTag>,
+  avoidOther: string[] = [],
+): string[] {
+  const avoid = new Set(avoidTags);
+  const reasons = new Set<string>();
+  for (const t of item.avoidTags) if (avoid.has(t)) reasons.add(AVOID_SHORT[t].toLowerCase());
+  const text = [item.name, ...(item.ingredients ?? [])].join(" ; ");
+  for (const t of tagsMentioned(text, avoid)) if (!item.avoidTags.includes(t)) reasons.add(`${AVOID_SHORT[t].toLowerCase()} (named in the dish or its ingredients)`);
+  for (const w of wordsMentioned(text, avoidOther)) reasons.add(`${w} (named in the dish or its ingredients)`);
+  return [...reasons];
+}
+
+/** The same check for a home recipe: its tags and its ingredient text. */
+export function recipeClashes(recipe: { avoid_tags: AvoidTag[]; ingredients?: string }, avoidTags: Iterable<AvoidTag>, avoidOther: string[] = []): string[] {
+  const avoid = new Set(avoidTags);
+  const reasons = new Set<string>();
+  for (const t of recipe.avoid_tags) if (avoid.has(t)) reasons.add(AVOID_SHORT[t].toLowerCase());
+  const text = recipe.ingredients ?? "";
+  for (const t of tagsMentioned(text, avoid)) if (!recipe.avoid_tags.includes(t)) reasons.add(AVOID_SHORT[t].toLowerCase());
+  for (const w of wordsMentioned(text, avoidOther)) reasons.add(w);
+  return [...reasons];
 }
 
 export function checkFacts(meals: DraftMeal[], ctx: GateContext): GateResult {
@@ -91,7 +119,7 @@ export function checkFacts(meals: DraftMeal[], ctx: GateContext): GateResult {
         if (item.vendorId !== meal.vendorId) problems.push(`${where}: ${item.name} (${id}) is not sold by vendor ${meal.vendorId}.`);
         if (!item.availableToday) problems.push(`${where}: ${item.name} (${id}) is not available today.`);
         if (!item.mealSlots.includes(meal.slot)) problems.push(`${where}: ${item.name} (${id}) is not served for ${meal.slot}.`);
-        const clash = item.avoidTags.filter((t) => avoid.has(t));
+        const clash = itemClashes(item, avoid, ctx.avoidOther);
         if (clash.length) problems.push(`${where}: ${item.name} (${id}) may contain ${clash.join(", ")}, which the eater avoids.`);
         total += item.priceNgn;
         checked += item.priceState === "stale" ? Math.ceil(item.priceNgn * (1 + STALE_CUSHION)) : item.priceNgn;
@@ -104,7 +132,7 @@ export function checkFacts(meals: DraftMeal[], ctx: GateContext): GateResult {
       }
       if (!ctx.homeCookSlots.includes(meal.slot)) problems.push(`${where}: the eater does not cook ${meal.slot} at home.`);
       if (!recipe.meal_slots.includes(meal.slot)) problems.push(`${where}: recipe ${meal.recipeId} is not for ${meal.slot}.`);
-      const clash = recipe.avoid_tags.filter((t) => avoid.has(t));
+      const clash = recipeClashes(recipe, avoid, ctx.avoidOther);
       if (clash.length) problems.push(`${where}: recipe ${meal.recipeId} contains ${clash.join(", ")}, which the eater avoids.`);
       total += recipe.est_cost_per_portion_ngn;
       checked += recipe.est_cost_per_portion_ngn;

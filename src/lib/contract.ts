@@ -6,7 +6,9 @@ export type Role = "eater" | "vendor" | "admin";
 export type MealSlot = "breakfast" | "lunch" | "dinner" | "snack";
 export type FoodGroup = "staple" | "animal_protein" | "legume" | "vegetable" | "fruit";
 export type Flag = "fried" | "oily" | "sugary";
-export type AvoidTag = "fish" | "egg" | "meat" | "milk" | "groundnut";
+// Foods a person can choose to avoid. Dishes carry the same tags. Anything else is typed as `avoidOther` words.
+export const AVOID_TAGS = ["fish", "shellfish", "egg", "meat", "pork", "milk", "groundnut", "beans", "wheat"] as const;
+export type AvoidTag = (typeof AVOID_TAGS)[number];
 
 export interface ApiError {
   error: string;
@@ -44,6 +46,7 @@ export interface EaterOnboarding {
   homeCooking: "never" | "sometimes" | "often";
   homeCookSlots: MealSlot[]; // empty when homeCooking is "never"
   avoidTags: AvoidTag[];
+  avoidOther?: string[]; // up to 8 short words of their own (for example "pork rind", "okra"), matched against dish names and ingredients
   activityLevel?: "light" | "moderate" | "heavy"; // default moderate
 }
 

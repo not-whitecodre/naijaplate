@@ -4,7 +4,8 @@ import { z } from "zod";
 import { db, must } from "@/lib/db";
 import { fail, handle } from "@/lib/http";
 import { getSessionUser, sessionUserById } from "@/lib/session";
-import type { AvoidTag, EaterProfileView, MealSlot } from "@/lib/contract";
+import { AVOID_TAGS, type AvoidTag, type EaterProfileView, type MealSlot } from "@/lib/contract";
+import { AvoidOtherSchema } from "@/lib/avoid";
 
 const Slot = z.enum(["breakfast", "lunch", "dinner", "snack"]);
 const Body = z
@@ -15,7 +16,8 @@ const Body = z
     mealSlots: z.array(Slot).min(1).max(4),
     homeCooking: z.enum(["never", "sometimes", "often"]),
     homeCookSlots: z.array(Slot).max(4),
-    avoidTags: z.array(z.enum(["fish", "egg", "meat", "milk", "groundnut"])).max(5),
+    avoidTags: z.array(z.enum(AVOID_TAGS)).max(AVOID_TAGS.length),
+    avoidOther: AvoidOtherSchema.default([]),
     activityLevel: z.enum(["light", "moderate", "heavy"]).optional(),
   })
   .refine((b) => b.homeCookSlots.every((s) => b.mealSlots.includes(s)), { message: "Home cooking meals must be meals you eat." });
@@ -46,6 +48,7 @@ export const POST = handle(async (req: Request) => {
         home_cooking: b.homeCooking,
         home_cook_slots: b.homeCooking === "never" ? [] : b.homeCookSlots,
         avoid_tags: b.avoidTags,
+        avoid_other: b.avoidOther,
         activity_level: b.activityLevel ?? "moderate",
         updated_at: new Date().toISOString(),
       }),
@@ -69,19 +72,19 @@ export const GET = handle(async () => {
   const rows = must(
     await db()
       .from("eater_profiles")
-      .select("area_id, landmark_text, daily_budget_ngn, meal_slots, home_cooking, home_cook_slots, avoid_tags, activity_level, areas(name)")
+      .select("area_id, landmark_text, daily_budget_ngn, meal_slots, home_cooking, home_cook_slots, avoid_tags, avoid_other, activity_level, areas(name)")
       .eq("user_id", user.userId)
       .limit(1),
   ) as unknown as {
     area_id: string; landmark_text: string | null; daily_budget_ngn: number; meal_slots: MealSlot[]; home_cooking: EaterProfileView["homeCooking"];
-    home_cook_slots: MealSlot[]; avoid_tags: AvoidTag[]; activity_level: EaterProfileView["activityLevel"]; areas: { name: string } | { name: string }[] | null;
+    home_cook_slots: MealSlot[]; avoid_tags: AvoidTag[]; avoid_other: string[] | null; activity_level: EaterProfileView["activityLevel"]; areas: { name: string } | { name: string }[] | null;
   }[];
   const p = rows[0];
   if (!p) return fail(404, "No profile yet.");
   const area = Array.isArray(p.areas) ? p.areas[0] : p.areas;
   const view: EaterProfileView = {
     areaId: p.area_id, areaName: area?.name ?? "", landmark: p.landmark_text, budgetNgn: p.daily_budget_ngn, mealSlots: p.meal_slots,
-    homeCooking: p.home_cooking, homeCookSlots: p.home_cook_slots, avoidTags: p.avoid_tags, activityLevel: p.activity_level,
+    homeCooking: p.home_cooking, homeCookSlots: p.home_cook_slots, avoidTags: p.avoid_tags, avoidOther: p.avoid_other ?? [], activityLevel: p.activity_level,
   };
   return NextResponse.json(view);
 });

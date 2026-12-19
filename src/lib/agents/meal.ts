@@ -5,7 +5,7 @@
 import { z } from "zod";
 import { runAgentLoop, type AgentStep, type AgentTool } from "../model/agent-loop";
 import type { ModelClient } from "../model/types";
-import { checkFacts, openForSlot, type DraftMeal, type GateContext, type GateResult } from "../gate";
+import { checkFacts, itemClashes, openForSlot, recipeClashes, type DraftMeal, type GateContext, type GateResult } from "../gate";
 import type { FoodGroup, MealSlot } from "../contract";
 import { MEAL_SYSTEM, optionsPrompt, mealUserPrompt, replanUserPrompt } from "./meal-prompt";
 
@@ -85,7 +85,7 @@ export function optionsForSlot(ctx: MealContext, slot: MealSlot) {
     .filter(([, v]) => openForSlot(v, slot, ctx.gate.weekday))
     .map(([vendorId]) => {
       const items = [...ctx.gate.items.values()].filter(
-        (i) => i.vendorId === vendorId && i.availableToday && i.mealSlots.includes(slot) && !i.avoidTags.some((t) => avoid.has(t)),
+        (i) => i.vendorId === vendorId && i.availableToday && i.mealSlots.includes(slot) && itemClashes(i, avoid, ctx.gate.avoidOther).length === 0,
       );
       return {
         vendorId,
@@ -106,7 +106,7 @@ export function optionsForSlot(ctx: MealContext, slot: MealSlot) {
     .filter((v) => v.items.length > 0);
   const recipes = ctx.gate.homeCookSlots.includes(slot)
     ? [...ctx.gate.recipes.entries()]
-        .filter(([, r]) => r.meal_slots.includes(slot) && !r.avoid_tags.some((t) => avoid.has(t)))
+        .filter(([, r]) => r.meal_slots.includes(slot) && recipeClashes(r, avoid, ctx.gate.avoidOther).length === 0)
         .map(([recipeId, r]) => ({
           recipeId,
           name: ctx.recipeInfo.get(recipeId)?.name,
@@ -210,7 +210,7 @@ export async function planDay(client: ModelClient, ctx: MealContext): Promise<Me
         role: "user",
         content: mealUserPrompt({
           today: ctx.today, weekday: ctx.gate.weekday, areaName: ctx.areaName, budgetNgn: ctx.gate.budgetNgn,
-          mealSlots: ctx.gate.mealSlots, homeCookSlots: ctx.gate.homeCookSlots, avoidTags: ctx.gate.avoidTags, activityLevel: ctx.activityLevel,
+          mealSlots: ctx.gate.mealSlots, homeCookSlots: ctx.gate.homeCookSlots, avoidTags: ctx.gate.avoidTags, avoidOther: ctx.gate.avoidOther, activityLevel: ctx.activityLevel,
         }) + optionsPrompt(ctx.gate.mealSlots.map((slot) => optionsForSlot(ctx, slot))),
       },
     ],
@@ -257,7 +257,7 @@ export async function replanMeals(
         content:
           mealUserPrompt({
             today: ctx.today, weekday: ctx.gate.weekday, areaName: ctx.areaName, budgetNgn: ctx.gate.budgetNgn,
-            mealSlots: ctx.gate.mealSlots, homeCookSlots: ctx.gate.homeCookSlots, avoidTags: ctx.gate.avoidTags, activityLevel: ctx.activityLevel,
+            mealSlots: ctx.gate.mealSlots, homeCookSlots: ctx.gate.homeCookSlots, avoidTags: ctx.gate.avoidTags, avoidOther: ctx.gate.avoidOther, activityLevel: ctx.activityLevel,
           }) +
           "\n\n" +
           replanUserPrompt({ change: opts.change, slots: opts.slots, kept: opts.keptDescription, budgetLeftNgn: ctx.gate.budgetNgn - opts.keptCostNgn }) +
