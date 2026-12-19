@@ -82,7 +82,7 @@ export function PageHero({
         <p className="font-display text-[13px] font-semibold tracking-[0.14em] text-primary uppercase">{label}</p>
         <h1 className="text-[36px] leading-[1.08] font-semibold lg:text-[52px]">{title}</h1>
         <p className="max-w-xl text-[17px] leading-relaxed text-muted lg:text-[19px]">{intro}</p>
-        {actions && <div className="flex flex-col gap-3 min-[420px]:flex-row">{actions}</div>}
+        {actions && <div className="flex flex-col gap-3 sm:flex-row">{actions}</div>}
       </div>
       {visual}
     </section>

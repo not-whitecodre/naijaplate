@@ -127,7 +127,7 @@ export default function HomePage() {
                 the vendors open near them, within budget, and explains every choice.
               </p>
             </div>
-            <div className="flex flex-col gap-3 min-[420px]:flex-row">
+            <div className="flex flex-col gap-3 sm:flex-row">
               <Link href="/signup?as=vendor" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-control bg-white px-6 font-medium whitespace-nowrap text-primary hover:bg-primary-tint">
                 I run a food business
                 <Icon name="arrow-right" />
@@ -304,7 +304,7 @@ export default function HomePage() {
                 A vendor sends a short note. You answer Seen, Can supply or Can&apos;t supply. No orders, payments or phone numbers in the app.
               </Bullet>
             </ul>
-            <div className="flex flex-col gap-3 min-[420px]:flex-row">
+            <div className="flex flex-col gap-3 sm:flex-row">
               <Link href="/for-suppliers" className={buttonClass({ variant: "secondary" })}>
                 More for suppliers
                 <Icon name="arrow-right" size={18} />

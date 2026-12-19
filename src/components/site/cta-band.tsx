@@ -11,7 +11,7 @@ export function CtaBand({ title = "Ready when you are", text = "Sign in with Goo
           <h2 className="text-[30px] leading-tight font-semibold lg:text-[40px]">{title}</h2>
           <p className="text-[16px] leading-relaxed text-white/85">{text}</p>
         </div>
-        <div className="flex flex-col gap-3 min-[420px]:flex-row">
+        <div className="flex flex-col gap-3 sm:flex-row">
           <Link href="/signup" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-control bg-white px-6 font-medium whitespace-nowrap text-primary hover:bg-primary-tint">
             Get started
             <Icon name="arrow-right" />

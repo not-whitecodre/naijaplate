@@ -278,7 +278,9 @@ export function AppShell({
     <div className="flex flex-1 lg:min-h-dvh">
       <Sidebar nav={nav} role={r} dotHref={dotHref} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="lg:hidden" style={{ viewTransitionName: "app-topbar" }}>
+        {/* view-transition-name makes this wrapper its own stacking layer, so the wrapper itself carries the
+            sticky position and the z-index; otherwise page content (the Ask button) paints over the account menu. */}
+        <div className="sticky top-0 z-30 lg:hidden" style={{ viewTransitionName: "app-topbar" }}>
           <AppHeader
             role={r}
             right={

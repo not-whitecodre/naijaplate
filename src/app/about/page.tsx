@@ -88,7 +88,7 @@ export default function AboutPage() {
             NaijaPlate was built at the Kwara AI Summit 2.0 AI Hackathon in Ilorin, 18 to 19 December 2026, with AI coding agents. What was asked, what the agents
             produced and what failed is logged in AGENT-LOG.md. The vendors, menus, suppliers and accounts you can try are sample data. The code is public.
           </p>
-          <div className="flex flex-col gap-3 min-[420px]:flex-row">
+          <div className="flex flex-col gap-3 sm:flex-row">
             <a href={REPO} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center whitespace-nowrap justify-center gap-2 rounded-control bg-white px-5 font-medium text-primary hover:bg-primary-tint">
               See the code
               <Icon name="arrow-right" size={18} />
