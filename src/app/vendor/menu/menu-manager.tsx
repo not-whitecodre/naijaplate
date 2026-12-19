@@ -1,5 +1,6 @@
 "use client";
 
+import { WriteForMe } from "@/components/menu-builder/write-for-me";
 import type { MealSlot } from "@/lib/contract";
 import { ChipInput } from "@/components/menu-builder/chip-input";
 import { DESC_MAX, MealSlotChips } from "@/components/menu-builder/dish-card";
@@ -172,6 +173,7 @@ function EditRow({
         onChange={(e) => setDescription(e.target.value.slice(0, DESC_MAX))}
         maxLength={DESC_MAX}
       />
+      <WriteForMe name={name} ingredients={ingredients} portion={portion} current={description} max={DESC_MAX} onUse={setDescription} />
       <ChipInput
         label="Main ingredients (optional)"
         hint="Type one, then press Enter or a comma."

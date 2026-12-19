@@ -1,5 +1,6 @@
 "use client";
 
+import { WriteForMe } from "./write-for-me";
 import { useEffect, useId, useRef } from "react";
 import type { IntakeItem, MealSlot } from "@/lib/contract";
 import { cx } from "@/components/cx";
@@ -189,6 +190,14 @@ export function DishCard({
         onChange={(e) => onChange({ description: e.target.value.slice(0, DESC_MAX) })}
         maxLength={DESC_MAX}
         placeholder="Smoky party jollof, served with fried plantain"
+      />
+      <WriteForMe
+        name={card.name}
+        ingredients={card.ingredients}
+        portion={card.portion}
+        current={card.description}
+        max={DESC_MAX}
+        onUse={(description) => onChange({ description })}
       />
       <ChipInput
         label="Main ingredients (optional)"
