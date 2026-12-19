@@ -20,7 +20,7 @@ import { ChoiceButton, ChoiceGrid } from "@/components/ui/choice-button";
 import { TextField } from "@/components/ui/field";
 import { StateNotice } from "@/components/ui/notice";
 import { FormSkeleton, PageSkeleton } from "@/components/ui/skeleton";
-import { DaysPicker, VENDOR_TYPES } from "@/components/vendor-flow";
+import { DaysPicker, OtherTypeField, otherTypeError, VENDOR_TYPES } from "@/components/vendor-flow";
 import { SampleLocked, VendorPageHead } from "@/components/vendor-page";
 import { PhotoUpload } from "@/components/photo-upload";
 
@@ -55,6 +55,7 @@ function Form({
 }) {
   const [name, setName] = useState(shop.businessName);
   const [type, setType] = useState<VendorType>(shop.vendorType);
+  const [typeOther, setTypeOther] = useState(shop.vendorTypeOther ?? "");
   const [areaId, setAreaId] = useState(shop.areaId);
   const [landmark, setLandmark] = useState(shop.landmark ?? "");
   const [days, setDays] = useState(shop.openDays);
@@ -79,6 +80,12 @@ function Form({
       ? { businessName: name.trim() }
       : {}),
     ...(type !== saved.vendorType ? { vendorType: type } : {}),
+    // Only kept with "other"; the server clears it when another type is picked.
+    ...(type === "other" &&
+    (type !== saved.vendorType ||
+      typeOther.trim().toLowerCase() !== (saved.vendorTypeOther ?? ""))
+      ? { vendorTypeOther: typeOther.trim() || null }
+      : {}),
     ...(areaId !== saved.areaId ? { areaId } : {}),
     ...((landmark.trim() || null) !== saved.landmark
       ? { landmark: landmark.trim() || null }
@@ -90,6 +97,8 @@ function Form({
   const changed = Object.keys(patch).length > 0;
   const problem = !name.trim()
     ? "Your shop needs a name."
+    : type === "other" && otherTypeError(typeOther)
+      ? otherTypeError(typeOther)!
     : days.length === 0
       ? "Pick at least one day."
       : null;
@@ -164,6 +173,7 @@ function Form({
               </ChoiceButton>
             ))}
           </ChoiceGrid>
+          {type === "other" && <OtherTypeField value={typeOther} onChange={edit(setTypeOther)} />}
         </Section>
         <Section
           title="Where you are"

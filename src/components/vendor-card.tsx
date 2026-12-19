@@ -30,7 +30,7 @@ export function VendorCard({ vendor, href }: { vendor: AroundMeVendor | MarketVe
         <div className="min-w-0">
           {title}
           <p className="mt-0.5 text-sm text-muted first-letter:uppercase">
-            {vendor.vendorType} · {vendor.areaName}
+            {[vendor.vendorType === "other" ? null : vendor.vendorType, vendor.areaName].filter(Boolean).join(" · ")}
           </p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1.5">

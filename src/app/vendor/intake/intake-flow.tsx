@@ -30,6 +30,8 @@ import {
   DaysPicker,
   StepCount,
   VENDOR_TYPES as TYPES,
+  OtherTypeField,
+  otherTypeError,
 } from "@/components/vendor-flow";
 import { ErrorLine, errorText } from "@/components/menu-readback";
 import { Button } from "@/components/ui/button";
@@ -161,6 +163,7 @@ function Flow({ user }: { user: SessionUser }) {
   const [areaId, setAreaId] = useState<string | null>(null);
   const [landmark, setLandmark] = useState("");
   const [vendorType, setVendorType] = useState<VendorType | null>(null);
+  const [typeOther, setTypeOther] = useState("");
   const [photoFailures, setPhotoFailures] = useState(0);
   const [usedMap, setUsedMap] = useState(true);
   const [days, setDays] = useState<string[]>(DAYS.slice(0, 6));
@@ -194,6 +197,7 @@ function Flow({ user }: { user: SessionUser }) {
       setAreaId(state.areaId);
       setLandmark(state.landmark ?? "");
       if (state.vendorType) setVendorType(state.vendorType);
+      if (state.vendorTypeOther) setTypeOther(state.vendorTypeOther);
       if (state.openDays.length) setDays(state.openDays);
       if (state.openFrom) setOpenFrom(state.openFrom);
       if (state.openTo) setOpenTo(state.openTo);
@@ -447,13 +451,28 @@ function Flow({ user }: { user: SessionUser }) {
                 selected={vendorType === t.id}
                 onClick={() => {
                   setVendorType(t.id);
-                  go("days");
+                  // "Other" stays here for the vendor's own word; the rest move on.
+                  if (t.id !== "other") go("days");
                 }}
               >
                 {t.label}
               </ChoiceButton>
             ))}
           </ChoiceGrid>
+          {vendorType === "other" && (
+            <>
+              <OtherTypeField value={typeOther} onChange={setTypeOther} />
+              <Button
+                size="lg"
+                block
+                iconAfter="arrow-right"
+                disabled={!!otherTypeError(typeOther)}
+                onClick={() => go("days")}
+              >
+                Next
+              </Button>
+            </>
+          )}
         </Ask>
       );
 
@@ -496,6 +515,7 @@ function Flow({ user }: { user: SessionUser }) {
                 if (!vendorType) return;
                 await intakeApi.details({
                   vendorType,
+                  ...(vendorType === "other" ? { vendorTypeOther: typeOther.trim() || null } : {}),
                   openDays: days,
                   openFrom,
                   openTo,

@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { TextField } from "@/components/ui/field";
+import { VendorTypeOther } from "@/lib/vendor-type";
 import type { IntakeItem, VendorType } from "@/lib/contract";
 import { cx } from "@/components/cx";
 import { Icon, type IconName } from "@/components/icons";
@@ -137,6 +139,29 @@ export function DaysPicker({ value, onChange, disabled }: { value: string[]; onC
           </button>
         );
       })}
+    </div>
+  );
+}
+
+/** The vendor's own word when they pick "Other". Optional; checked with the server's rule. */
+export function otherTypeError(text: string): string | undefined {
+  if (!text.trim()) return undefined;
+  const r = VendorTypeOther.safeParse(text);
+  return r.success ? undefined : (r.error.issues[0]?.message ?? "Use a short word or two, like buka or amala spot.");
+}
+
+export function OtherTypeField({ value, onChange, showError = true }: { value: string; onChange: (v: string) => void; showError?: boolean }) {
+  return (
+    <div className="np-in">
+      <TextField
+        label="What kind of place is it? (optional)"
+        hint="A word or two, like buka or amala spot."
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        maxLength={30}
+        autoComplete="off"
+        error={showError ? otherTypeError(value) : undefined}
+      />
     </div>
   );
 }

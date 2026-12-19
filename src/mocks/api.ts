@@ -75,7 +75,7 @@ export const intakeApi = {
     if (LIVE.intake) return postJson("/api/intake/location", { areaId, landmark });
     return patchIntake({ areaId, landmark, step: "details" });
   },
-  details(d: { vendorType: VendorType; openDays: string[]; openFrom: string; openTo: string }): Promise<IntakeState> {
+  details(d: { vendorType: VendorType; vendorTypeOther?: string | null; openDays: string[]; openFrom: string; openTo: string }): Promise<IntakeState> {
     if (LIVE.intake) return postJson("/api/intake/details", d);
     return patchIntake({ ...d, step: "menu" });
   },
