@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { shareMeta } from "@/components/seo";
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/icons";
 import { CtaBand } from "@/components/site/cta-band";
@@ -7,11 +8,11 @@ import { SiteHeader } from "@/components/site/site-header";
 import { SupplierIllustration } from "@/components/site/supplier-illustration";
 import { buttonClass } from "@/components/ui/button";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = shareMeta("/for-suppliers", {
   title: "For suppliers",
   description:
     "Sell rice, tomatoes, pepper or oil to food vendors? Keep a price list on NaijaPlate, let vendors near you find it, and answer their enquiries with one tap.",
-};
+}, { ownImage: true });
 
 const STEPS: { icon: IconName; title: string; text: string }[] = [
   {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { shareMeta } from "@/components/seo";
 import Link from "next/link";
 import type { FoodGroup } from "@/lib/contract";
 import { FoodGroupTags } from "@/components/food-groups";
@@ -10,10 +11,10 @@ import { SiteHeader } from "@/components/site/site-header";
 import { SampleDataTag } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = shareMeta("/for-eaters", {
   title: "For eaters",
   description: "A balanced day of meals within your budget, from food vendors near you, with every choice explained.",
-};
+}, { ownImage: true });
 
 // Real dishes and prices from the sample vendors (₦4,000 budget, eater in Tanke).
 const SAMPLE: { slot: string; dish: string; where: string; price: number; groups: FoodGroup[] }[] = [

@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { shareMeta } from "@/components/seo";
 import { Icon } from "@/components/icons";
 import { CtaBand } from "@/components/site/cta-band";
 import { PageHero, SOURCES, SectionHead, SitePage, Source } from "@/components/site/section";
 import { SiteHeader } from "@/components/site/site-header";
 import { FOOD_GROUPS } from "@/components/food-groups";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = shareMeta("/guide", {
   title: "What a balanced day looks like",
   description: "Nigeria's national food guide in plain words, with Nigerian foods under each part. General guidance, not medical advice.",
-};
+});
 
 // Tiers as Nigeria's food-based dietary guidelines describe them (FAO page), base first.
 const TIERS = [

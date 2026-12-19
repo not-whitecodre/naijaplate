@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import { shareMeta } from "@/components/seo";
 import Link from "next/link";
 import { LegalPage } from "@/components/site/legal";
 import { CONTACT_EMAIL, CONTACT_HREF } from "@/components/site/contact";
 
 
-export const metadata: Metadata = {
+export const metadata: Metadata = shareMeta("/privacy", {
   title: "Privacy",
   description: "What NaijaPlate collects, why, and what it never does with it.",
-};
+});
 
 export default function PrivacyPage() {
   return (

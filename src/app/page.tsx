@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { shareMeta } from "@/components/seo";
 import { SupplierIllustration } from "@/components/site/supplier-illustration";
 import { AppHome } from "@/components/app-home";
 import { AndroidAppLink } from "@/components/android-link";
@@ -16,9 +17,11 @@ import { SiteFooter } from "@/components/site-footer";
 import { CountUp } from "@/components/site/count-up";
 import { buttonClass } from "@/components/ui/button";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = shareMeta("/", {
   title: { absolute: "NaijaPlate: balanced meals on your budget, from vendors near you" },
-};
+  description:
+    "An AI agent plans balanced meals on your budget from food vendors around you in Ilorin. Vendors keep their menus true with one tap, and ingredient suppliers show vendors their price lists.",
+}, { ownImage: true });
 
 function Bullet({ icon, title, children }: { icon: IconName; title: string; children: ReactNode }) {
   return (
@@ -86,9 +89,25 @@ const FAQ: { q: string; a: ReactNode }[] = [
   },
 ];
 
+// Structured data for search engines: what NaijaPlate is, that it's free, and where.
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "NaijaPlate",
+  url: "https://naijaplate.vercel.app",
+  description:
+    "AI meal planning for Ilorin: balanced meals on your budget from food vendors near you. Vendors keep their menus true with one tap, and ingredient suppliers show vendors their price lists.",
+  applicationCategory: "HealthApplication",
+  operatingSystem: "Web, Android",
+  inLanguage: "en-NG",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "NGN" },
+  areaServed: { "@type": "City", name: "Ilorin", containedInPlace: { "@type": "Country", name: "Nigeria" } },
+};
+
 export default function HomePage() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }} />
       {/* Hero */}
       <div className="relative isolate overflow-hidden bg-[#0a1430] text-white">
         <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(80%_60%_at_75%_40%,rgba(31,79,216,.45),transparent_70%)]" />

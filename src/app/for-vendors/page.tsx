@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { shareMeta } from "@/components/seo";
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/icons";
 import { CtaBand } from "@/components/site/cta-band";
@@ -8,10 +9,10 @@ import { SiteHeader } from "@/components/site/site-header";
 import { ReadBackDemo, SoldOutDemo } from "@/components/site/vendor-demo";
 import { buttonClass } from "@/components/ui/button";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = shareMeta("/for-vendors", {
   title: "For vendors",
   description: "Type your menu the way you say it, answer one-tap questions, and get a shop page people nearby can see.",
-};
+}, { ownImage: true });
 
 const STEPS: { icon: IconName; title: string; text: string }[] = [
   { icon: "store", title: "Tell us about your stall", text: "Your business name, your area, a landmark people know, the days you open and your hours. One question per screen." },

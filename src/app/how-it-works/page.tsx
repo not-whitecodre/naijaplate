@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { shareMeta } from "@/components/seo";
 import { AndroidAppLink } from "@/components/android-link";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -7,10 +8,10 @@ import { CtaBand } from "@/components/site/cta-band";
 import { MockScreen, PageHero, SectionHead, SitePage } from "@/components/site/section";
 import { SiteHeader } from "@/components/site/site-header";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = shareMeta("/how-it-works", {
   title: "How it works",
   description: "The full journey for eaters and vendors: from sign-in to a balanced plan, and from a typed menu to a live shop page.",
-};
+});
 
 /* Tiny building blocks for the drawn screens. */
 const Title = ({ children }: { children: ReactNode }) => <p className="font-display text-[15px] leading-tight font-semibold">{children}</p>;

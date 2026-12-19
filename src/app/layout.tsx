@@ -26,6 +26,9 @@ export const metadata: Metadata = {
   applicationName: "NaijaPlate",
   appleWebApp: { capable: true, title: "NaijaPlate", statusBarStyle: "default" },
   formatDetection: { telephone: false },
+  // Defaults for every page; public pages add their own url, title and description (components/seo.ts).
+  openGraph: { type: "website", siteName: "NaijaPlate", locale: "en_NG" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

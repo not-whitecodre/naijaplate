@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { shareMeta } from "@/components/seo";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { CtaBand } from "@/components/site/cta-band";
@@ -7,10 +8,10 @@ import { CONTACT_EMAIL, CONTACT_HREF } from "@/components/site/contact";
 import { PageHero, SOURCES, SectionHead, SitePage, Source } from "@/components/site/section";
 import { SiteHeader } from "@/components/site/site-header";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = shareMeta("/about", {
   title: "About",
   description: "Why NaijaPlate exists, what it does, and how it was built at the Kwara AI Summit 2.0 AI Hackathon.",
-};
+});
 
 const REPO = "https://github.com/not-whitecodre/naijaplate";
 
