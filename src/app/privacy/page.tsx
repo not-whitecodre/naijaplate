@@ -46,9 +46,9 @@ export default function PrivacyPage() {
       <section>
         <h2>The AI model</h2>
         <p>
-          To plan your day, the meal agent sends an AI model what it needs: your area name, budget, the meals you eat, which ones you cook, the foods you avoid and
+          To plan your day, the meal agent sends an AI model what it needs: your area name, budget, the meals you eat, which ones you cook, the foods you avoid (including any words you add yourself) and
           your activity level, plus nearby vendors&apos; shop names, distances, dishes and prices. To read a menu, the menu reader sends only the menu text the
-          vendor typed. Requests go to the AI model through OpenRouter.
+          vendor typed. Requests go to the AI model through OpenRouter, or to Google Gemini if that service is unavailable.
         </p>
         <p>
           <strong>Your name, email, landmark and location are never sent to the AI model.</strong> Your landmark is shown only to you.
