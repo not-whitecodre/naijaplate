@@ -27,7 +27,7 @@ export async function sessionUserById(userId: string): Promise<SessionUser | nul
   const rows = must(
     await db()
       .from("users")
-      .select("user_id, role, display_name, avatar_path, is_demo, vendors(vendor_id, intake_complete, business_name), eater_profiles(user_id)")
+      .select("user_id, role, display_name, avatar_path, is_demo, vendors(vendor_id, intake_complete, business_name), suppliers(supplier_id, intake_complete, business_name), eater_profiles(user_id)")
       .eq("user_id", userId)
       .limit(1),
   ) as unknown as {
@@ -37,20 +37,24 @@ export async function sessionUserById(userId: string): Promise<SessionUser | nul
     avatar_path: string | null;
     is_demo: boolean;
     vendors: { vendor_id: string; intake_complete: boolean; business_name: string | null }[];
+    suppliers: { supplier_id: string; intake_complete: boolean; business_name: string | null } | { supplier_id: string; intake_complete: boolean; business_name: string | null }[] | null; // unique owner: an object
     eater_profiles: { user_id: string } | { user_id: string }[] | null; // one-to-one joins come back as an object
   }[];
   const u = rows[0];
   if (!u) return null;
   const vendor = u.vendors?.[0];
+  const supplier = Array.isArray(u.suppliers) ? u.suppliers[0] : u.suppliers ?? undefined;
   const hasEaterProfile = Array.isArray(u.eater_profiles) ? u.eater_profiles.length > 0 : Boolean(u.eater_profiles);
   const needsOnboarding =
-    u.role === null || (u.role === "eater" && !hasEaterProfile) || (u.role === "vendor" && !vendor?.intake_complete);
+    u.role === null || (u.role === "eater" && !hasEaterProfile) || (u.role === "vendor" && !vendor?.intake_complete) || (u.role === "supplier" && !supplier?.intake_complete);
   return {
     userId: u.user_id,
     role: u.role,
     displayName: u.display_name,
     vendorId: vendor?.vendor_id,
     avatarUrl: imageUrl(u.avatar_path),
+    supplierId: supplier?.supplier_id,
+    supplierName: supplier?.business_name ?? undefined,
     vendorName: vendor?.business_name ?? undefined,
     isSample: u.is_demo,
     needsOnboarding,

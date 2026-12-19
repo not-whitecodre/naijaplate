@@ -2,7 +2,7 @@
 // Owned by the backend session. Frontend: import, do not edit; ask for changes.
 // Money is whole naira. Dates are Africa/Lagos local dates as "YYYY-MM-DD".
 
-export type Role = "eater" | "vendor" | "admin";
+export type Role = "eater" | "vendor" | "supplier" | "admin";
 export type MealSlot = "breakfast" | "lunch" | "dinner" | "snack";
 export type FoodGroup = "staple" | "animal_protein" | "legume" | "vegetable" | "fruit";
 export type Flag = "fried" | "oily" | "sugary";
@@ -27,6 +27,8 @@ export interface SessionUser {
   displayName: string;
   vendorId?: string;
   avatarUrl?: string | null; // their own profile photo, shown only to them
+  supplierId?: string;
+  supplierName?: string; // the supplier business name, for suppliers
   vendorName?: string; // the shop's business name, for vendors (displayName is the person)
   isSample: boolean; // a "Try a sample account" user, not a real person
   needsOnboarding: boolean; // true until the eater profile or the vendor intake is complete
@@ -37,7 +39,7 @@ export interface SessionUser {
 //   which sends the person to `next`, or to /welcome if they still need onboarding.
 // - POST /api/auth/signout
 // Onboarding:
-// - POST /api/onboarding/role { role: "eater" | "vendor" } -> SessionUser
+// - POST /api/onboarding/role { role: "eater" | "vendor" | "supplier" } -> SessionUser
 // - POST /api/onboarding/eater EaterOnboarding -> SessionUser (then GET /api/plan/today makes the first plan)
 export interface EaterOnboarding {
   areaId: string;
@@ -292,3 +294,68 @@ export interface ShopDetails {
 // - POST /api/auth/email/start  { email } -> { ok: true }   (sends the code; creates the account on first use)
 // - POST /api/auth/email/verify { email, code } -> SessionUser   (signed in; use nextPathFor(user) to go on)
 // Errors come as { error } with a plain sentence: show as-is. 429 means too many tries.
+
+
+// ---- Suppliers (small first version: a price list, "Suppliers near you" for vendors, and a short enquiry with a one-tap answer) ----
+// Out on purpose: orders, payments, delivery, price judging, chat, phone numbers, any model.
+//
+// Supplier role (sample supplier accounts cannot change the business or the price list: 403; they can answer enquiries):
+// - POST   /api/supplier/setup { businessName, areaId, landmark?, description?, items: [{name, unit, priceNgn}] (1 to 20) } -> SessionUser (supplier is ready)
+// - GET    /api/supplier/me -> SupplierProfile
+// - PATCH  /api/supplier/profile { businessName?, areaId?, landmark?, description? } -> SupplierProfile
+// - POST   /api/supplier/items { name, unit, priceNgn } -> SupplierItem
+// - PATCH  /api/supplier/items/[itemId] { name?, unit?, priceNgn?, inStock? } -> SupplierItem
+// - DELETE /api/supplier/items/[itemId] -> { ok: true }
+// - GET    /api/supplier/enquiries -> Enquiry[] (newest first, up to 50)
+// - PATCH  /api/supplier/enquiries/[enquiryId] { status: "seen" | "can_supply" | "cannot_supply" } -> Enquiry (sample suppliers MAY answer, so the sample loop works end to end)
+// Vendor role (a vendor whose shop setup is finished):
+// - GET    /api/suppliers?q= -> SupplierListEntry[] (all suppliers, nearest first; q matches the business name or an item name)
+// - GET    /api/suppliers/[supplierId] -> SupplierProfile
+// - POST   /api/suppliers/[supplierId]/enquiries { itemId?, note } -> Enquiry (note 2 to 140 characters; sample vendors MAY send, so the sample loop works end to end)
+// - GET    /api/vendor/enquiries -> Enquiry[] (this vendor's, newest first, up to 50)
+export interface SupplierItem {
+  itemId: string;
+  name: string;
+  unit: string; // for example "50 kg bag" or "Paint bucket"
+  priceNgn: number; // whole naira per unit, as the supplier states it (not checked or judged by us)
+  inStock: boolean;
+  updatedAt: string; // ISO
+}
+
+export interface SupplierProfile {
+  supplierId: string;
+  businessName: string;
+  areaId: string;
+  areaName: string;
+  landmark: string | null;
+  description: string | null;
+  isSample: boolean;
+  items: SupplierItem[];
+}
+
+export interface SupplierListEntry {
+  supplierId: string;
+  businessName: string;
+  areaName: string;
+  distanceLabel: string; // "Same area", "About 15 min walk (approximate)" or "Elsewhere in Ilorin"
+  description: string | null;
+  isSample: boolean;
+  itemCount: number;
+  inStockCount: number;
+  matchingItems: string[]; // item names that matched q (empty when there is no q)
+}
+
+export type EnquiryStatus = "sent" | "seen" | "can_supply" | "cannot_supply";
+
+export interface Enquiry {
+  enquiryId: string;
+  supplierId: string;
+  supplierName: string;
+  vendorId: string;
+  vendorName: string; // the shop's business name (already public)
+  itemName: string | null; // null when the enquiry is not about one item
+  note: string;
+  status: EnquiryStatus;
+  createdAt: string; // ISO
+  updatedAt: string; // ISO
+}

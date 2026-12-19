@@ -9,6 +9,7 @@ type Row = {
   display_name: string;
   eater_profiles: { daily_budget_ngn: number; home_cooking: string; avoid_tags: string[]; areas: { name: string } } | null;
   vendors: { vendor_type: string; areas: { name: string } | null }[];
+  suppliers: { areas: { name: string } | null } | { areas: { name: string } | null }[] | null;
 };
 
 const naira = (n: number) => `₦${n.toLocaleString("en-NG")}`;
@@ -17,7 +18,7 @@ export const GET = handle(async () => {
   const rows = must(
     await db()
       .from("users")
-      .select("user_id, role, display_name, eater_profiles(daily_budget_ngn, home_cooking, avoid_tags, areas(name)), vendors(vendor_type, areas(name))")
+      .select("user_id, role, display_name, eater_profiles(daily_budget_ngn, home_cooking, avoid_tags, areas(name)), vendors(vendor_type, areas(name)), suppliers(areas(name))")
       .eq("is_demo", true)
       .order("role")
       .order("user_id"),
@@ -33,6 +34,10 @@ export const GET = handle(async () => {
     } else if (r.role === "vendor" && r.vendors[0]) {
       const v = r.vendors[0];
       blurb = `${v.vendor_type[0].toUpperCase()}${v.vendor_type.slice(1)}${v.areas ? `, ${v.areas.name}` : ""}`;
+    }
+    else if (r.role === "supplier") {
+      const s = Array.isArray(r.suppliers) ? r.suppliers[0] : r.suppliers;
+      blurb = `Sells ingredients${s?.areas ? `, ${s.areas.name}` : ""}`;
     }
     return { userId: r.user_id, role: r.role, displayName: r.display_name, blurb };
   });
