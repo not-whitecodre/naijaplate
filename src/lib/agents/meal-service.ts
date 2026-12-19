@@ -52,6 +52,13 @@ async function finish(userId: string, trigger: string, startedAt: Date, run: () 
 }
 
 /** Today's plan for an eater. Asks the agent only if there is none yet, or when forced. */
+/** Today's saved plan if there is one. Never starts the agent. */
+export async function peekPlan(userId: string): Promise<PlanResponse> {
+  if (!(await eaterProfile(userId))) return { status: "no_profile" };
+  const existing = await currentPlan(userId);
+  return existing ? { status: "ok", plan: existing } : { status: "none" };
+}
+
 export async function todayPlan(userId: string, opts: { force?: boolean; trigger?: string } = {}): Promise<PlanResponse> {
   const profile = await eaterProfile(userId);
   if (!profile) return { status: "no_profile" };

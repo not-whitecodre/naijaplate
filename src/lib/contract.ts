@@ -131,8 +131,23 @@ export interface MealPlan {
 
 export type PlanResponse =
   | { status: "ok"; plan: MealPlan }
+  | { status: "none" } // only from GET /api/plan/today?peek=1: no plan saved for today yet, nothing was started
   | { status: "offline"; message: string; lastPlan?: MealPlan | null } // lastPlan: today's saved plan, if any, shown as-is with its time
   | { status: "no_profile" };
+
+// Account settings (real accounts only; sample accounts get 403 on every change):
+// - GET   /api/account -> AccountView
+// - PATCH /api/account { displayName } -> AccountView
+// - POST  /api/account/email/start { email } -> { ok: true }   (email-code accounts only: sends a 6-digit code to the NEW address)
+// - POST  /api/account/email/verify { email, code } -> AccountView
+export interface AccountView {
+  displayName: string; // the person's name (a vendor's shop name is edited in Shop details)
+  email: string | null;
+  signInMethod: "google" | "email" | "sample";
+  role: Role | null;
+  canChangeEmail: boolean; // false for Google accounts (the email belongs to the Google account) and sample accounts
+  canEdit: boolean; // false for sample accounts
+}
 
 // Eater questions about today's plan. Routes:
 // - GET  /api/chat          -> { messages: ChatLine[] } (today's conversation)
