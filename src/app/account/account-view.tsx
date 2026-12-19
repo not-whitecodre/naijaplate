@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { AccountView, SessionUser } from "@/lib/contract";
 import { useSignOut } from "@/components/account-control";
 import { CodeStep } from "@/components/auth/code-step";
 import { cx } from "@/components/cx";
+import { Avatar, removeAvatar, uploadAvatar } from "@/components/avatar";
 import { Icon, type IconName } from "@/components/icons";
 import { RequireSession } from "@/components/require-session";
 import { postJson, readJson, sendJson, sessionChanged } from "@/components/session";
@@ -21,7 +22,6 @@ const NAME_MIN = 2;
 const NAME_MAX = 60;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const initial = (name: string) => name.trim().charAt(0).toUpperCase() || "?";
 const message = (err: unknown, fallback: string) => (err instanceof Error && err.message ? err.message : fallback);
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
@@ -66,8 +66,126 @@ function AccountSkeleton() {
   );
 }
 
+/** The photo: tap to choose one (or remove it). Shrunk and cropped square in the browser first. */
+function PhotoControl({
+  view,
+  name,
+  onChange,
+  onError,
+}: {
+  view: AccountView;
+  name: string;
+  onChange: (url: string | null) => void;
+  onError: (text: string | null) => void;
+}) {
+  const file = useRef<HTMLInputElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const [menu, setMenu] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!menu) return;
+    const away = (e: PointerEvent) => box.current && !box.current.contains(e.target as Node) && setMenu(false);
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [menu]);
+
+  async function run(job: () => Promise<void>) {
+    setMenu(false);
+    setBusy(true);
+    onError(null);
+    try {
+      await job();
+      sessionChanged();
+    } catch (err) {
+      onError(message(err, "That didn't work. Try again."));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const pick = () => file.current?.click();
+  const photo = (
+    <span className="relative block size-16">
+      <Avatar name={name} url={view.avatarUrl} size={64} className="text-2xl" />
+      {busy && (
+        <span aria-hidden className="absolute inset-0 grid place-items-center rounded-full bg-ink/45">
+          <span className="size-5 animate-spin rounded-full border-2 border-white border-r-transparent motion-reduce:animate-none" />
+        </span>
+      )}
+    </span>
+  );
+
+  if (!view.canEdit) return <div className="mt-7 shrink-0">{photo}</div>;
+
+  return (
+    <div ref={box} className="relative mt-7 flex shrink-0 flex-col items-center gap-2">
+      <button
+        type="button"
+        disabled={busy}
+        aria-busy={busy || undefined}
+        aria-haspopup={view.avatarUrl ? "menu" : undefined}
+        aria-expanded={view.avatarUrl ? menu : undefined}
+        onClick={() => (view.avatarUrl ? setMenu(!menu) : pick())}
+        className="relative rounded-full transition-transform duration-150 active:scale-[0.97] motion-reduce:transition-none"
+      >
+        {photo}
+        <span aria-hidden className="absolute -right-0.5 -bottom-0.5 grid size-7 place-items-center rounded-full border-2 border-surface bg-primary text-white">
+          <Icon name="pencil" size={13} />
+        </span>
+        <span className="sr-only">{view.avatarUrl ? "Change or remove your photo" : "Add a photo"}</span>
+      </button>
+      <input
+        ref={file}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          if (!f) return;
+          void run(async () => {
+            onChange(await uploadAvatar(f));
+            toast("Photo saved.");
+          });
+        }}
+      />
+      {menu && (
+        <div role="menu" className="np-in absolute top-full left-0 z-30 mt-2 flex w-48 flex-col gap-1 rounded-card border border-line bg-surface p-1.5 shadow-[0_18px_40px_-20px_rgba(15,27,51,.45)]">
+          <button role="menuitem" type="button" onClick={pick} className="flex min-h-11 items-center gap-2.5 rounded-control px-3 text-left text-[15px] font-medium hover:bg-canvas">
+            <Icon name="pencil" size={17} />
+            Choose photo
+          </button>
+          <button
+            role="menuitem"
+            type="button"
+            onClick={() =>
+              void run(async () => {
+                await removeAvatar();
+                onChange(null);
+                toast("Photo removed.");
+              })
+            }
+            className="flex min-h-11 items-center gap-2.5 rounded-control px-3 text-left text-[15px] font-medium text-danger hover:bg-danger-tint"
+          >
+            <Icon name="x" size={17} />
+            Remove photo
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Name: Save shows only once it has changed. */
 function NameBlock({ view, onSaved }: { view: AccountView; onSaved: (v: AccountView) => void }) {
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const [name, setName] = useState(view.displayName);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -101,9 +219,12 @@ function NameBlock({ view, onSaved }: { view: AccountView; onSaved: (v: AccountV
       }}
       className="flex items-start gap-4"
     >
-      <span aria-hidden className="mt-7 grid size-16 shrink-0 place-items-center rounded-full bg-primary-tint text-2xl font-semibold text-primary">
-        {initial(clean || view.displayName)}
-      </span>
+      <PhotoControl
+        view={view}
+        name={clean || view.displayName}
+        onChange={(url) => onSaved({ ...view, avatarUrl: url })}
+        onError={setPhotoError}
+      />
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <TextField
           label="Your name"
@@ -117,6 +238,13 @@ function NameBlock({ view, onSaved }: { view: AccountView; onSaved: (v: AccountV
           autoComplete="name"
           error={(changed && problem) || error || undefined}
         />
+        <p className="-mt-1 text-[13px] text-muted">Your photo is only shown to you, never to vendors or other people.</p>
+        {photoError && (
+          <p role="alert" className="flex items-start gap-2 rounded-control bg-danger-tint px-4 py-3 text-sm font-medium text-danger">
+            <Icon name="alert" size={18} className="mt-px shrink-0" />
+            {photoError}
+          </p>
+        )}
         {view.canEdit && changed && (
           <div className="np-in flex gap-2">
             <Button type="submit" loading={busy} disabled={!!problem}>

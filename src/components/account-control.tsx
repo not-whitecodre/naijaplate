@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
+import { Avatar } from "@/components/avatar";
 import { useSession } from "@/components/session";
 import { SampleBadge } from "@/components/ui/badge";
 import { RailLabel, RailTip } from "@/components/rail-label";
@@ -29,8 +30,6 @@ export function useSignOut() {
   }
   return { busy, signOut };
 }
-
-const initial = (name: string) => name.trim().charAt(0).toUpperCase() || "?";
 
 /** Phones: an avatar button that opens a small menu with the name, Switch and Sign out. */
 export function AccountMenu() {
@@ -65,7 +64,7 @@ export function AccountMenu() {
         onClick={() => setOpen(!open)}
         className="grid size-11 place-items-center rounded-full"
       >
-        <span className="grid size-9 place-items-center rounded-full bg-primary-tint text-sm font-semibold text-primary">{initial(user.displayName)}</span>
+        <Avatar name={user.displayName} url={user.avatarUrl} size={36} />
         <span className="sr-only">Account menu</span>
       </button>
       {open && (
@@ -117,9 +116,7 @@ export function AccountCard() {
         aria-current={path === "/account" ? "page" : undefined}
         className="-m-1.5 flex items-center gap-2.5 rounded-control p-1.5 hover:bg-canvas aria-[current=page]:bg-primary-tint rail:m-0 rail:p-0"
       >
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-tint text-sm font-semibold text-primary">
-          <span aria-hidden>{initial(user.displayName)}</span>
-        </span>
+        <Avatar name={user.displayName} url={user.avatarUrl} size={36} />
         <span className="sr-only">Account: {user.displayName}</span>
         <span aria-hidden className="flex min-w-0 flex-1 flex-col gap-0.5 rail:hidden">
           <span className="text-sm leading-snug font-medium break-words">{user.displayName}</span>
