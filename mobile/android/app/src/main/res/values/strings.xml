@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">NaijaPlate</string>
+    <string name="title_activity_main">NaijaPlate</string>
+    <string name="package_name">app.vercel.naijaplate</string>
+    <string name="custom_url_scheme">app.vercel.naijaplate</string>
+</resources>
