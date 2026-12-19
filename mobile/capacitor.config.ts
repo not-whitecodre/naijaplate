@@ -18,7 +18,8 @@ const config: CapacitorConfig = {
   },
   plugins: {
     SplashScreen: { launchShowDuration: 900, backgroundColor: "#1f4fd8", showSpinner: false, androidScaleType: "CENTER_INSIDE" },
-    StatusBar: { style: "DARK", backgroundColor: "#f5f7fb", overlaysWebView: false },
+    // MainActivity.java leaves room for the system bars itself, so the web view is never drawn under them.
+    SystemBars: { insetsHandling: "disable" },
   },
 };
 
