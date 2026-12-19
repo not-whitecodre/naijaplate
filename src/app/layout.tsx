@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     template: "%s · NaijaPlate",
   },
   description:
-    "An AI agent plans balanced meals on your budget from food vendors around you, and vendors keep their menus fresh with one tap.",
+    "A simple tool for food vendors: set up your menu by typing it or taking a photo, keep it true with one tap. An AI agent plans balanced meals on a budget for the people who eat from them.",
   applicationName: "NaijaPlate",
   appleWebApp: { capable: true, title: "NaijaPlate", statusBarStyle: "default" },
   formatDetection: { telephone: false },

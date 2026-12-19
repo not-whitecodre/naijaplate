@@ -18,9 +18,9 @@ import { CountUp } from "@/components/site/count-up";
 import { buttonClass } from "@/components/ui/button";
 
 export const metadata: Metadata = shareMeta("/", {
-  title: { absolute: "NaijaPlate: balanced meals on your budget, from vendors near you" },
+  title: { absolute: "NaijaPlate: a simple tool for food vendors, and balanced meals for their customers" },
   description:
-    "An AI agent plans balanced meals on your budget from food vendors around you in Ilorin. Vendors keep their menus true with one tap, and ingredient suppliers show vendors their price lists.",
+    "Food vendors in Ilorin set up their menu by typing it or taking a photo, and keep it true with one tap. An AI agent plans each eater's day from the vendors open near them, within budget. Ingredient suppliers show vendors their price lists.",
 }, { ownImage: true });
 
 function Bullet({ icon, title, children }: { icon: IconName; title: string; children: ReactNode }) {
@@ -120,26 +120,30 @@ export default function HomePage() {
                 Food vendors in Ilorin, Kwara State
               </p>
               <h1 className="text-[36px] leading-[1.08] font-semibold min-[400px]:text-[42px] lg:text-[clamp(38px,min(4.2vw,6.6svh),56px)]">
-                Balanced meals on your budget, from the vendors near you.
+                A simple tool for food vendors, and balanced meals for the people who eat from them.
               </h1>
               <p className="max-w-xl text-[17px] leading-relaxed text-white/75 lg:text-[clamp(16px,2.3svh,19px)]">
-                Tell NaijaPlate your area, your budget and what you avoid, once. An AI agent plans today&apos;s meals from nearby vendors and home cooking, and
-                explains every choice in plain words.
+                Vendors set up their menu by typing it or taking a photo, and keep it true with one tap. An AI agent then plans each eater&apos;s day from
+                the vendors open near them, within budget, and explains every choice.
               </p>
             </div>
             <div className="flex flex-col gap-3 min-[420px]:flex-row">
-              <Link href="/signup" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-control bg-white px-6 font-medium whitespace-nowrap text-primary hover:bg-primary-tint">
-                Get started
+              <Link href="/signup?as=vendor" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-control bg-white px-6 font-medium whitespace-nowrap text-primary hover:bg-primary-tint">
+                I run a food business
                 <Icon name="arrow-right" />
               </Link>
-              <Link href="/signin?sample=1" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-control px-6 font-medium whitespace-nowrap text-white ring-1 ring-white/40 hover:bg-white/10">
-                Try a sample account
+              <Link href="/signup?as=eater" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-control px-6 font-medium whitespace-nowrap text-white ring-1 ring-white/40 hover:bg-white/10">
+                I want meals planned
               </Link>
             </div>
             <p className="text-sm text-white/60">
               No sign-in needed to look around.{" "}
+              <Link href="/signin?sample=1" className="font-medium text-white underline underline-offset-4 hover:text-[#c9d6ff]">
+                Try a sample account
+              </Link>{" "}
+              or{" "}
               <Link href="/market" className="font-medium text-white underline underline-offset-4 hover:text-[#c9d6ff]">
-                Browse the market
+                browse the market
               </Link>
             </p>
           </div>
