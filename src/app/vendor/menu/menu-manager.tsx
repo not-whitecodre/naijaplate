@@ -410,11 +410,26 @@ function Menu({ user }: { user: SessionUser }) {
                   className="flex flex-col gap-4 p-5 md:flex-row md:items-center md:gap-6"
                 >
                   <div className="flex min-w-0 flex-1 gap-4">
-                    <DishPhoto
-                      url={d.imageUrl}
-                      name={d.name}
-                      className="size-14 shrink-0 sm:size-16"
-                    />
+                    {!d.imageUrl && !locked ? (
+                      // No photo yet: the empty spot is the way to add one (opens the dish editor, which has the photo picker).
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setConfirming(null);
+                          setEditing(d.menuItemId);
+                        }}
+                        className="flex size-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-control border border-dashed border-primary/50 bg-primary-tint/50 text-[11px] font-medium text-primary hover:bg-primary-tint sm:size-16"
+                      >
+                        <Icon name="camera" size={18} />
+                        Add photo<span className="sr-only"> of {d.name}</span>
+                      </button>
+                    ) : (
+                      <DishPhoto
+                        url={d.imageUrl}
+                        name={d.name}
+                        className="size-14 shrink-0 sm:size-16"
+                      />
+                    )}
                     <div className="flex min-w-0 flex-1 flex-col gap-2">
                       <div className="flex items-baseline justify-between gap-3 md:justify-start">
                         <p

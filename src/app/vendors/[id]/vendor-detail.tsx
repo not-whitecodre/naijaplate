@@ -1,5 +1,6 @@
 "use client";
 
+import { DishPhotoZoom } from "@/components/dish-photo-zoom";
 import { PinMap, osmLink } from "@/components/location/map";
 import { hoursLabel, timeLabel } from "@/components/hours";
 import Link from "next/link";
@@ -21,7 +22,7 @@ import { Card } from "@/components/ui/card";
 import { AllergenNote, StateNotice } from "@/components/ui/notice";
 import { Price } from "@/components/ui/price";
 import { StorefrontSkeleton } from "@/components/ui/skeleton";
-import { DishPhoto, VendorCover } from "@/components/vendor-photo";
+import { VendorCover } from "@/components/vendor-photo";
 import { AppShell } from "@/components/app-shell";
 import { PublicTopBar } from "@/components/public-top-bar";
 import { QuietFooter } from "@/components/quiet-footer";
@@ -188,11 +189,7 @@ function Detail({ id, aside }: { id: string; aside?: React.ReactNode }) {
           <ul className="np-stagger flex flex-col divide-y divide-line rounded-card border border-line bg-surface">
             {[...available, ...soldOut].map((m) => (
               <li key={m.menuItemId} className="flex gap-4 p-5">
-                <DishPhoto
-                  url={m.imageUrl}
-                  name={m.name}
-                  className="size-16 shrink-0 sm:size-20"
-                />
+                <DishPhotoZoom url={m.imageUrl} name={m.name} className="size-16 shrink-0 sm:size-20" bigClassName="size-[88px] sm:size-28" />
                 <div className="flex min-w-0 flex-1 flex-col gap-2.5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">

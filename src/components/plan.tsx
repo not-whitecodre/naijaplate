@@ -1,10 +1,10 @@
 import type { MealPlan, MealSlot, PlannedMeal } from "@/lib/contract";
+import { DishPhotoZoom } from "@/components/dish-photo-zoom";
 import { cx } from "@/components/cx";
 import { Icon, type IconName } from "@/components/icons";
 import { AgentNote } from "@/components/agent-note";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { DishPhoto } from "@/components/vendor-photo";
 import { Price, formatNaira } from "@/components/ui/price";
 import { FoodGroupBar, FoodGroupTags } from "@/components/food-groups";
 
@@ -52,11 +52,7 @@ export function MealCard({ meal }: { meal: PlannedMeal }) {
       <ul className="flex flex-col divide-y divide-line">
         {meal.items.map((item) => (
           <li key={item.name} className="flex gap-3 py-3 first:pt-0 last:pb-0">
-            <DishPhoto
-              url={item.imageUrl}
-              name={item.name}
-              className="size-12 shrink-0"
-            />
+            <DishPhotoZoom url={item.imageUrl} name={item.name} className="size-12 shrink-0" bigClassName="size-[88px]" />
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="min-w-0">
