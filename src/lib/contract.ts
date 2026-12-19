@@ -72,7 +72,7 @@ export interface AroundMeDish {
 export interface AroundMeVendor {
   vendorId: string;
   businessName: string;
-  vendorType: string;
+  vendorType: string; // what eaters read: the vendor's own word when they gave one, else the type ("" when "other" has no word)
   areaName: string;
   landmark: string | null;
   distanceLabel: string; // "Same area" or "About 10 min walk (approximate)"
@@ -173,6 +173,7 @@ export interface IntakeState {
   areaId: string | null;
   landmark: string | null;
   vendorType: VendorType | null;
+  vendorTypeOther: string | null; // the vendor's own word when vendorType is "other"
   openDays: string[]; // "Mon".."Sun"
   openFrom: string | null; // "07:00"
   openTo: string | null;
@@ -249,6 +250,7 @@ export interface VendorOverview {
 export interface ShopDetails {
   businessName: string;
   vendorType: VendorType;
+  vendorTypeOther: string | null; // the vendor's own word when vendorType is "other"
   areaId: string;
   areaName: string;
   landmark: string | null;

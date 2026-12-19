@@ -9,6 +9,7 @@ type VendorRow = {
   area_id: string | null;
   landmark_text: string | null;
   vendor_type: string;
+  vendor_type_other: string | null;
   open_days: string[];
   open_from: string | null;
   open_to: string | null;
@@ -24,7 +25,7 @@ export async function vendorForOwner(userId: string): Promise<VendorRow | null> 
   const rows = must(
     await db()
       .from("vendors")
-      .select("vendor_id, business_name, area_id, landmark_text, vendor_type, open_days, open_from, open_to, intake_complete, notes, menu_items(menu_item_id)")
+      .select("vendor_id, business_name, area_id, landmark_text, vendor_type, vendor_type_other, open_days, open_from, open_to, intake_complete, notes, menu_items(menu_item_id)")
       .eq("owner_user_id", userId)
       .limit(1),
   ) as unknown as VendorRow[];
@@ -33,7 +34,7 @@ export async function vendorForOwner(userId: string): Promise<VendorRow | null> 
 
 export function stateOf(v: VendorRow | null): IntakeState {
   if (!v)
-    return { step: "start", vendorId: null, businessName: null, areaId: null, landmark: null, vendorType: null, openDays: [], openFrom: null, openTo: null, menuCount: 0 };
+    return { step: "start", vendorId: null, businessName: null, areaId: null, landmark: null, vendorType: null, vendorTypeOther: null, openDays: [], openFrom: null, openTo: null, menuCount: 0 };
   const step: IntakeState["step"] = v.intake_complete ? "done" : !v.area_id ? "location" : !v.notes?.includes(DETAILS_MARK) ? "details" : "menu";
   return {
     step,
@@ -42,6 +43,7 @@ export function stateOf(v: VendorRow | null): IntakeState {
     areaId: v.area_id,
     landmark: v.landmark_text,
     vendorType: v.vendor_type as VendorType,
+    vendorTypeOther: v.vendor_type === "other" ? v.vendor_type_other : null,
     openDays: v.open_days,
     openFrom: v.open_from?.slice(0, 5) ?? null,
     openTo: v.open_to?.slice(0, 5) ?? null,
@@ -84,12 +86,12 @@ export async function setLocation(vendorId: string, loc: LocationInput): Promise
   );
 }
 
-export async function setDetails(v: { vendorId: string; vendorType: VendorType; openDays: string[]; openFrom: string; openTo: string; notes: string | null }): Promise<void> {
+export async function setDetails(v: { vendorId: string; vendorType: VendorType; vendorTypeOther?: string | null; openDays: string[]; openFrom: string; openTo: string; notes: string | null }): Promise<void> {
   const notes = v.notes?.includes(DETAILS_MARK) ? v.notes : [v.notes, DETAILS_MARK].filter(Boolean).join("\n");
   must(
     await db()
       .from("vendors")
-      .update({ vendor_type: v.vendorType, open_days: v.openDays, open_from: v.openFrom, open_to: v.openTo, notes })
+      .update({ vendor_type: v.vendorType, vendor_type_other: v.vendorType === "other" ? v.vendorTypeOther || null : null, open_days: v.openDays, open_from: v.openFrom, open_to: v.openTo, notes })
       .eq("vendor_id", v.vendorId),
   );
 }

@@ -6,12 +6,14 @@ import { shopOwner } from "@/lib/shop-guard";
 import { imageUrl } from "@/lib/storage";
 import { inIlorin, nearestArea } from "@/lib/geo";
 import type { ShopDetails, VendorType } from "@/lib/contract";
+import { VendorTypeOther } from "@/lib/vendor-type";
 
 const Time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 const Body = z
   .object({
     businessName: z.string().trim().min(2).max(80),
     vendorType: z.enum(["canteen", "street kitchen", "grill stand", "fruit stall", "other"]),
+    vendorTypeOther: VendorTypeOther.nullable(),
     openDays: z.array(z.enum(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])).min(1, "Choose at least one day."),
     openFrom: Time,
     openTo: Time,
@@ -25,12 +27,12 @@ const Body = z
 
 async function details(vendorId: string): Promise<ShopDetails> {
   const v = (
-    must(await db().from("vendors").select("business_name, vendor_type, area_id, landmark_text, directions, lat, lng, open_days, open_from, open_to, cover_image_path, areas(name)").eq("vendor_id", vendorId).limit(1)) as unknown as {
-      business_name: string; vendor_type: string; area_id: string; landmark_text: string | null; directions: string | null; lat: number | null; lng: number | null; cover_image_path: string | null; open_days: string[]; open_from: string | null; open_to: string | null; areas: { name: string } | null;
+    must(await db().from("vendors").select("business_name, vendor_type, vendor_type_other, area_id, landmark_text, directions, lat, lng, open_days, open_from, open_to, cover_image_path, areas(name)").eq("vendor_id", vendorId).limit(1)) as unknown as {
+      business_name: string; vendor_type: string; vendor_type_other: string | null; area_id: string; landmark_text: string | null; directions: string | null; lat: number | null; lng: number | null; cover_image_path: string | null; open_days: string[]; open_from: string | null; open_to: string | null; areas: { name: string } | null;
     }[]
   )[0];
   return {
-    businessName: v.business_name, vendorType: v.vendor_type as VendorType, areaId: v.area_id, areaName: v.areas?.name ?? "", landmark: v.landmark_text, directions: v.directions, lat: v.lat, lng: v.lng, coverImageUrl: imageUrl(v.cover_image_path),
+    businessName: v.business_name, vendorType: v.vendor_type as VendorType, vendorTypeOther: v.vendor_type === "other" ? v.vendor_type_other : null, areaId: v.area_id, areaName: v.areas?.name ?? "", landmark: v.landmark_text, directions: v.directions, lat: v.lat, lng: v.lng, coverImageUrl: imageUrl(v.cover_image_path),
     openDays: v.open_days, openFrom: v.open_from?.slice(0, 5) ?? null, openTo: v.open_to?.slice(0, 5) ?? null,
   };
 }
@@ -54,7 +56,11 @@ export const PATCH = handle(async (req: Request) => {
   if (from && to && from >= to) return fail(400, "Closing time must be after opening time.");
   const update: Record<string, unknown> = {};
   if (b.businessName !== undefined) update.business_name = b.businessName;
-  if (b.vendorType !== undefined) update.vendor_type = b.vendorType;
+  if (b.vendorType !== undefined) {
+    update.vendor_type = b.vendorType;
+    if (b.vendorType !== "other") update.vendor_type_other = null;
+  }
+  if (b.vendorTypeOther !== undefined && (b.vendorType ?? cur.vendorType) === "other") update.vendor_type_other = b.vendorTypeOther;
   if (b.openDays !== undefined) update.open_days = [...new Set(b.openDays)];
   if (b.openFrom !== undefined) update.open_from = b.openFrom;
   if (b.openTo !== undefined) update.open_to = b.openTo;

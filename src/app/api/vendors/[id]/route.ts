@@ -1,3 +1,4 @@
+import { typeLabel } from "@/lib/vendor-type";
 import { NextResponse } from "next/server";
 import { fail, handle } from "@/lib/http";
 import { coverUrl, effectiveItems, isSampleVendor, vendorById } from "@/lib/data/nearby";
@@ -13,7 +14,7 @@ export const GET = handle(async (_req: Request, ctx: { params: Promise<{ id: str
   const detail: VendorDetail = {
     vendorId: v.vendor_id,
     businessName: v.business_name,
-    vendorType: v.vendor_type,
+    vendorType: typeLabel(v.vendor_type, v.vendor_type_other),
     areaName: v.areas?.name ?? "",
     landmark: v.landmark_text,
     distanceLabel: "",

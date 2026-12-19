@@ -26,7 +26,7 @@ export const POST = handle(async (req: Request) => {
   if (r.error) return r.error;
   const p = Body.safeParse(await req.json().catch(() => null));
   if (!p.success) return fail(400, p.error.issues[0]?.message ?? "Type a question.");
-  if (await tooManyRecentRuns(r.user.userId, 20, 10)) return fail(429, BUSY);
+  if (await tooManyRecentRuns(r.user.userId, 40, 10)) return fail(429, BUSY);
   if (await modelBudgetSpent()) return fail(429, BUSY);
   return NextResponse.json(await ask(r.user.userId, p.data.text));
 });

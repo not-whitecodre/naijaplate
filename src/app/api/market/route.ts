@@ -1,3 +1,4 @@
+import { typeLabel } from "@/lib/vendor-type";
 import { NextResponse } from "next/server";
 import { db, must } from "@/lib/db";
 import { handle } from "@/lib/http";
@@ -10,7 +11,7 @@ export const GET = handle(async (req: Request) => {
   const areaId = new URL(req.url).searchParams.get("areaId");
   let q = db()
     .from("vendors")
-    .select("vendor_id, business_name, area_id, landmark_text, location_precision, vendor_type, open_days, open_from, open_to, intake_complete, cover_image_path, areas(name), users!owner_user_id(is_demo)")
+    .select("vendor_id, business_name, area_id, landmark_text, location_precision, vendor_type, vendor_type_other, open_days, open_from, open_to, intake_complete, cover_image_path, areas(name), users!owner_user_id(is_demo)")
     .eq("intake_complete", true)
     .not("area_id", "is", null);
   if (areaId) q = q.eq("area_id", areaId);
@@ -21,7 +22,7 @@ export const GET = handle(async (req: Request) => {
     return {
       vendorId: v.vendor_id,
       businessName: v.business_name,
-      vendorType: v.vendor_type,
+      vendorType: typeLabel(v.vendor_type, v.vendor_type_other),
       areaName: v.areas?.name ?? "",
       landmark: v.landmark_text,
       distanceLabel: "",

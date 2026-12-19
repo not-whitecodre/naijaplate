@@ -1,3 +1,4 @@
+import { typeLabel } from "@/lib/vendor-type";
 import { NextResponse } from "next/server";
 import { db, must } from "@/lib/db";
 import { fail, handle } from "@/lib/http";
@@ -19,7 +20,7 @@ export const GET = handle(async () => {
   const result: AroundMeVendor[] = near.map(({ vendor: v, walkMinutes, openNow }) => ({
     vendorId: v.vendor_id,
     businessName: v.business_name,
-    vendorType: v.vendor_type,
+    vendorType: typeLabel(v.vendor_type, v.vendor_type_other),
     areaName: v.areas?.name ?? "",
     landmark: v.landmark_text,
     distanceLabel: distanceLabel(walkMinutes),

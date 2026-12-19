@@ -32,7 +32,7 @@ export const POST = handle(async (req: Request) => {
   if (r.error) return r.error;
   const p = Body.safeParse(await req.json().catch(() => null));
   if (!p.success) return fail(400, p.error.issues[0]?.message ?? "Type your menu.");
-  if (tooManyRecentCalls(`menu:${r.user.userId}`, 12, 10)) return fail(429, BUSY);
+  if (tooManyRecentCalls(`menu:${r.user.userId}`, 30, 10)) return fail(429, BUSY);
   try {
     const drafts = p.data.dishes;
     const text = drafts ? drafts.map(lineFor).join("\n") : (p.data.text as string);

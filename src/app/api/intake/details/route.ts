@@ -2,12 +2,14 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { fail, handle } from "@/lib/http";
 import { intakeUser } from "@/lib/intake-guard";
+import { VendorTypeOther } from "@/lib/vendor-type";
 import { setDetails, stateOf, vendorForOwner } from "@/lib/data/intake";
 
 const Time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 const Body = z
   .object({
     vendorType: z.enum(["canteen", "street kitchen", "grill stand", "fruit stall", "other"]),
+    vendorTypeOther: VendorTypeOther.nullish(),
     openDays: z.array(z.enum(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])).min(1, "Choose at least one day."),
     openFrom: Time,
     openTo: Time,

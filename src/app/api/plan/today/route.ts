@@ -25,7 +25,7 @@ export const GET = handle(async () => {
 export const POST = handle(async () => {
   const r = await forEater();
   if (r.error) return r.error;
-  if (await tooManyRecentRuns(r.user.userId, 12, 10)) return fail(429, BUSY);
+  if (await tooManyRecentRuns(r.user.userId, 30, 10)) return fail(429, BUSY);
   if (await modelBudgetSpent()) return fail(429, BUSY);
   return NextResponse.json(await todayPlan(r.user.userId, { force: true }));
 });

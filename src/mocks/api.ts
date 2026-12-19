@@ -49,6 +49,7 @@ let mockIntake: IntakeState = {
   areaId: null,
   landmark: null,
   vendorType: null,
+  vendorTypeOther: null,
   openDays: [],
   openFrom: null,
   openTo: null,

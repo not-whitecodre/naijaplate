@@ -17,6 +17,7 @@ export interface VendorRow {
   lng: number | null;
   location_precision: string;
   vendor_type: string;
+  vendor_type_other: string | null;
   open_days: string[];
   open_from: string | null;
   open_to: string | null;
@@ -88,7 +89,7 @@ export async function vendorsNear(areaId: string, at = new Date()): Promise<Near
   const vendors = must(
     await db()
       .from("vendors")
-      .select("vendor_id, business_name, area_id, landmark_text, directions, lat, lng, location_precision, vendor_type, open_days, open_from, open_to, intake_complete, cover_image_path, areas(name), users!owner_user_id(is_demo)")
+      .select("vendor_id, business_name, area_id, landmark_text, directions, lat, lng, location_precision, vendor_type, vendor_type_other, open_days, open_from, open_to, intake_complete, cover_image_path, areas(name), users!owner_user_id(is_demo)")
       .in("area_id", [...areas.keys()])
       .eq("intake_complete", true),
   ) as unknown as VendorRow[];
@@ -101,7 +102,7 @@ export async function vendorById(vendorId: string): Promise<VendorRow | null> {
   const rows = must(
     await db()
       .from("vendors")
-      .select("vendor_id, business_name, area_id, landmark_text, directions, lat, lng, location_precision, vendor_type, open_days, open_from, open_to, intake_complete, cover_image_path, areas(name), users!owner_user_id(is_demo)")
+      .select("vendor_id, business_name, area_id, landmark_text, directions, lat, lng, location_precision, vendor_type, vendor_type_other, open_days, open_from, open_to, intake_complete, cover_image_path, areas(name), users!owner_user_id(is_demo)")
       .eq("vendor_id", vendorId)
       .limit(1),
   ) as unknown as VendorRow[];
